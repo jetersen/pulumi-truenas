@@ -79,6 +79,12 @@ func (ResilverConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*resilverConfigState)(nil)).Elem()
 }
 
+// ResilverConfigExists checks whether an existing ResilverConfig resource with the given ID exists.
+func ResilverConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ResilverConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/resilverConfig:ResilverConfig", id, state, "", opts...)
+}
+
 type resilverConfigArgs struct {
 	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00").
 	Begin *string `pulumi:"begin"`

@@ -73,6 +73,12 @@ func (CatalogConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*catalogConfigState)(nil)).Elem()
 }
 
+// CatalogConfigExists checks whether an existing CatalogConfig resource with the given ID exists.
+func CatalogConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *CatalogConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/catalogConfig:CatalogConfig", id, state, "", opts...)
+}
+
 type catalogConfigArgs struct {
 	// Train names (e.g. "stable", "community", "enterprise") preferred when browsing and installing applications from this catalog.
 	PreferredTrains []string `pulumi:"preferredTrains"`

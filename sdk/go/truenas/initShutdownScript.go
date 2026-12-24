@@ -104,6 +104,12 @@ func (InitShutdownScriptState) ElementType() reflect.Type {
 	return reflect.TypeOf((*initShutdownScriptState)(nil)).Elem()
 }
 
+// InitShutdownScriptExists checks whether an existing InitShutdownScript resource with the given ID exists.
+func InitShutdownScriptExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *InitShutdownScriptState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/initShutdownScript:InitShutdownScript", id, state, "", opts...)
+}
+
 type initShutdownScriptArgs struct {
 	// Shell command to execute. Required when type is COMMAND; ignored otherwise. Defaults to an empty string.
 	Command *string `pulumi:"command"`

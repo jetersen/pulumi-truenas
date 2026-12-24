@@ -203,6 +203,12 @@ func (CloudsyncTaskState) ElementType() reflect.Type {
 	return reflect.TypeOf((*cloudsyncTaskState)(nil)).Elem()
 }
 
+// CloudsyncTaskExists checks whether an existing CloudsyncTask resource with the given ID exists.
+func CloudsyncTaskExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *CloudsyncTaskState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/cloudsyncTask:CloudsyncTask", id, state, "", opts...)
+}
+
 type cloudsyncTaskArgs struct {
 	// JSON document of provider-specific attributes, e.g. {"bucket": "...", "folder": "..."}.
 	Attributes string `pulumi:"attributes"`

@@ -104,6 +104,12 @@ func (TunableState) ElementType() reflect.Type {
 	return reflect.TypeOf((*tunableState)(nil)).Elem()
 }
 
+// TunableExists checks whether an existing Tunable resource with the given ID exists.
+func TunableExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *TunableState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/tunable:Tunable", id, state, "", opts...)
+}
+
 type tunableArgs struct {
 	// Optional comment describing the tunable.
 	Comment *string `pulumi:"comment"`

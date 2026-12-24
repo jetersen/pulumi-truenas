@@ -117,6 +117,12 @@ func (AlertServiceState) ElementType() reflect.Type {
 	return reflect.TypeOf((*alertServiceState)(nil)).Elem()
 }
 
+// AlertServiceExists checks whether an existing AlertService resource with the given ID exists.
+func AlertServiceExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AlertServiceState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/alertService:AlertService", id, state, "", opts...)
+}
+
 type alertServiceArgs struct {
 	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state.
 	Attributes string `pulumi:"attributes"`

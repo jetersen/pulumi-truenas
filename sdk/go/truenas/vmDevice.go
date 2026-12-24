@@ -108,6 +108,12 @@ func (VmDeviceState) ElementType() reflect.Type {
 	return reflect.TypeOf((*vmDeviceState)(nil)).Elem()
 }
 
+// VmDeviceExists checks whether an existing VmDevice resource with the given ID exists.
+func VmDeviceExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *VmDeviceState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/vmDevice:VmDevice", id, state, "", opts...)
+}
+
 type vmDeviceArgs struct {
 	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB.
 	Attributes string `pulumi:"attributes"`

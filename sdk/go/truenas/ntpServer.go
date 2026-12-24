@@ -101,6 +101,12 @@ func (NtpServerState) ElementType() reflect.Type {
 	return reflect.TypeOf((*ntpServerState)(nil)).Elem()
 }
 
+// NtpServerExists checks whether an existing NtpServer resource with the given ID exists.
+func NtpServerExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NtpServerState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/ntpServer:NtpServer", id, state, "", opts...)
+}
+
 type ntpServerArgs struct {
 	// Hostname or IP address of the NTP server.
 	Address string `pulumi:"address"`

@@ -187,6 +187,12 @@ func (SmbConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*smbConfigState)(nil)).Elem()
 }
 
+// SmbConfigExists checks whether an existing SmbConfig resource with the given ID exists.
+func SmbConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SmbConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/smbConfig:SmbConfig", id, state, "", opts...)
+}
+
 type smbConfigArgs struct {
 	// Whether Apple SMB2/3 protocol extensions are enabled.
 	AaplExtensions *bool `pulumi:"aaplExtensions"`

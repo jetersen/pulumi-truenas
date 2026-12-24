@@ -116,6 +116,12 @@ func (NvmetHostState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nvmetHostState)(nil)).Elem()
 }
 
+// NvmetHostExists checks whether an existing NvmetHost resource with the given ID exists.
+func NvmetHostExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NvmetHostState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nvmetHost:NvmetHost", id, state, "", opts...)
+}
+
 type nvmetHostArgs struct {
 	// Free-form description of the host.
 	Description *string `pulumi:"description"`

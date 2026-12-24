@@ -122,6 +122,12 @@ func (IscsiAuthState) ElementType() reflect.Type {
 	return reflect.TypeOf((*iscsiAuthState)(nil)).Elem()
 }
 
+// IscsiAuthExists checks whether an existing IscsiAuth resource with the given ID exists.
+func IscsiAuthExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IscsiAuthState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/iscsiAuth:IscsiAuth", id, state, "", opts...)
+}
+
 type iscsiAuthArgs struct {
 	// Discovery authentication method. One of: NONE, CHAP, CHAP_MUTUAL.
 	DiscoveryAuth *string `pulumi:"discoveryAuth"`

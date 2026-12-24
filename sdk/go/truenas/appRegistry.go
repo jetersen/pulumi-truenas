@@ -107,6 +107,12 @@ func (AppRegistryState) ElementType() reflect.Type {
 	return reflect.TypeOf((*appRegistryState)(nil)).Elem()
 }
 
+// AppRegistryExists checks whether an existing AppRegistry resource with the given ID exists.
+func AppRegistryExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AppRegistryState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/appRegistry:AppRegistry", id, state, "", opts...)
+}
+
 type appRegistryArgs struct {
 	// Optional description of the container registry.
 	Description *string `pulumi:"description"`

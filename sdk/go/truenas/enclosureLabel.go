@@ -80,6 +80,12 @@ func (EnclosureLabelState) ElementType() reflect.Type {
 	return reflect.TypeOf((*enclosureLabelState)(nil)).Elem()
 }
 
+// EnclosureLabelExists checks whether an existing EnclosureLabel resource with the given ID exists.
+func EnclosureLabelExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *EnclosureLabelState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/enclosureLabel:EnclosureLabel", id, state, "", opts...)
+}
+
 type enclosureLabelArgs struct {
 	// Enclosure identifier to manage (enclosure2.query's own "id" field, e.g. "3b0ad6d1c00006e0" — the same value enclosure.label.set takes; see the<span pulumi-lang-nodejs=" truenas.getEnclosure " pulumi-lang-dotnet=" truenas.getEnclosure " pulumi-lang-go=" getEnclosure " pulumi-lang-python=" get_enclosure " pulumi-lang-yaml=" truenas.getEnclosure " pulumi-lang-java=" truenas.getEnclosure " pulumi-lang-hcl=" data.truenas_enclosure "> truenas.getEnclosure </span>datasource to look one up). Identifies a pre-existing enclosure; changing it targets a different enclosure entirely rather than renaming this one, so it forces replacement.
 	EnclosureLabelId string `pulumi:"enclosureLabelId"`

@@ -83,6 +83,12 @@ func (ReportingExporterState) ElementType() reflect.Type {
 	return reflect.TypeOf((*reportingExporterState)(nil)).Elem()
 }
 
+// ReportingExporterExists checks whether an existing ReportingExporter resource with the given ID exists.
+func ReportingExporterExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ReportingExporterState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/reportingExporter:ReportingExporter", id, state, "", opts...)
+}
+
 type reportingExporterArgs struct {
 	// GRAPHITE exporter settings (the only exporter type TrueNAS currently supports).
 	Attributes ReportingExporterAttributes `pulumi:"attributes"`

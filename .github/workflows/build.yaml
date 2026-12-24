@@ -100,7 +100,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         if: startsWith(matrix.scenario, 'dotnet')
         with:
-          dotnet-version: '11.0.x'
+          dotnet-version: '10.0.x'
+          global-json-file: global.json
       - uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7
         with:
           pulumi-version: '3.283.0'
@@ -156,7 +157,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         if: matrix.component == 'dotnet'
         with:
-          dotnet-version: '11.0.x'
+          dotnet-version: '10.0.x'
+          global-json-file: global.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: matrix.component == 'nodejs'
         with:
@@ -309,7 +311,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         if: matrix.component == 'dotnet'
         with:
-          dotnet-version: '11.0.x'
+          dotnet-version: '10.0.x'
+          global-json-file: global.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: matrix.component == 'nodejs'
         with:

@@ -91,6 +91,12 @@ func (SystemDatasetState) ElementType() reflect.Type {
 	return reflect.TypeOf((*systemDatasetState)(nil)).Elem()
 }
 
+// SystemDatasetExists checks whether an existing SystemDataset resource with the given ID exists.
+func SystemDatasetExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SystemDatasetState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/systemDataset:SystemDataset", id, state, "", opts...)
+}
+
 type systemDatasetArgs struct {
 	// Name of the pool the system dataset lives on. WARNING: changing this migrates the system dataset to the new pool, a disruptive, long-running operation.
 	Pool *string `pulumi:"pool"`

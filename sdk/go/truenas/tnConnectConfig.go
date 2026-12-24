@@ -145,6 +145,12 @@ func (TnConnectConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*tnConnectConfigState)(nil)).Elem()
 }
 
+// TnConnectConfigExists checks whether an existing TnConnectConfig resource with the given ID exists.
+func TnConnectConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *TnConnectConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/tnConnectConfig:TnConnectConfig", id, state, "", opts...)
+}
+
 type tnConnectConfigArgs struct {
 	// Whether the TrueNAS Connect cloud service is enabled. SAFETY: setting this to true starts TrueNAS Connect cloud enrollment (see the resource description above) — a real, only-reversible-by-disabling-again external side effect. This provider's own tests never set this to true. Leave unconfigured (the default) to manage this resource purely for its read-only status fields, or set explicitly to false to ensure TrueNAS Connect stays disabled. Change deliberately.
 	Enabled *bool `pulumi:"enabled"`

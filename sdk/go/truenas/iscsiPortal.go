@@ -77,6 +77,12 @@ func (IscsiPortalState) ElementType() reflect.Type {
 	return reflect.TypeOf((*iscsiPortalState)(nil)).Elem()
 }
 
+// IscsiPortalExists checks whether an existing IscsiPortal resource with the given ID exists.
+func IscsiPortalExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IscsiPortalState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/iscsiPortal:IscsiPortal", id, state, "", opts...)
+}
+
 type iscsiPortalArgs struct {
 	// Optional comment describing the portal.
 	Comment *string `pulumi:"comment"`

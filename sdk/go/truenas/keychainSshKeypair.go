@@ -90,6 +90,12 @@ func (KeychainSshKeypairState) ElementType() reflect.Type {
 	return reflect.TypeOf((*keychainSshKeypairState)(nil)).Elem()
 }
 
+// KeychainSshKeypairExists checks whether an existing KeychainSshKeypair resource with the given ID exists.
+func KeychainSshKeypairExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *KeychainSshKeypairState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/keychainSshKeypair:KeychainSshKeypair", id, state, "", opts...)
+}
+
 type keychainSshKeypairArgs struct {
 	// Set to true to have TrueNAS generate a new RSA SSH key pair (via keychaincredential.generate_ssh_key_pair) instead of supplying <span pulumi-lang-nodejs=""privateKey"" pulumi-lang-dotnet=""PrivateKey"" pulumi-lang-go=""privateKey"" pulumi-lang-python=""private_key"" pulumi-lang-yaml=""privateKey"" pulumi-lang-java=""privateKey"" pulumi-lang-hcl=""private_key"">"privateKey"</span> directly. Exactly one of "generate" or <span pulumi-lang-nodejs=""privateKey"" pulumi-lang-dotnet=""PrivateKey"" pulumi-lang-go=""privateKey"" pulumi-lang-python=""private_key"" pulumi-lang-yaml=""privateKey"" pulumi-lang-java=""privateKey"" pulumi-lang-hcl=""private_key"">"privateKey"</span> must be set. Not itself an API field — this is a provider-side switch controlling which keychaincredential.create path is taken; Create resolves it to a concrete true/false and stores that, and it is otherwise never read back from the API (its state value is simply preserved on refresh), so it always reads as null after `terraform import`. Immutable.
 	Generate *bool `pulumi:"generate"`

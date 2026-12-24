@@ -79,6 +79,12 @@ func (FailoverConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*failoverConfigState)(nil)).Elem()
 }
 
+// FailoverConfigExists checks whether an existing FailoverConfig resource with the given ID exists.
+func FailoverConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *FailoverConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/failoverConfig:FailoverConfig", id, state, "", opts...)
+}
+
 type failoverConfigArgs struct {
 	// When true, HA failover is administratively disabled on this system. SAFETY: this is a real change to HA readiness, not a cosmetic setting (see the resource description above). This provider's own tests never set this field. Leave unconfigured (the default) to manage this resource without asserting a particular HA-enabled state. Change deliberately.
 	Disabled *bool `pulumi:"disabled"`

@@ -102,6 +102,12 @@ func (AcmeDnsAuthenticatorState) ElementType() reflect.Type {
 	return reflect.TypeOf((*acmeDnsAuthenticatorState)(nil)).Elem()
 }
 
+// AcmeDnsAuthenticatorExists checks whether an existing AcmeDnsAuthenticator resource with the given ID exists.
+func AcmeDnsAuthenticatorExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AcmeDnsAuthenticatorState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/acmeDnsAuthenticator:AcmeDnsAuthenticator", id, state, "", opts...)
+}
+
 type acmeDnsAuthenticatorArgs struct {
 	// JSON document of DNS provider credentials/config. Must include "authenticator" (one of: cloudflare, digitalocean, OVH, route53, shell) plus that variant's own fields — e.g. {"authenticator":"route53",<span pulumi-lang-nodejs=""accessKeyId"" pulumi-lang-dotnet=""AccessKeyId"" pulumi-lang-go=""accessKeyId"" pulumi-lang-python=""access_key_id"" pulumi-lang-yaml=""accessKeyId"" pulumi-lang-java=""accessKeyId"" pulumi-lang-hcl=""access_key_id"">"accessKeyId"</span>:"...",<span pulumi-lang-nodejs=""secretAccessKey"" pulumi-lang-dotnet=""SecretAccessKey"" pulumi-lang-go=""secretAccessKey"" pulumi-lang-python=""secret_access_key"" pulumi-lang-yaml=""secretAccessKey"" pulumi-lang-java=""secretAccessKey"" pulumi-lang-hcl=""secret_access_key"">"secretAccessKey"</span>:"..."}. Marked Sensitive: probed live, credentials are NOT masked on read-back (create/get_instance/query all return them in cleartext), so — unlike a WriteOnly attribute — this value IS stored in state and IS read back on refresh/import. acme.dns.authenticator.create does not validate credentials against the actual DNS provider (probed live: a syntactically valid but fake cloudflare<span pulumi-lang-nodejs=" apiToken " pulumi-lang-dotnet=" ApiToken " pulumi-lang-go=" apiToken " pulumi-lang-python=" api_token " pulumi-lang-yaml=" apiToken " pulumi-lang-java=" apiToken " pulumi-lang-hcl=" api_token "> apiToken </span>was accepted without any outbound call failing); the "shell" variant is the one exception, performing a local check that "script" is an existing file under a pool mount point. Updatable in place (a full replace, not a partial patch — acme.dns.authenticator.update takes the same {name, attributes} shape as create).
 	Attributes string `pulumi:"attributes"`

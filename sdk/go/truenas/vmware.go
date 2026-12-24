@@ -119,6 +119,12 @@ func (VmwareState) ElementType() reflect.Type {
 	return reflect.TypeOf((*vmwareState)(nil)).Elem()
 }
 
+// VmwareExists checks whether an existing Vmware resource with the given ID exists.
+func VmwareExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *VmwareState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/vmware:Vmware", id, state, "", opts...)
+}
+
 type vmwareArgs struct {
 	// Valid datastore name which exists on the VMware host.
 	Datastore string `pulumi:"datastore"`

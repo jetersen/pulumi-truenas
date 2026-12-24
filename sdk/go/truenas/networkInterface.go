@@ -164,6 +164,12 @@ func (NetworkInterfaceState) ElementType() reflect.Type {
 	return reflect.TypeOf((*networkInterfaceState)(nil)).Elem()
 }
 
+// NetworkInterfaceExists checks whether an existing NetworkInterface resource with the given ID exists.
+func NetworkInterfaceExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NetworkInterfaceState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/networkInterface:NetworkInterface", id, state, "", opts...)
+}
+
 type networkInterfaceArgs struct {
 	// Static IP address aliases assigned to this interface.
 	Aliases []NetworkInterfaceAlias `pulumi:"aliases"`

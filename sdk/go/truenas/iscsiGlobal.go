@@ -91,6 +91,12 @@ func (IscsiGlobalState) ElementType() reflect.Type {
 	return reflect.TypeOf((*iscsiGlobalState)(nil)).Elem()
 }
 
+// IscsiGlobalExists checks whether an existing IscsiGlobal resource with the given ID exists.
+func IscsiGlobalExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IscsiGlobalState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/iscsiGlobal:IscsiGlobal", id, state, "", opts...)
+}
+
 type iscsiGlobalArgs struct {
 	// Whether Asymmetric Logical Unit Access (ALUA) is enabled.
 	Alua *bool `pulumi:"alua"`

@@ -187,6 +187,12 @@ func (UpsConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*upsConfigState)(nil)).Elem()
 }
 
+// UpsConfigExists checks whether an existing UpsConfig resource with the given ID exists.
+func UpsConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *UpsConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/upsConfig:UpsConfig", id, state, "", opts...)
+}
+
 type upsConfigArgs struct {
 	// Description of the UPS configuration.
 	Description *string `pulumi:"description"`

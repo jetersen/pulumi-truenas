@@ -107,6 +107,12 @@ func (PeriodicSnapshotTaskState) ElementType() reflect.Type {
 	return reflect.TypeOf((*periodicSnapshotTaskState)(nil)).Elem()
 }
 
+// PeriodicSnapshotTaskExists checks whether an existing PeriodicSnapshotTask resource with the given ID exists.
+func PeriodicSnapshotTaskExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *PeriodicSnapshotTaskState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/periodicSnapshotTask:PeriodicSnapshotTask", id, state, "", opts...)
+}
+
 type periodicSnapshotTaskArgs struct {
 	AllowEmpty *bool `pulumi:"allowEmpty"`
 	// Dataset path to snapshot.

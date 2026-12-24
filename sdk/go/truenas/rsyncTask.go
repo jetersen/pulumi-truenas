@@ -206,6 +206,12 @@ func (RsyncTaskState) ElementType() reflect.Type {
 	return reflect.TypeOf((*rsyncTaskState)(nil)).Elem()
 }
 
+// RsyncTaskExists checks whether an existing RsyncTask resource with the given ID exists.
+func RsyncTaskExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *RsyncTaskState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/rsyncTask:RsyncTask", id, state, "", opts...)
+}
+
 type rsyncTaskArgs struct {
 	// Make rsync run recursively, preserving symlinks, permissions, modification times, group, and special files. Defaults to false.
 	Archive *bool `pulumi:"archive"`

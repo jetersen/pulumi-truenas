@@ -67,6 +67,12 @@ func (IscsiInitiatorState) ElementType() reflect.Type {
 	return reflect.TypeOf((*iscsiInitiatorState)(nil)).Elem()
 }
 
+// IscsiInitiatorExists checks whether an existing IscsiInitiator resource with the given ID exists.
+func IscsiInitiatorExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IscsiInitiatorState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/iscsiInitiator:IscsiInitiator", id, state, "", opts...)
+}
+
 type iscsiInitiatorArgs struct {
 	// Optional description for this initiator group.
 	Comment *string `pulumi:"comment"`

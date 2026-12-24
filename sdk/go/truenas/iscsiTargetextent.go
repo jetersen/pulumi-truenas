@@ -80,6 +80,12 @@ func (IscsiTargetextentState) ElementType() reflect.Type {
 	return reflect.TypeOf((*iscsiTargetextentState)(nil)).Elem()
 }
 
+// IscsiTargetextentExists checks whether an existing IscsiTargetextent resource with the given ID exists.
+func IscsiTargetextentExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IscsiTargetextentState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/iscsiTargetextent:IscsiTargetextent", id, state, "", opts...)
+}
+
 type iscsiTargetextentArgs struct {
 	// ID of the iSCSI extent to associate.
 	Extent int `pulumi:"extent"`
