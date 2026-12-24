@@ -10,22 +10,37 @@
     "sdk/nodejs/**",
     "sdk/python/**"
   ],
+  "automerge": false,
+  "automergeType": "pr",
+  "automergeStrategy": "auto",
+  "platformAutomerge": true,
+  "rebaseWhen": "behind-base-branch",
+  "separateMajorMinor": true,
   "packageRules": [
     {
-      "matchManagers": [
-        "gomod",
-        "custom.regex"
-      ],
-      "groupName": "Go dependencies",
-      "separateMajorMinor": false,
+      "matchManagers": ["gomod"],
+      "groupName": "Go dependencies"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "Build tooling"
+    },
+    {
+      "matchManagers": ["gomod", "github-actions", "nuget"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "matchPackageNames": ["github.com/truenas/terraform-provider-truenas"],
+      "groupName": "TrueNAS Terraform provider",
       "automerge": false
     },
     {
-      "matchManagers": [
-        "github-actions"
+      "matchPackageNames": [
+        "github.com/pulumi/pulumi-terraform-bridge{,/**}",
+        "github.com/hashicorp/terraform*{,/**}"
       ],
-      "groupName": "Build tooling",
-      "separateMajorMinor": false,
+      "groupName": "Terraform bridge and framework",
       "automerge": false
     }
   ],
@@ -53,8 +68,8 @@
   "vulnerabilityAlerts": {
     "enabled": true,
     "automerge": false,
-    "groupName": "Go dependencies",
-    "groupSlug": "go-dependencies",
+    "groupName": "Security updates",
+    "groupSlug": "security-updates",
     "separateMajorMinor": false
   }
 }
