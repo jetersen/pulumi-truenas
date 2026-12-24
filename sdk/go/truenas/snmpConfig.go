@@ -21,9 +21,9 @@ type SnmpConfig struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to community: the SNMP community string read from configuration and never stored in state, and not read back on refresh. Requires community_wo_version; conflicts with community.
 	CommunityWo pulumi.StringPtrOutput `pulumi:"communityWo"`
-	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically). Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
+	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically).<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored community alone. Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
 	CommunityWoVersion pulumi.IntPtrOutput `pulumi:"communityWoVersion"`
-	// Contact information for the SNMP administrator.
+	// Contact information for the SNMP administrator (an e-mail address on TrueNAS 28.0, which stores its domain in lower case; that compares equal to the configured spelling).
 	Contact pulumi.StringOutput `pulumi:"contact"`
 	// Physical location of the system, exposed via SNMP.
 	Location pulumi.StringOutput `pulumi:"location"`
@@ -109,9 +109,9 @@ type snmpConfigState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to community: the SNMP community string read from configuration and never stored in state, and not read back on refresh. Requires community_wo_version; conflicts with community.
 	CommunityWo *string `pulumi:"communityWo"`
-	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically). Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
+	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically).<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored community alone. Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
 	CommunityWoVersion *int `pulumi:"communityWoVersion"`
-	// Contact information for the SNMP administrator.
+	// Contact information for the SNMP administrator (an e-mail address on TrueNAS 28.0, which stores its domain in lower case; that compares equal to the configured spelling).
 	Contact *string `pulumi:"contact"`
 	// Physical location of the system, exposed via SNMP.
 	Location *string `pulumi:"location"`
@@ -145,9 +145,9 @@ type SnmpConfigState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to community: the SNMP community string read from configuration and never stored in state, and not read back on refresh. Requires community_wo_version; conflicts with community.
 	CommunityWo pulumi.StringPtrInput
-	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically). Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
+	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically).<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored community alone. Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
 	CommunityWoVersion pulumi.IntPtrInput
-	// Contact information for the SNMP administrator.
+	// Contact information for the SNMP administrator (an e-mail address on TrueNAS 28.0, which stores its domain in lower case; that compares equal to the configured spelling).
 	Contact pulumi.StringPtrInput
 	// Physical location of the system, exposed via SNMP.
 	Location pulumi.StringPtrInput
@@ -193,9 +193,9 @@ type snmpConfigArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to community: the SNMP community string read from configuration and never stored in state, and not read back on refresh. Requires community_wo_version; conflicts with community.
 	CommunityWo *string `pulumi:"communityWo"`
-	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically). Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
+	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically).<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored community alone. Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
 	CommunityWoVersion *int `pulumi:"communityWoVersion"`
-	// Contact information for the SNMP administrator.
+	// Contact information for the SNMP administrator (an e-mail address on TrueNAS 28.0, which stores its domain in lower case; that compares equal to the configured spelling).
 	Contact *string `pulumi:"contact"`
 	// Physical location of the system, exposed via SNMP.
 	Location *string `pulumi:"location"`
@@ -236,9 +236,9 @@ type SnmpConfigArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to community: the SNMP community string read from configuration and never stored in state, and not read back on refresh. Requires community_wo_version; conflicts with community.
 	CommunityWo pulumi.StringPtrInput
-	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically). Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
+	// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically).<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored community alone. Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
 	CommunityWoVersion pulumi.IntPtrInput
-	// Contact information for the SNMP administrator.
+	// Contact information for the SNMP administrator (an e-mail address on TrueNAS 28.0, which stores its domain in lower case; that compares equal to the configured spelling).
 	Contact pulumi.StringPtrInput
 	// Physical location of the system, exposed via SNMP.
 	Location pulumi.StringPtrInput
@@ -370,12 +370,12 @@ func (o SnmpConfigOutput) CommunityWo() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *SnmpConfig) pulumi.StringPtrOutput { return v.CommunityWo }).(pulumi.StringPtrOutput)
 }
 
-// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically). Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
+// Version trigger for community_wo. Bump this integer to re-send a changed write-only community string (a write-only value is absent from state, so its rotation cannot be detected automatically).<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored community alone. Required when<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>is set.
 func (o SnmpConfigOutput) CommunityWoVersion() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *SnmpConfig) pulumi.IntPtrOutput { return v.CommunityWoVersion }).(pulumi.IntPtrOutput)
 }
 
-// Contact information for the SNMP administrator.
+// Contact information for the SNMP administrator (an e-mail address on TrueNAS 28.0, which stores its domain in lower case; that compares equal to the configured spelling).
 func (o SnmpConfigOutput) Contact() pulumi.StringOutput {
 	return o.ApplyT(func(v *SnmpConfig) pulumi.StringOutput { return v.Contact }).(pulumi.StringOutput)
 }

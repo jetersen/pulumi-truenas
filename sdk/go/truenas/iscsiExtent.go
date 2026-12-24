@@ -15,13 +15,13 @@ import (
 type IscsiExtent struct {
 	pulumi.CustomResourceState
 
-	// Availability threshold percentage (0 = unset).
+	// Availability threshold percentage (0 = unset). Left out of config, the server value is kept.
 	AvailThreshold pulumi.IntOutput `pulumi:"availThreshold"`
 	// Block size in bytes: 512, 1024, 2048, or 4096.
 	Blocksize pulumi.IntOutput `pulumi:"blocksize"`
 	// Optional description for the extent.
 	Comment pulumi.StringOutput `pulumi:"comment"`
-	// Zvol path for DISK type extents (e.g. zvol/tank/myvol).
+	// Zvol path for DISK type extents (e.g. zvol/tank/myvol). Required for DISK, must be unset for FILE (TrueNAS reports "" for FILE extents).
 	Disk pulumi.StringOutput `pulumi:"disk"`
 	// Enable this extent.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
@@ -33,15 +33,15 @@ type IscsiExtent struct {
 	Locked pulumi.BoolOutput `pulumi:"locked"`
 	// Network Address Authority identifier assigned by TrueNAS.
 	Naa pulumi.StringOutput `pulumi:"naa"`
-	// Name of the iSCSI extent.
+	// Name of the iSCSI extent. Renamed in place: the extent keeps its serial, NAA and target mappings.
 	Name pulumi.StringOutput `pulumi:"name"`
-	// File path for FILE type extents.
+	// File path for FILE type extents. Required for FILE. For DISK extents TrueNAS reports the zvol path here (the same value as disk), so leave it unset.
 	Path pulumi.StringOutput `pulumi:"path"`
 	// Report physical block size to initiators.
 	Pblocksize pulumi.BoolOutput `pulumi:"pblocksize"`
 	// Product ID string reported to initiators.
 	ProductId pulumi.StringOutput `pulumi:"productId"`
-	// Export extent as read-only.
+	// Export extent as read-only. TrueNAS also sets the backing zvol's ZFS readonly property to match (on for true, off for false) on every create and update of a DISK extent, so do not manage truenas_zvol.readonly for that zvol as well. When an extent with ro = true is destroyed, the provider resets the zvol's readonly property to inherit, since TrueNAS would otherwise leave the zvol read-only.
 	Ro pulumi.BoolOutput `pulumi:"ro"`
 	// Reported disk RPM: SSD, 5400, 7200, 10000, or 15000.
 	Rpm pulumi.StringOutput `pulumi:"rpm"`
@@ -91,13 +91,13 @@ func GetIscsiExtent(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering IscsiExtent resources.
 type iscsiExtentState struct {
-	// Availability threshold percentage (0 = unset).
+	// Availability threshold percentage (0 = unset). Left out of config, the server value is kept.
 	AvailThreshold *int `pulumi:"availThreshold"`
 	// Block size in bytes: 512, 1024, 2048, or 4096.
 	Blocksize *int `pulumi:"blocksize"`
 	// Optional description for the extent.
 	Comment *string `pulumi:"comment"`
-	// Zvol path for DISK type extents (e.g. zvol/tank/myvol).
+	// Zvol path for DISK type extents (e.g. zvol/tank/myvol). Required for DISK, must be unset for FILE (TrueNAS reports "" for FILE extents).
 	Disk *string `pulumi:"disk"`
 	// Enable this extent.
 	Enabled *bool `pulumi:"enabled"`
@@ -109,15 +109,15 @@ type iscsiExtentState struct {
 	Locked *bool `pulumi:"locked"`
 	// Network Address Authority identifier assigned by TrueNAS.
 	Naa *string `pulumi:"naa"`
-	// Name of the iSCSI extent.
+	// Name of the iSCSI extent. Renamed in place: the extent keeps its serial, NAA and target mappings.
 	Name *string `pulumi:"name"`
-	// File path for FILE type extents.
+	// File path for FILE type extents. Required for FILE. For DISK extents TrueNAS reports the zvol path here (the same value as disk), so leave it unset.
 	Path *string `pulumi:"path"`
 	// Report physical block size to initiators.
 	Pblocksize *bool `pulumi:"pblocksize"`
 	// Product ID string reported to initiators.
 	ProductId *string `pulumi:"productId"`
-	// Export extent as read-only.
+	// Export extent as read-only. TrueNAS also sets the backing zvol's ZFS readonly property to match (on for true, off for false) on every create and update of a DISK extent, so do not manage truenas_zvol.readonly for that zvol as well. When an extent with ro = true is destroyed, the provider resets the zvol's readonly property to inherit, since TrueNAS would otherwise leave the zvol read-only.
 	Ro *bool `pulumi:"ro"`
 	// Reported disk RPM: SSD, 5400, 7200, 10000, or 15000.
 	Rpm *string `pulumi:"rpm"`
@@ -132,13 +132,13 @@ type iscsiExtentState struct {
 }
 
 type IscsiExtentState struct {
-	// Availability threshold percentage (0 = unset).
+	// Availability threshold percentage (0 = unset). Left out of config, the server value is kept.
 	AvailThreshold pulumi.IntPtrInput
 	// Block size in bytes: 512, 1024, 2048, or 4096.
 	Blocksize pulumi.IntPtrInput
 	// Optional description for the extent.
 	Comment pulumi.StringPtrInput
-	// Zvol path for DISK type extents (e.g. zvol/tank/myvol).
+	// Zvol path for DISK type extents (e.g. zvol/tank/myvol). Required for DISK, must be unset for FILE (TrueNAS reports "" for FILE extents).
 	Disk pulumi.StringPtrInput
 	// Enable this extent.
 	Enabled pulumi.BoolPtrInput
@@ -150,15 +150,15 @@ type IscsiExtentState struct {
 	Locked pulumi.BoolPtrInput
 	// Network Address Authority identifier assigned by TrueNAS.
 	Naa pulumi.StringPtrInput
-	// Name of the iSCSI extent.
+	// Name of the iSCSI extent. Renamed in place: the extent keeps its serial, NAA and target mappings.
 	Name pulumi.StringPtrInput
-	// File path for FILE type extents.
+	// File path for FILE type extents. Required for FILE. For DISK extents TrueNAS reports the zvol path here (the same value as disk), so leave it unset.
 	Path pulumi.StringPtrInput
 	// Report physical block size to initiators.
 	Pblocksize pulumi.BoolPtrInput
 	// Product ID string reported to initiators.
 	ProductId pulumi.StringPtrInput
-	// Export extent as read-only.
+	// Export extent as read-only. TrueNAS also sets the backing zvol's ZFS readonly property to match (on for true, off for false) on every create and update of a DISK extent, so do not manage truenas_zvol.readonly for that zvol as well. When an extent with ro = true is destroyed, the provider resets the zvol's readonly property to inherit, since TrueNAS would otherwise leave the zvol read-only.
 	Ro pulumi.BoolPtrInput
 	// Reported disk RPM: SSD, 5400, 7200, 10000, or 15000.
 	Rpm pulumi.StringPtrInput
@@ -183,13 +183,13 @@ func IscsiExtentExists(ctx *pulumi.Context,
 }
 
 type iscsiExtentArgs struct {
-	// Availability threshold percentage (0 = unset).
+	// Availability threshold percentage (0 = unset). Left out of config, the server value is kept.
 	AvailThreshold *int `pulumi:"availThreshold"`
 	// Block size in bytes: 512, 1024, 2048, or 4096.
 	Blocksize *int `pulumi:"blocksize"`
 	// Optional description for the extent.
 	Comment *string `pulumi:"comment"`
-	// Zvol path for DISK type extents (e.g. zvol/tank/myvol).
+	// Zvol path for DISK type extents (e.g. zvol/tank/myvol). Required for DISK, must be unset for FILE (TrueNAS reports "" for FILE extents).
 	Disk *string `pulumi:"disk"`
 	// Enable this extent.
 	Enabled *bool `pulumi:"enabled"`
@@ -197,13 +197,13 @@ type iscsiExtentArgs struct {
 	Filesize *int `pulumi:"filesize"`
 	// Allow target-to-target XCOPY (insecure third-party copy).
 	InsecureTpc *bool `pulumi:"insecureTpc"`
-	// Name of the iSCSI extent.
+	// Name of the iSCSI extent. Renamed in place: the extent keeps its serial, NAA and target mappings.
 	Name string `pulumi:"name"`
-	// File path for FILE type extents.
+	// File path for FILE type extents. Required for FILE. For DISK extents TrueNAS reports the zvol path here (the same value as disk), so leave it unset.
 	Path *string `pulumi:"path"`
 	// Report physical block size to initiators.
 	Pblocksize *bool `pulumi:"pblocksize"`
-	// Export extent as read-only.
+	// Export extent as read-only. TrueNAS also sets the backing zvol's ZFS readonly property to match (on for true, off for false) on every create and update of a DISK extent, so do not manage truenas_zvol.readonly for that zvol as well. When an extent with ro = true is destroyed, the provider resets the zvol's readonly property to inherit, since TrueNAS would otherwise leave the zvol read-only.
 	Ro *bool `pulumi:"ro"`
 	// Reported disk RPM: SSD, 5400, 7200, 10000, or 15000.
 	Rpm *string `pulumi:"rpm"`
@@ -215,13 +215,13 @@ type iscsiExtentArgs struct {
 
 // The set of arguments for constructing a IscsiExtent resource.
 type IscsiExtentArgs struct {
-	// Availability threshold percentage (0 = unset).
+	// Availability threshold percentage (0 = unset). Left out of config, the server value is kept.
 	AvailThreshold pulumi.IntPtrInput
 	// Block size in bytes: 512, 1024, 2048, or 4096.
 	Blocksize pulumi.IntPtrInput
 	// Optional description for the extent.
 	Comment pulumi.StringPtrInput
-	// Zvol path for DISK type extents (e.g. zvol/tank/myvol).
+	// Zvol path for DISK type extents (e.g. zvol/tank/myvol). Required for DISK, must be unset for FILE (TrueNAS reports "" for FILE extents).
 	Disk pulumi.StringPtrInput
 	// Enable this extent.
 	Enabled pulumi.BoolPtrInput
@@ -229,13 +229,13 @@ type IscsiExtentArgs struct {
 	Filesize pulumi.IntPtrInput
 	// Allow target-to-target XCOPY (insecure third-party copy).
 	InsecureTpc pulumi.BoolPtrInput
-	// Name of the iSCSI extent.
+	// Name of the iSCSI extent. Renamed in place: the extent keeps its serial, NAA and target mappings.
 	Name pulumi.StringInput
-	// File path for FILE type extents.
+	// File path for FILE type extents. Required for FILE. For DISK extents TrueNAS reports the zvol path here (the same value as disk), so leave it unset.
 	Path pulumi.StringPtrInput
 	// Report physical block size to initiators.
 	Pblocksize pulumi.BoolPtrInput
-	// Export extent as read-only.
+	// Export extent as read-only. TrueNAS also sets the backing zvol's ZFS readonly property to match (on for true, off for false) on every create and update of a DISK extent, so do not manage truenas_zvol.readonly for that zvol as well. When an extent with ro = true is destroyed, the provider resets the zvol's readonly property to inherit, since TrueNAS would otherwise leave the zvol read-only.
 	Ro pulumi.BoolPtrInput
 	// Reported disk RPM: SSD, 5400, 7200, 10000, or 15000.
 	Rpm pulumi.StringPtrInput
@@ -332,7 +332,7 @@ func (o IscsiExtentOutput) ToIscsiExtentOutputWithContext(ctx context.Context) I
 	return o
 }
 
-// Availability threshold percentage (0 = unset).
+// Availability threshold percentage (0 = unset). Left out of config, the server value is kept.
 func (o IscsiExtentOutput) AvailThreshold() pulumi.IntOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.IntOutput { return v.AvailThreshold }).(pulumi.IntOutput)
 }
@@ -347,7 +347,7 @@ func (o IscsiExtentOutput) Comment() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.StringOutput { return v.Comment }).(pulumi.StringOutput)
 }
 
-// Zvol path for DISK type extents (e.g. zvol/tank/myvol).
+// Zvol path for DISK type extents (e.g. zvol/tank/myvol). Required for DISK, must be unset for FILE (TrueNAS reports "" for FILE extents).
 func (o IscsiExtentOutput) Disk() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.StringOutput { return v.Disk }).(pulumi.StringOutput)
 }
@@ -377,12 +377,12 @@ func (o IscsiExtentOutput) Naa() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.StringOutput { return v.Naa }).(pulumi.StringOutput)
 }
 
-// Name of the iSCSI extent.
+// Name of the iSCSI extent. Renamed in place: the extent keeps its serial, NAA and target mappings.
 func (o IscsiExtentOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
 
-// File path for FILE type extents.
+// File path for FILE type extents. Required for FILE. For DISK extents TrueNAS reports the zvol path here (the same value as disk), so leave it unset.
 func (o IscsiExtentOutput) Path() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.StringOutput { return v.Path }).(pulumi.StringOutput)
 }
@@ -397,7 +397,7 @@ func (o IscsiExtentOutput) ProductId() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.StringOutput { return v.ProductId }).(pulumi.StringOutput)
 }
 
-// Export extent as read-only.
+// Export extent as read-only. TrueNAS also sets the backing zvol's ZFS readonly property to match (on for true, off for false) on every create and update of a DISK extent, so do not manage truenas_zvol.readonly for that zvol as well. When an extent with ro = true is destroyed, the provider resets the zvol's readonly property to inherit, since TrueNAS would otherwise leave the zvol read-only.
 func (o IscsiExtentOutput) Ro() pulumi.BoolOutput {
 	return o.ApplyT(func(v *IscsiExtent) pulumi.BoolOutput { return v.Ro }).(pulumi.BoolOutput)
 }

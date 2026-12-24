@@ -14,7 +14,7 @@ import (
 type LxcConfig struct {
 	pulumi.CustomResourceState
 
-	// Network bridge interface used for LXC instance networking, or null if not configured (managed/created automatically). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
+	// Network bridge interface used for LXC instance networking, or "[AUTO]" for the automatically managed bridge (TrueNAS stores that as null; it is reported here as "[AUTO]"). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 	Bridge pulumi.StringOutput `pulumi:"bridge"`
 	// ZFS storage pool backing LXC-based instances and image datasets, or null if not configured.
 	PreferredPool pulumi.StringOutput `pulumi:"preferredPool"`
@@ -54,7 +54,7 @@ func GetLxcConfig(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering LxcConfig resources.
 type lxcConfigState struct {
-	// Network bridge interface used for LXC instance networking, or null if not configured (managed/created automatically). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
+	// Network bridge interface used for LXC instance networking, or "[AUTO]" for the automatically managed bridge (TrueNAS stores that as null; it is reported here as "[AUTO]"). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 	Bridge *string `pulumi:"bridge"`
 	// ZFS storage pool backing LXC-based instances and image datasets, or null if not configured.
 	PreferredPool *string `pulumi:"preferredPool"`
@@ -65,7 +65,7 @@ type lxcConfigState struct {
 }
 
 type LxcConfigState struct {
-	// Network bridge interface used for LXC instance networking, or null if not configured (managed/created automatically). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
+	// Network bridge interface used for LXC instance networking, or "[AUTO]" for the automatically managed bridge (TrueNAS stores that as null; it is reported here as "[AUTO]"). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 	Bridge pulumi.StringPtrInput
 	// ZFS storage pool backing LXC-based instances and image datasets, or null if not configured.
 	PreferredPool pulumi.StringPtrInput
@@ -86,7 +86,7 @@ func LxcConfigExists(ctx *pulumi.Context,
 }
 
 type lxcConfigArgs struct {
-	// Network bridge interface used for LXC instance networking, or null if not configured (managed/created automatically). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
+	// Network bridge interface used for LXC instance networking, or "[AUTO]" for the automatically managed bridge (TrueNAS stores that as null; it is reported here as "[AUTO]"). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 	Bridge *string `pulumi:"bridge"`
 	// ZFS storage pool backing LXC-based instances and image datasets, or null if not configured.
 	PreferredPool *string `pulumi:"preferredPool"`
@@ -98,7 +98,7 @@ type lxcConfigArgs struct {
 
 // The set of arguments for constructing a LxcConfig resource.
 type LxcConfigArgs struct {
-	// Network bridge interface used for LXC instance networking, or null if not configured (managed/created automatically). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
+	// Network bridge interface used for LXC instance networking, or "[AUTO]" for the automatically managed bridge (TrueNAS stores that as null; it is reported here as "[AUTO]"). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 	Bridge pulumi.StringPtrInput
 	// ZFS storage pool backing LXC-based instances and image datasets, or null if not configured.
 	PreferredPool pulumi.StringPtrInput
@@ -195,7 +195,7 @@ func (o LxcConfigOutput) ToLxcConfigOutputWithContext(ctx context.Context) LxcCo
 	return o
 }
 
-// Network bridge interface used for LXC instance networking, or null if not configured (managed/created automatically). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
+// Network bridge interface used for LXC instance networking, or "[AUTO]" for the automatically managed bridge (TrueNAS stores that as null; it is reported here as "[AUTO]"). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 func (o LxcConfigOutput) Bridge() pulumi.StringOutput {
 	return o.ApplyT(func(v *LxcConfig) pulumi.StringOutput { return v.Bridge }).(pulumi.StringOutput)
 }

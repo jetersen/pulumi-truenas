@@ -15,14 +15,14 @@ import (
 type VmDevice struct {
 	pulumi.CustomResourceState
 
-	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB.
+	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB. Shown in plans. It must not contain a secret: put a DISPLAY device's <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> in <span pulumi-lang-nodejs="`attributesSecretsWo`" pulumi-lang-dotnet="`AttributesSecretsWo`" pulumi-lang-go="`attributesSecretsWo`" pulumi-lang-python="`attributes_secrets_wo`" pulumi-lang-yaml="`attributesSecretsWo`" pulumi-lang-java="`attributesSecretsWo`" pulumi-lang-hcl="`attributes_secrets_wo`">`attributesSecretsWo`</span> (with <span pulumi-lang-nodejs="`attributesSecretsWoVersion`" pulumi-lang-dotnet="`AttributesSecretsWoVersion`" pulumi-lang-go="`attributesSecretsWoVersion`" pulumi-lang-python="`attributes_secrets_wo_version`" pulumi-lang-yaml="`attributesSecretsWoVersion`" pulumi-lang-java="`attributesSecretsWoVersion`" pulumi-lang-hcl="`attributes_secrets_wo_version`">`attributesSecretsWoVersion`</span>) instead. TrueNAS's stored password is never read into this attribute.
 	Attributes pulumi.StringOutput `pulumi:"attributes"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. a DISPLAY device's password) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo pulumi.StringPtrOutput `pulumi:"attributesSecretsWo"`
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). The overlay is sent on create and, after that, only when this integer changes; other updates leave the stored secret alone. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion pulumi.IntPtrOutput `pulumi:"attributesSecretsWoVersion"`
 	// Boot/attach order.
 	Order pulumi.IntOutput `pulumi:"order"`
@@ -43,14 +43,10 @@ func NewVmDevice(ctx *pulumi.Context,
 	if args.Vm == nil {
 		return nil, errors.New("invalid value for required argument 'Vm'")
 	}
-	if args.Attributes != nil {
-		args.Attributes = pulumi.ToSecret(args.Attributes).(pulumi.StringInput)
-	}
 	if args.AttributesSecretsWo != nil {
 		args.AttributesSecretsWo = pulumi.ToSecret(args.AttributesSecretsWo).(pulumi.StringPtrInput)
 	}
 	secrets := pulumi.AdditionalSecretOutputs([]string{
-		"attributes",
 		"attributesSecretsWo",
 	})
 	opts = append(opts, secrets)
@@ -77,12 +73,12 @@ func GetVmDevice(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering VmDevice resources.
 type vmDeviceState struct {
-	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB.
+	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB. Shown in plans. It must not contain a secret: put a DISPLAY device's <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> in <span pulumi-lang-nodejs="`attributesSecretsWo`" pulumi-lang-dotnet="`AttributesSecretsWo`" pulumi-lang-go="`attributesSecretsWo`" pulumi-lang-python="`attributes_secrets_wo`" pulumi-lang-yaml="`attributesSecretsWo`" pulumi-lang-java="`attributesSecretsWo`" pulumi-lang-hcl="`attributes_secrets_wo`">`attributesSecretsWo`</span> (with <span pulumi-lang-nodejs="`attributesSecretsWoVersion`" pulumi-lang-dotnet="`AttributesSecretsWoVersion`" pulumi-lang-go="`attributesSecretsWoVersion`" pulumi-lang-python="`attributes_secrets_wo_version`" pulumi-lang-yaml="`attributesSecretsWoVersion`" pulumi-lang-java="`attributesSecretsWoVersion`" pulumi-lang-hcl="`attributes_secrets_wo_version`">`attributesSecretsWoVersion`</span>) instead. TrueNAS's stored password is never read into this attribute.
 	Attributes *string `pulumi:"attributes"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. a DISPLAY device's password) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo *string `pulumi:"attributesSecretsWo"`
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). The overlay is sent on create and, after that, only when this integer changes; other updates leave the stored secret alone. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion *int `pulumi:"attributesSecretsWoVersion"`
 	// Boot/attach order.
 	Order *int `pulumi:"order"`
@@ -91,12 +87,12 @@ type vmDeviceState struct {
 }
 
 type VmDeviceState struct {
-	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB.
+	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB. Shown in plans. It must not contain a secret: put a DISPLAY device's <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> in <span pulumi-lang-nodejs="`attributesSecretsWo`" pulumi-lang-dotnet="`AttributesSecretsWo`" pulumi-lang-go="`attributesSecretsWo`" pulumi-lang-python="`attributes_secrets_wo`" pulumi-lang-yaml="`attributesSecretsWo`" pulumi-lang-java="`attributesSecretsWo`" pulumi-lang-hcl="`attributes_secrets_wo`">`attributesSecretsWo`</span> (with <span pulumi-lang-nodejs="`attributesSecretsWoVersion`" pulumi-lang-dotnet="`AttributesSecretsWoVersion`" pulumi-lang-go="`attributesSecretsWoVersion`" pulumi-lang-python="`attributes_secrets_wo_version`" pulumi-lang-yaml="`attributesSecretsWoVersion`" pulumi-lang-java="`attributesSecretsWoVersion`" pulumi-lang-hcl="`attributes_secrets_wo_version`">`attributesSecretsWoVersion`</span>) instead. TrueNAS's stored password is never read into this attribute.
 	Attributes pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. a DISPLAY device's password) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo pulumi.StringPtrInput
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). The overlay is sent on create and, after that, only when this integer changes; other updates leave the stored secret alone. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion pulumi.IntPtrInput
 	// Boot/attach order.
 	Order pulumi.IntPtrInput
@@ -115,14 +111,14 @@ func VmDeviceExists(ctx *pulumi.Context,
 }
 
 type vmDeviceArgs struct {
-	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB.
+	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB. Shown in plans. It must not contain a secret: put a DISPLAY device's <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> in <span pulumi-lang-nodejs="`attributesSecretsWo`" pulumi-lang-dotnet="`AttributesSecretsWo`" pulumi-lang-go="`attributesSecretsWo`" pulumi-lang-python="`attributes_secrets_wo`" pulumi-lang-yaml="`attributesSecretsWo`" pulumi-lang-java="`attributesSecretsWo`" pulumi-lang-hcl="`attributes_secrets_wo`">`attributesSecretsWo`</span> (with <span pulumi-lang-nodejs="`attributesSecretsWoVersion`" pulumi-lang-dotnet="`AttributesSecretsWoVersion`" pulumi-lang-go="`attributesSecretsWoVersion`" pulumi-lang-python="`attributes_secrets_wo_version`" pulumi-lang-yaml="`attributesSecretsWoVersion`" pulumi-lang-java="`attributesSecretsWoVersion`" pulumi-lang-hcl="`attributes_secrets_wo_version`">`attributesSecretsWoVersion`</span>) instead. TrueNAS's stored password is never read into this attribute.
 	Attributes string `pulumi:"attributes"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. a DISPLAY device's password) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo *string `pulumi:"attributesSecretsWo"`
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). The overlay is sent on create and, after that, only when this integer changes; other updates leave the stored secret alone. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion *int `pulumi:"attributesSecretsWoVersion"`
 	// Boot/attach order.
 	Order *int `pulumi:"order"`
@@ -132,14 +128,14 @@ type vmDeviceArgs struct {
 
 // The set of arguments for constructing a VmDevice resource.
 type VmDeviceArgs struct {
-	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB.
+	// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB. Shown in plans. It must not contain a secret: put a DISPLAY device's <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> in <span pulumi-lang-nodejs="`attributesSecretsWo`" pulumi-lang-dotnet="`AttributesSecretsWo`" pulumi-lang-go="`attributesSecretsWo`" pulumi-lang-python="`attributes_secrets_wo`" pulumi-lang-yaml="`attributesSecretsWo`" pulumi-lang-java="`attributesSecretsWo`" pulumi-lang-hcl="`attributes_secrets_wo`">`attributesSecretsWo`</span> (with <span pulumi-lang-nodejs="`attributesSecretsWoVersion`" pulumi-lang-dotnet="`AttributesSecretsWoVersion`" pulumi-lang-go="`attributesSecretsWoVersion`" pulumi-lang-python="`attributes_secrets_wo_version`" pulumi-lang-yaml="`attributesSecretsWoVersion`" pulumi-lang-java="`attributesSecretsWoVersion`" pulumi-lang-hcl="`attributes_secrets_wo_version`">`attributesSecretsWoVersion`</span>) instead. TrueNAS's stored password is never read into this attribute.
 	Attributes pulumi.StringInput
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. a DISPLAY device's password) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo pulumi.StringPtrInput
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). The overlay is sent on create and, after that, only when this integer changes; other updates leave the stored secret alone. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion pulumi.IntPtrInput
 	// Boot/attach order.
 	Order pulumi.IntPtrInput
@@ -234,7 +230,7 @@ func (o VmDeviceOutput) ToVmDeviceOutputWithContext(ctx context.Context) VmDevic
 	return o
 }
 
-// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB.
+// JSON document of device attributes. Must include "dtype": DISK, NIC, CDROM, DISPLAY, PCI, RAW, or USB. Shown in plans. It must not contain a secret: put a DISPLAY device's <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> in <span pulumi-lang-nodejs="`attributesSecretsWo`" pulumi-lang-dotnet="`AttributesSecretsWo`" pulumi-lang-go="`attributesSecretsWo`" pulumi-lang-python="`attributes_secrets_wo`" pulumi-lang-yaml="`attributesSecretsWo`" pulumi-lang-java="`attributesSecretsWo`" pulumi-lang-hcl="`attributes_secrets_wo`">`attributesSecretsWo`</span> (with <span pulumi-lang-nodejs="`attributesSecretsWoVersion`" pulumi-lang-dotnet="`AttributesSecretsWoVersion`" pulumi-lang-go="`attributesSecretsWoVersion`" pulumi-lang-python="`attributes_secrets_wo_version`" pulumi-lang-yaml="`attributesSecretsWoVersion`" pulumi-lang-java="`attributesSecretsWoVersion`" pulumi-lang-hcl="`attributes_secrets_wo_version`">`attributesSecretsWoVersion`</span>) instead. TrueNAS's stored password is never read into this attribute.
 func (o VmDeviceOutput) Attributes() pulumi.StringOutput {
 	return o.ApplyT(func(v *VmDevice) pulumi.StringOutput { return v.Attributes }).(pulumi.StringOutput)
 }
@@ -247,7 +243,7 @@ func (o VmDeviceOutput) AttributesSecretsWo() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *VmDevice) pulumi.StringPtrOutput { return v.AttributesSecretsWo }).(pulumi.StringPtrOutput)
 }
 
-// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay (a write-only value is absent from state). The overlay is sent on create and, after that, only when this integer changes; other updates leave the stored secret alone. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 func (o VmDeviceOutput) AttributesSecretsWoVersion() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *VmDevice) pulumi.IntPtrOutput { return v.AttributesSecretsWoVersion }).(pulumi.IntPtrOutput)
 }

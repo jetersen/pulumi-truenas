@@ -23,33 +23,33 @@ func LookupSystemAdvanced(ctx *pulumi.Context, opts ...pulumi.InvokeOption) (*Lo
 
 // A collection of values returned by getSystemAdvanced.
 type LookupSystemAdvancedResult struct {
-	Advancedmode       bool     `pulumi:"advancedmode"`
-	Anonstats          bool     `pulumi:"anonstats"`
-	AnonstatsToken     string   `pulumi:"anonstatsToken"`
-	Autotune           bool     `pulumi:"autotune"`
-	BootScrub          int      `pulumi:"bootScrub"`
-	Consolemenu        bool     `pulumi:"consolemenu"`
-	Consolemsg         bool     `pulumi:"consolemsg"`
-	Debugkernel        bool     `pulumi:"debugkernel"`
-	FqdnSyslog         bool     `pulumi:"fqdnSyslog"`
-	Id                 string   `pulumi:"id"`
-	IsolatedGpuPciIds  []string `pulumi:"isolatedGpuPciIds"`
-	KdumpEnabled       bool     `pulumi:"kdumpEnabled"`
-	KernelExtraOptions string   `pulumi:"kernelExtraOptions"`
-	LoginBanner        string   `pulumi:"loginBanner"`
-	Motd               string   `pulumi:"motd"`
-	Nvidia             bool     `pulumi:"nvidia"`
-	Overprovision      int      `pulumi:"overprovision"`
-	Powerdaemon        bool     `pulumi:"powerdaemon"`
-	SedUser            string   `pulumi:"sedUser"`
-	Serialconsole      bool     `pulumi:"serialconsole"`
-	Serialport         string   `pulumi:"serialport"`
-	Serialspeed        string   `pulumi:"serialspeed"`
-	SyslogAudit        bool     `pulumi:"syslogAudit"`
-	Sysloglevel        string   `pulumi:"sysloglevel"`
-	Syslogservers      []string `pulumi:"syslogservers"`
-	Traceback          bool     `pulumi:"traceback"`
-	Uploadcrash        bool     `pulumi:"uploadcrash"`
+	Advancedmode       bool                            `pulumi:"advancedmode"`
+	Anonstats          bool                            `pulumi:"anonstats"`
+	AnonstatsToken     string                          `pulumi:"anonstatsToken"`
+	Autotune           bool                            `pulumi:"autotune"`
+	BootScrub          int                             `pulumi:"bootScrub"`
+	Consolemenu        bool                            `pulumi:"consolemenu"`
+	Consolemsg         bool                            `pulumi:"consolemsg"`
+	Debugkernel        bool                            `pulumi:"debugkernel"`
+	FqdnSyslog         bool                            `pulumi:"fqdnSyslog"`
+	Id                 string                          `pulumi:"id"`
+	IsolatedGpuPciIds  []string                        `pulumi:"isolatedGpuPciIds"`
+	KdumpEnabled       bool                            `pulumi:"kdumpEnabled"`
+	KernelExtraOptions string                          `pulumi:"kernelExtraOptions"`
+	LoginBanner        string                          `pulumi:"loginBanner"`
+	Motd               string                          `pulumi:"motd"`
+	Nvidia             bool                            `pulumi:"nvidia"`
+	Overprovision      int                             `pulumi:"overprovision"`
+	Powerdaemon        bool                            `pulumi:"powerdaemon"`
+	SedUser            string                          `pulumi:"sedUser"`
+	Serialconsole      bool                            `pulumi:"serialconsole"`
+	Serialport         string                          `pulumi:"serialport"`
+	Serialspeed        string                          `pulumi:"serialspeed"`
+	SyslogAudit        bool                            `pulumi:"syslogAudit"`
+	Sysloglevel        string                          `pulumi:"sysloglevel"`
+	Syslogservers      []GetSystemAdvancedSyslogserver `pulumi:"syslogservers"`
+	Traceback          bool                            `pulumi:"traceback"`
+	Uploadcrash        bool                            `pulumi:"uploadcrash"`
 }
 
 func LookupSystemAdvancedOutput(ctx *pulumi.Context, opts ...pulumi.InvokeOption) LookupSystemAdvancedResultOutput {
@@ -168,8 +168,8 @@ func (o LookupSystemAdvancedResultOutput) Sysloglevel() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupSystemAdvancedResult) string { return v.Sysloglevel }).(pulumi.StringOutput)
 }
 
-func (o LookupSystemAdvancedResultOutput) Syslogservers() pulumi.StringArrayOutput {
-	return o.ApplyT(func(v LookupSystemAdvancedResult) []string { return v.Syslogservers }).(pulumi.StringArrayOutput)
+func (o LookupSystemAdvancedResultOutput) Syslogservers() GetSystemAdvancedSyslogserverArrayOutput {
+	return o.ApplyT(func(v LookupSystemAdvancedResult) []GetSystemAdvancedSyslogserver { return v.Syslogservers }).(GetSystemAdvancedSyslogserverArrayOutput)
 }
 
 func (o LookupSystemAdvancedResultOutput) Traceback() pulumi.BoolOutput {

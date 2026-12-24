@@ -22,9 +22,11 @@ type AppRegistry struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password or access token for registry authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description).
-	Password pulumi.StringOutput `pulumi:"password"`
-	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted.
+	// Password or access token for registry authentication. Write-only: never stored in Terraform state and not read back on refresh. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description). Because a write-only value is invisible to the plan, rotate the token by updating<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>and bumping password_wo_version.
+	PasswordWo pulumi.StringOutput `pulumi:"passwordWo"`
+	// Rotation trigger for password_wo. A write-only value is absent from state, so a changed token cannot be detected automatically; bump this integer whenever<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>changes to re-send it (the provider calls app.registry.update).<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored token alone. Set it to 1 on initial configuration.
+	PasswordWoVersion pulumi.IntOutput `pulumi:"passwordWoVersion"`
+	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted. TrueNAS stores an http(s) URI with a trailing slash; either spelling compares equal.
 	Uri pulumi.StringOutput `pulumi:"uri"`
 	// Username for registry authentication.
 	Username pulumi.StringOutput `pulumi:"username"`
@@ -40,17 +42,20 @@ func NewAppRegistry(ctx *pulumi.Context,
 	if args.Name == nil {
 		return nil, errors.New("invalid value for required argument 'Name'")
 	}
-	if args.Password == nil {
-		return nil, errors.New("invalid value for required argument 'Password'")
+	if args.PasswordWo == nil {
+		return nil, errors.New("invalid value for required argument 'PasswordWo'")
+	}
+	if args.PasswordWoVersion == nil {
+		return nil, errors.New("invalid value for required argument 'PasswordWoVersion'")
 	}
 	if args.Username == nil {
 		return nil, errors.New("invalid value for required argument 'Username'")
 	}
-	if args.Password != nil {
-		args.Password = pulumi.ToSecret(args.Password).(pulumi.StringInput)
+	if args.PasswordWo != nil {
+		args.PasswordWo = pulumi.ToSecret(args.PasswordWo).(pulumi.StringInput)
 	}
 	secrets := pulumi.AdditionalSecretOutputs([]string{
-		"password",
+		"passwordWo",
 	})
 	opts = append(opts, secrets)
 	opts = internal.PkgResourceDefaultOpts(opts)
@@ -81,9 +86,11 @@ type appRegistryState struct {
 	// Human-readable name for the container registry.
 	Name *string `pulumi:"name"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password or access token for registry authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description).
-	Password *string `pulumi:"password"`
-	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted.
+	// Password or access token for registry authentication. Write-only: never stored in Terraform state and not read back on refresh. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description). Because a write-only value is invisible to the plan, rotate the token by updating<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>and bumping password_wo_version.
+	PasswordWo *string `pulumi:"passwordWo"`
+	// Rotation trigger for password_wo. A write-only value is absent from state, so a changed token cannot be detected automatically; bump this integer whenever<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>changes to re-send it (the provider calls app.registry.update).<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored token alone. Set it to 1 on initial configuration.
+	PasswordWoVersion *int `pulumi:"passwordWoVersion"`
+	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted. TrueNAS stores an http(s) URI with a trailing slash; either spelling compares equal.
 	Uri *string `pulumi:"uri"`
 	// Username for registry authentication.
 	Username *string `pulumi:"username"`
@@ -95,9 +102,11 @@ type AppRegistryState struct {
 	// Human-readable name for the container registry.
 	Name pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password or access token for registry authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description).
-	Password pulumi.StringPtrInput
-	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted.
+	// Password or access token for registry authentication. Write-only: never stored in Terraform state and not read back on refresh. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description). Because a write-only value is invisible to the plan, rotate the token by updating<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>and bumping password_wo_version.
+	PasswordWo pulumi.StringPtrInput
+	// Rotation trigger for password_wo. A write-only value is absent from state, so a changed token cannot be detected automatically; bump this integer whenever<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>changes to re-send it (the provider calls app.registry.update).<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored token alone. Set it to 1 on initial configuration.
+	PasswordWoVersion pulumi.IntPtrInput
+	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted. TrueNAS stores an http(s) URI with a trailing slash; either spelling compares equal.
 	Uri pulumi.StringPtrInput
 	// Username for registry authentication.
 	Username pulumi.StringPtrInput
@@ -121,9 +130,11 @@ type appRegistryArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password or access token for registry authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description).
-	Password string `pulumi:"password"`
-	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted.
+	// Password or access token for registry authentication. Write-only: never stored in Terraform state and not read back on refresh. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description). Because a write-only value is invisible to the plan, rotate the token by updating<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>and bumping password_wo_version.
+	PasswordWo string `pulumi:"passwordWo"`
+	// Rotation trigger for password_wo. A write-only value is absent from state, so a changed token cannot be detected automatically; bump this integer whenever<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>changes to re-send it (the provider calls app.registry.update).<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored token alone. Set it to 1 on initial configuration.
+	PasswordWoVersion int `pulumi:"passwordWoVersion"`
+	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted. TrueNAS stores an http(s) URI with a trailing slash; either spelling compares equal.
 	Uri *string `pulumi:"uri"`
 	// Username for registry authentication.
 	Username string `pulumi:"username"`
@@ -138,9 +149,11 @@ type AppRegistryArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password or access token for registry authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description).
-	Password pulumi.StringInput
-	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted.
+	// Password or access token for registry authentication. Write-only: never stored in Terraform state and not read back on refresh. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description). Because a write-only value is invisible to the plan, rotate the token by updating<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>and bumping password_wo_version.
+	PasswordWo pulumi.StringInput
+	// Rotation trigger for password_wo. A write-only value is absent from state, so a changed token cannot be detected automatically; bump this integer whenever<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>changes to re-send it (the provider calls app.registry.update).<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored token alone. Set it to 1 on initial configuration.
+	PasswordWoVersion pulumi.IntInput
+	// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted. TrueNAS stores an http(s) URI with a trailing slash; either spelling compares equal.
 	Uri pulumi.StringPtrInput
 	// Username for registry authentication.
 	Username pulumi.StringInput
@@ -246,12 +259,17 @@ func (o AppRegistryOutput) Name() pulumi.StringOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// Password or access token for registry authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description).
-func (o AppRegistryOutput) Password() pulumi.StringOutput {
-	return o.ApplyT(func(v *AppRegistry) pulumi.StringOutput { return v.Password }).(pulumi.StringOutput)
+// Password or access token for registry authentication. Write-only: never stored in Terraform state and not read back on refresh. Requires Terraform >= 1.11. Validated against the real registry endpoint at apply time (see the resource-level description). Because a write-only value is invisible to the plan, rotate the token by updating<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>and bumping password_wo_version.
+func (o AppRegistryOutput) PasswordWo() pulumi.StringOutput {
+	return o.ApplyT(func(v *AppRegistry) pulumi.StringOutput { return v.PasswordWo }).(pulumi.StringOutput)
 }
 
-// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted.
+// Rotation trigger for password_wo. A write-only value is absent from state, so a changed token cannot be detected automatically; bump this integer whenever<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>changes to re-send it (the provider calls app.registry.update).<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored token alone. Set it to 1 on initial configuration.
+func (o AppRegistryOutput) PasswordWoVersion() pulumi.IntOutput {
+	return o.ApplyT(func(v *AppRegistry) pulumi.IntOutput { return v.PasswordWoVersion }).(pulumi.IntOutput)
+}
+
+// Container registry URI endpoint. Defaults to "https://index.docker.io/v1/" (Docker Hub) when omitted. TrueNAS stores an http(s) URI with a trailing slash; either spelling compares equal.
 func (o AppRegistryOutput) Uri() pulumi.StringOutput {
 	return o.ApplyT(func(v *AppRegistry) pulumi.StringOutput { return v.Uri }).(pulumi.StringOutput)
 }

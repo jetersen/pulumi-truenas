@@ -145,6 +145,12 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &ResilverConfig{}
 	case "truenas:index/rsyncTask:RsyncTask":
 		r = &RsyncTask{}
+	case "truenas:index/s3AccessKey:S3AccessKey":
+		r = &S3AccessKey{}
+	case "truenas:index/s3Bucket:S3Bucket":
+		r = &S3Bucket{}
+	case "truenas:index/s3Config:S3Config":
+		r = &S3Config{}
 	case "truenas:index/scrubTask:ScrubTask":
 		r = &ScrubTask{}
 	case "truenas:index/service:Service":
@@ -185,6 +191,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &Vm{}
 	case "truenas:index/vmDevice:VmDevice":
 		r = &VmDevice{}
+	case "truenas:index/vmPower:VmPower":
+		r = &VmPower{}
 	case "truenas:index/vmware:Vmware":
 		r = &Vmware{}
 	case "truenas:index/webshare:Webshare":
@@ -536,6 +544,21 @@ func init() {
 	)
 	pulumi.RegisterResourceModule(
 		"truenas",
+		"index/s3AccessKey",
+		&module{version},
+	)
+	pulumi.RegisterResourceModule(
+		"truenas",
+		"index/s3Bucket",
+		&module{version},
+	)
+	pulumi.RegisterResourceModule(
+		"truenas",
+		"index/s3Config",
+		&module{version},
+	)
+	pulumi.RegisterResourceModule(
+		"truenas",
 		"index/scrubTask",
 		&module{version},
 	)
@@ -632,6 +655,11 @@ func init() {
 	pulumi.RegisterResourceModule(
 		"truenas",
 		"index/vmDevice",
+		&module{version},
+	)
+	pulumi.RegisterResourceModule(
+		"truenas",
+		"index/vmPower",
 		&module{version},
 	)
 	pulumi.RegisterResourceModule(

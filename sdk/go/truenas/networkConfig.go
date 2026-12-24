@@ -16,11 +16,11 @@ type NetworkConfig struct {
 
 	// Primary DNS domain name.
 	Domain pulumi.StringOutput `pulumi:"domain"`
-	// Additional DNS search domains.
+	// Additional DNS search domains, one domain per entry (no spaces: TrueNAS stores the list space-separated).
 	Domains pulumi.StringArrayOutput `pulumi:"domains"`
 	// System hostname. WARNING: this affects how the system identifies itself on the network (e.g. in directory services, certificates, and other services keyed on hostname).
 	Hostname pulumi.StringOutput `pulumi:"hostname"`
-	// Additional /etc/hosts entries.
+	// Additional /etc/hosts entries, one line per entry (non-empty, no leading or trailing whitespace, no newline: TrueNAS stores the list newline-separated and trims it). Order is not significant.
 	Hosts pulumi.StringArrayOutput `pulumi:"hosts"`
 	// HTTP proxy URL used by the system for outbound HTTP(S) requests.
 	Httpproxy pulumi.StringOutput `pulumi:"httpproxy"`
@@ -70,11 +70,11 @@ func GetNetworkConfig(ctx *pulumi.Context,
 type networkConfigState struct {
 	// Primary DNS domain name.
 	Domain *string `pulumi:"domain"`
-	// Additional DNS search domains.
+	// Additional DNS search domains, one domain per entry (no spaces: TrueNAS stores the list space-separated).
 	Domains []string `pulumi:"domains"`
 	// System hostname. WARNING: this affects how the system identifies itself on the network (e.g. in directory services, certificates, and other services keyed on hostname).
 	Hostname *string `pulumi:"hostname"`
-	// Additional /etc/hosts entries.
+	// Additional /etc/hosts entries, one line per entry (non-empty, no leading or trailing whitespace, no newline: TrueNAS stores the list newline-separated and trims it). Order is not significant.
 	Hosts []string `pulumi:"hosts"`
 	// HTTP proxy URL used by the system for outbound HTTP(S) requests.
 	Httpproxy *string `pulumi:"httpproxy"`
@@ -95,11 +95,11 @@ type networkConfigState struct {
 type NetworkConfigState struct {
 	// Primary DNS domain name.
 	Domain pulumi.StringPtrInput
-	// Additional DNS search domains.
+	// Additional DNS search domains, one domain per entry (no spaces: TrueNAS stores the list space-separated).
 	Domains pulumi.StringArrayInput
 	// System hostname. WARNING: this affects how the system identifies itself on the network (e.g. in directory services, certificates, and other services keyed on hostname).
 	Hostname pulumi.StringPtrInput
-	// Additional /etc/hosts entries.
+	// Additional /etc/hosts entries, one line per entry (non-empty, no leading or trailing whitespace, no newline: TrueNAS stores the list newline-separated and trims it). Order is not significant.
 	Hosts pulumi.StringArrayInput
 	// HTTP proxy URL used by the system for outbound HTTP(S) requests.
 	Httpproxy pulumi.StringPtrInput
@@ -130,11 +130,11 @@ func NetworkConfigExists(ctx *pulumi.Context,
 type networkConfigArgs struct {
 	// Primary DNS domain name.
 	Domain *string `pulumi:"domain"`
-	// Additional DNS search domains.
+	// Additional DNS search domains, one domain per entry (no spaces: TrueNAS stores the list space-separated).
 	Domains []string `pulumi:"domains"`
 	// System hostname. WARNING: this affects how the system identifies itself on the network (e.g. in directory services, certificates, and other services keyed on hostname).
 	Hostname *string `pulumi:"hostname"`
-	// Additional /etc/hosts entries.
+	// Additional /etc/hosts entries, one line per entry (non-empty, no leading or trailing whitespace, no newline: TrueNAS stores the list newline-separated and trims it). Order is not significant.
 	Hosts []string `pulumi:"hosts"`
 	// HTTP proxy URL used by the system for outbound HTTP(S) requests.
 	Httpproxy *string `pulumi:"httpproxy"`
@@ -156,11 +156,11 @@ type networkConfigArgs struct {
 type NetworkConfigArgs struct {
 	// Primary DNS domain name.
 	Domain pulumi.StringPtrInput
-	// Additional DNS search domains.
+	// Additional DNS search domains, one domain per entry (no spaces: TrueNAS stores the list space-separated).
 	Domains pulumi.StringArrayInput
 	// System hostname. WARNING: this affects how the system identifies itself on the network (e.g. in directory services, certificates, and other services keyed on hostname).
 	Hostname pulumi.StringPtrInput
-	// Additional /etc/hosts entries.
+	// Additional /etc/hosts entries, one line per entry (non-empty, no leading or trailing whitespace, no newline: TrueNAS stores the list newline-separated and trims it). Order is not significant.
 	Hosts pulumi.StringArrayInput
 	// HTTP proxy URL used by the system for outbound HTTP(S) requests.
 	Httpproxy pulumi.StringPtrInput
@@ -270,7 +270,7 @@ func (o NetworkConfigOutput) Domain() pulumi.StringOutput {
 	return o.ApplyT(func(v *NetworkConfig) pulumi.StringOutput { return v.Domain }).(pulumi.StringOutput)
 }
 
-// Additional DNS search domains.
+// Additional DNS search domains, one domain per entry (no spaces: TrueNAS stores the list space-separated).
 func (o NetworkConfigOutput) Domains() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NetworkConfig) pulumi.StringArrayOutput { return v.Domains }).(pulumi.StringArrayOutput)
 }
@@ -280,7 +280,7 @@ func (o NetworkConfigOutput) Hostname() pulumi.StringOutput {
 	return o.ApplyT(func(v *NetworkConfig) pulumi.StringOutput { return v.Hostname }).(pulumi.StringOutput)
 }
 
-// Additional /etc/hosts entries.
+// Additional /etc/hosts entries, one line per entry (non-empty, no leading or trailing whitespace, no newline: TrueNAS stores the list newline-separated and trims it). Order is not significant.
 func (o NetworkConfigOutput) Hosts() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NetworkConfig) pulumi.StringArrayOutput { return v.Hosts }).(pulumi.StringArrayOutput)
 }

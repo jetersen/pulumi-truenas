@@ -28,19 +28,24 @@ type LookupPoolArgs struct {
 
 // A collection of values returned by getPool.
 type LookupPoolResult struct {
-	Allocated     int             `pulumi:"allocated"`
-	Autotrim      bool            `pulumi:"autotrim"`
-	Checksum      string          `pulumi:"checksum"`
-	Deduplication string          `pulumi:"deduplication"`
-	Free          int             `pulumi:"free"`
-	Guid          string          `pulumi:"guid"`
-	Healthy       bool            `pulumi:"healthy"`
-	Id            int             `pulumi:"id"`
-	Name          string          `pulumi:"name"`
-	Path          string          `pulumi:"path"`
-	Size          int             `pulumi:"size"`
-	Status        string          `pulumi:"status"`
-	Topology      GetPoolTopology `pulumi:"topology"`
+	Allocated             int             `pulumi:"allocated"`
+	Autotrim              bool            `pulumi:"autotrim"`
+	Checksum              string          `pulumi:"checksum"`
+	Deduplication         string          `pulumi:"deduplication"`
+	Encryption            bool            `pulumi:"encryption"`
+	EncryptionAlgorithm   string          `pulumi:"encryptionAlgorithm"`
+	EncryptionPbkdf2iters int             `pulumi:"encryptionPbkdf2iters"`
+	Free                  int             `pulumi:"free"`
+	Guid                  string          `pulumi:"guid"`
+	Healthy               bool            `pulumi:"healthy"`
+	Id                    int             `pulumi:"id"`
+	KeyFormat             string          `pulumi:"keyFormat"`
+	Locked                bool            `pulumi:"locked"`
+	Name                  string          `pulumi:"name"`
+	Path                  string          `pulumi:"path"`
+	Size                  int             `pulumi:"size"`
+	Status                string          `pulumi:"status"`
+	Topology              GetPoolTopology `pulumi:"topology"`
 }
 
 func LookupPoolOutput(ctx *pulumi.Context, args LookupPoolOutputArgs, opts ...pulumi.InvokeOption) LookupPoolResultOutput {
@@ -88,6 +93,18 @@ func (o LookupPoolResultOutput) Deduplication() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupPoolResult) string { return v.Deduplication }).(pulumi.StringOutput)
 }
 
+func (o LookupPoolResultOutput) Encryption() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupPoolResult) bool { return v.Encryption }).(pulumi.BoolOutput)
+}
+
+func (o LookupPoolResultOutput) EncryptionAlgorithm() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupPoolResult) string { return v.EncryptionAlgorithm }).(pulumi.StringOutput)
+}
+
+func (o LookupPoolResultOutput) EncryptionPbkdf2iters() pulumi.IntOutput {
+	return o.ApplyT(func(v LookupPoolResult) int { return v.EncryptionPbkdf2iters }).(pulumi.IntOutput)
+}
+
 func (o LookupPoolResultOutput) Free() pulumi.IntOutput {
 	return o.ApplyT(func(v LookupPoolResult) int { return v.Free }).(pulumi.IntOutput)
 }
@@ -102,6 +119,14 @@ func (o LookupPoolResultOutput) Healthy() pulumi.BoolOutput {
 
 func (o LookupPoolResultOutput) Id() pulumi.IntOutput {
 	return o.ApplyT(func(v LookupPoolResult) int { return v.Id }).(pulumi.IntOutput)
+}
+
+func (o LookupPoolResultOutput) KeyFormat() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupPoolResult) string { return v.KeyFormat }).(pulumi.StringOutput)
+}
+
+func (o LookupPoolResultOutput) Locked() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupPoolResult) bool { return v.Locked }).(pulumi.BoolOutput)
 }
 
 func (o LookupPoolResultOutput) Name() pulumi.StringOutput {

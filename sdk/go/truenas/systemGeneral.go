@@ -24,7 +24,7 @@ type SystemGeneral struct {
 	UiAddresses pulumi.StringArrayOutput `pulumi:"uiAddresses"`
 	// IP addresses/networks allowed to access the web UI. Empty list allows all. WARNING: changing UI network settings can cut off management access to the system.
 	UiAllowlists pulumi.StringArrayOutput `pulumi:"uiAllowlists"`
-	// Numeric ID of the certificate used by the web UI for HTTPS. A value of 0 clears the assigned certificate (null on the wire).
+	// Numeric ID of the certificate used by the web UI for HTTPS. TrueNAS always requires a UI certificate, so it can be changed but not cleared.
 	UiCertificate pulumi.IntOutput `pulumi:"uiCertificate"`
 	// Name of the certificate currently assigned to the web UI. Server-computed; never sent to system.general.update.
 	UiCertificateName pulumi.StringOutput `pulumi:"uiCertificateName"`
@@ -90,7 +90,7 @@ type systemGeneralState struct {
 	UiAddresses []string `pulumi:"uiAddresses"`
 	// IP addresses/networks allowed to access the web UI. Empty list allows all. WARNING: changing UI network settings can cut off management access to the system.
 	UiAllowlists []string `pulumi:"uiAllowlists"`
-	// Numeric ID of the certificate used by the web UI for HTTPS. A value of 0 clears the assigned certificate (null on the wire).
+	// Numeric ID of the certificate used by the web UI for HTTPS. TrueNAS always requires a UI certificate, so it can be changed but not cleared.
 	UiCertificate *int `pulumi:"uiCertificate"`
 	// Name of the certificate currently assigned to the web UI. Server-computed; never sent to system.general.update.
 	UiCertificateName *string `pulumi:"uiCertificateName"`
@@ -127,7 +127,7 @@ type SystemGeneralState struct {
 	UiAddresses pulumi.StringArrayInput
 	// IP addresses/networks allowed to access the web UI. Empty list allows all. WARNING: changing UI network settings can cut off management access to the system.
 	UiAllowlists pulumi.StringArrayInput
-	// Numeric ID of the certificate used by the web UI for HTTPS. A value of 0 clears the assigned certificate (null on the wire).
+	// Numeric ID of the certificate used by the web UI for HTTPS. TrueNAS always requires a UI certificate, so it can be changed but not cleared.
 	UiCertificate pulumi.IntPtrInput
 	// Name of the certificate currently assigned to the web UI. Server-computed; never sent to system.general.update.
 	UiCertificateName pulumi.StringPtrInput
@@ -174,7 +174,7 @@ type systemGeneralArgs struct {
 	UiAddresses []string `pulumi:"uiAddresses"`
 	// IP addresses/networks allowed to access the web UI. Empty list allows all. WARNING: changing UI network settings can cut off management access to the system.
 	UiAllowlists []string `pulumi:"uiAllowlists"`
-	// Numeric ID of the certificate used by the web UI for HTTPS. A value of 0 clears the assigned certificate (null on the wire).
+	// Numeric ID of the certificate used by the web UI for HTTPS. TrueNAS always requires a UI certificate, so it can be changed but not cleared.
 	UiCertificate *int `pulumi:"uiCertificate"`
 	// Whether console messages are shown on the login screen.
 	UiConsolemsg *bool `pulumi:"uiConsolemsg"`
@@ -206,7 +206,7 @@ type SystemGeneralArgs struct {
 	UiAddresses pulumi.StringArrayInput
 	// IP addresses/networks allowed to access the web UI. Empty list allows all. WARNING: changing UI network settings can cut off management access to the system.
 	UiAllowlists pulumi.StringArrayInput
-	// Numeric ID of the certificate used by the web UI for HTTPS. A value of 0 clears the assigned certificate (null on the wire).
+	// Numeric ID of the certificate used by the web UI for HTTPS. TrueNAS always requires a UI certificate, so it can be changed but not cleared.
 	UiCertificate pulumi.IntPtrInput
 	// Whether console messages are shown on the login screen.
 	UiConsolemsg pulumi.BoolPtrInput
@@ -338,7 +338,7 @@ func (o SystemGeneralOutput) UiAllowlists() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SystemGeneral) pulumi.StringArrayOutput { return v.UiAllowlists }).(pulumi.StringArrayOutput)
 }
 
-// Numeric ID of the certificate used by the web UI for HTTPS. A value of 0 clears the assigned certificate (null on the wire).
+// Numeric ID of the certificate used by the web UI for HTTPS. TrueNAS always requires a UI certificate, so it can be changed but not cleared.
 func (o SystemGeneralOutput) UiCertificate() pulumi.IntOutput {
 	return o.ApplyT(func(v *SystemGeneral) pulumi.IntOutput { return v.UiCertificate }).(pulumi.IntOutput)
 }

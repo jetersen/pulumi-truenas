@@ -14,7 +14,7 @@ import (
 type FtpConfig struct {
 	pulumi.CustomResourceState
 
-	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null).
+	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null). Requires onlyanonymous = true: TrueNAS discards anonpath otherwise.
 	Anonpath pulumi.StringOutput `pulumi:"anonpath"`
 	// Anonymous user upload bandwidth in KiB/s (0 for unlimited).
 	Anonuserbw pulumi.IntOutput `pulumi:"anonuserbw"`
@@ -90,7 +90,7 @@ type FtpConfig struct {
 	TlsOptNoSessionReuseRequired pulumi.BoolOutput `pulumi:"tlsOptNoSessionReuseRequired"`
 	// TLS option: export standard environment variables.
 	TlsOptStdenvvars pulumi.BoolOutput `pulumi:"tlsOptStdenvvars"`
-	// TLS policy. One of: on, off, data, !data, auth, ctrl+data, ctrl+!data, auth+data, auth+!data. Not validated by this provider.
+	// TLS policy. One of: "", on, off, data, !data, auth, ctrl, ctrl+data, ctrl+!data, auth+data, auth+!data.
 	TlsPolicy pulumi.StringOutput `pulumi:"tlsPolicy"`
 }
 
@@ -124,7 +124,7 @@ func GetFtpConfig(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering FtpConfig resources.
 type ftpConfigState struct {
-	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null).
+	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null). Requires onlyanonymous = true: TrueNAS discards anonpath otherwise.
 	Anonpath *string `pulumi:"anonpath"`
 	// Anonymous user upload bandwidth in KiB/s (0 for unlimited).
 	Anonuserbw *int `pulumi:"anonuserbw"`
@@ -200,12 +200,12 @@ type ftpConfigState struct {
 	TlsOptNoSessionReuseRequired *bool `pulumi:"tlsOptNoSessionReuseRequired"`
 	// TLS option: export standard environment variables.
 	TlsOptStdenvvars *bool `pulumi:"tlsOptStdenvvars"`
-	// TLS policy. One of: on, off, data, !data, auth, ctrl+data, ctrl+!data, auth+data, auth+!data. Not validated by this provider.
+	// TLS policy. One of: "", on, off, data, !data, auth, ctrl, ctrl+data, ctrl+!data, auth+data, auth+!data.
 	TlsPolicy *string `pulumi:"tlsPolicy"`
 }
 
 type FtpConfigState struct {
-	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null).
+	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null). Requires onlyanonymous = true: TrueNAS discards anonpath otherwise.
 	Anonpath pulumi.StringPtrInput
 	// Anonymous user upload bandwidth in KiB/s (0 for unlimited).
 	Anonuserbw pulumi.IntPtrInput
@@ -281,7 +281,7 @@ type FtpConfigState struct {
 	TlsOptNoSessionReuseRequired pulumi.BoolPtrInput
 	// TLS option: export standard environment variables.
 	TlsOptStdenvvars pulumi.BoolPtrInput
-	// TLS policy. One of: on, off, data, !data, auth, ctrl+data, ctrl+!data, auth+data, auth+!data. Not validated by this provider.
+	// TLS policy. One of: "", on, off, data, !data, auth, ctrl, ctrl+data, ctrl+!data, auth+data, auth+!data.
 	TlsPolicy pulumi.StringPtrInput
 }
 
@@ -296,7 +296,7 @@ func FtpConfigExists(ctx *pulumi.Context,
 }
 
 type ftpConfigArgs struct {
-	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null).
+	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null). Requires onlyanonymous = true: TrueNAS discards anonpath otherwise.
 	Anonpath *string `pulumi:"anonpath"`
 	// Anonymous user upload bandwidth in KiB/s (0 for unlimited).
 	Anonuserbw *int `pulumi:"anonuserbw"`
@@ -372,13 +372,13 @@ type ftpConfigArgs struct {
 	TlsOptNoSessionReuseRequired *bool `pulumi:"tlsOptNoSessionReuseRequired"`
 	// TLS option: export standard environment variables.
 	TlsOptStdenvvars *bool `pulumi:"tlsOptStdenvvars"`
-	// TLS policy. One of: on, off, data, !data, auth, ctrl+data, ctrl+!data, auth+data, auth+!data. Not validated by this provider.
+	// TLS policy. One of: "", on, off, data, !data, auth, ctrl, ctrl+data, ctrl+!data, auth+data, auth+!data.
 	TlsPolicy *string `pulumi:"tlsPolicy"`
 }
 
 // The set of arguments for constructing a FtpConfig resource.
 type FtpConfigArgs struct {
-	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null).
+	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null). Requires onlyanonymous = true: TrueNAS discards anonpath otherwise.
 	Anonpath pulumi.StringPtrInput
 	// Anonymous user upload bandwidth in KiB/s (0 for unlimited).
 	Anonuserbw pulumi.IntPtrInput
@@ -454,7 +454,7 @@ type FtpConfigArgs struct {
 	TlsOptNoSessionReuseRequired pulumi.BoolPtrInput
 	// TLS option: export standard environment variables.
 	TlsOptStdenvvars pulumi.BoolPtrInput
-	// TLS policy. One of: on, off, data, !data, auth, ctrl+data, ctrl+!data, auth+data, auth+!data. Not validated by this provider.
+	// TLS policy. One of: "", on, off, data, !data, auth, ctrl, ctrl+data, ctrl+!data, auth+data, auth+!data.
 	TlsPolicy pulumi.StringPtrInput
 }
 
@@ -545,7 +545,7 @@ func (o FtpConfigOutput) ToFtpConfigOutputWithContext(ctx context.Context) FtpCo
 	return o
 }
 
-// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null).
+// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null). Requires onlyanonymous = true: TrueNAS discards anonpath otherwise.
 func (o FtpConfigOutput) Anonpath() pulumi.StringOutput {
 	return o.ApplyT(func(v *FtpConfig) pulumi.StringOutput { return v.Anonpath }).(pulumi.StringOutput)
 }
@@ -735,7 +735,7 @@ func (o FtpConfigOutput) TlsOptStdenvvars() pulumi.BoolOutput {
 	return o.ApplyT(func(v *FtpConfig) pulumi.BoolOutput { return v.TlsOptStdenvvars }).(pulumi.BoolOutput)
 }
 
-// TLS policy. One of: on, off, data, !data, auth, ctrl+data, ctrl+!data, auth+data, auth+!data. Not validated by this provider.
+// TLS policy. One of: "", on, off, data, !data, auth, ctrl, ctrl+data, ctrl+!data, auth+data, auth+!data.
 func (o FtpConfigOutput) TlsPolicy() pulumi.StringOutput {
 	return o.ApplyT(func(v *FtpConfig) pulumi.StringOutput { return v.TlsPolicy }).(pulumi.StringOutput)
 }

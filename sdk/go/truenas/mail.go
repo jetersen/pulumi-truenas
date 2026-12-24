@@ -25,6 +25,8 @@ type Mail struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// SMTP authentication password (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Pass pulumi.StringPtrOutput `pulumi:"pass"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span>. A write-only value is absent from state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> changes to make Terraform re-send it. <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	PassWoVersion pulumi.IntPtrOutput `pulumi:"passWoVersion"`
 	// Outgoing SMTP server port.
 	Port pulumi.IntOutput `pulumi:"port"`
 	// SMTP transport security: one of PLAIN, SSL, TLS.
@@ -81,6 +83,8 @@ type mailState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// SMTP authentication password (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Pass *string `pulumi:"pass"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span>. A write-only value is absent from state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> changes to make Terraform re-send it. <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	PassWoVersion *int `pulumi:"passWoVersion"`
 	// Outgoing SMTP server port.
 	Port *int `pulumi:"port"`
 	// SMTP transport security: one of PLAIN, SSL, TLS.
@@ -101,6 +105,8 @@ type MailState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// SMTP authentication password (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Pass pulumi.StringPtrInput
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span>. A write-only value is absent from state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> changes to make Terraform re-send it. <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	PassWoVersion pulumi.IntPtrInput
 	// Outgoing SMTP server port.
 	Port pulumi.IntPtrInput
 	// SMTP transport security: one of PLAIN, SSL, TLS.
@@ -133,6 +139,8 @@ type mailArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// SMTP authentication password (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Pass *string `pulumi:"pass"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span>. A write-only value is absent from state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> changes to make Terraform re-send it. <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	PassWoVersion *int `pulumi:"passWoVersion"`
 	// Outgoing SMTP server port.
 	Port *int `pulumi:"port"`
 	// SMTP transport security: one of PLAIN, SSL, TLS.
@@ -156,6 +164,8 @@ type MailArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// SMTP authentication password (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Pass pulumi.StringPtrInput
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span>. A write-only value is absent from state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> changes to make Terraform re-send it. <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	PassWoVersion pulumi.IntPtrInput
 	// Outgoing SMTP server port.
 	Port pulumi.IntPtrInput
 	// SMTP transport security: one of PLAIN, SSL, TLS.
@@ -274,6 +284,11 @@ func (o MailOutput) Outgoingserver() pulumi.StringOutput {
 // SMTP authentication password (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 func (o MailOutput) Pass() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *Mail) pulumi.StringPtrOutput { return v.Pass }).(pulumi.StringPtrOutput)
+}
+
+// Rotation trigger for the write-only <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span>. A write-only value is absent from state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> changes to make Terraform re-send it. <span pulumi-lang-nodejs="`pass`" pulumi-lang-dotnet="`Pass`" pulumi-lang-go="`pass`" pulumi-lang-python="`pass`" pulumi-lang-yaml="`pass`" pulumi-lang-java="`pass`" pulumi-lang-hcl="`pass`">`pass`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+func (o MailOutput) PassWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Mail) pulumi.IntPtrOutput { return v.PassWoVersion }).(pulumi.IntPtrOutput)
 }
 
 // Outgoing SMTP server port.

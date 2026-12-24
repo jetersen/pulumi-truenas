@@ -23,7 +23,7 @@ type Privilege struct {
 	LocalGroups pulumi.IntArrayOutput `pulumi:"localGroups"`
 	// Display name of the privilege (must be unique). Updatable in place.
 	Name pulumi.StringOutput `pulumi:"name"`
-	// Role names included in this privilege (see TrueNAS's privilege.roles API method for the full list it supports). Defaults to an empty list.
+	// Role names included in this privilege. On TrueNAS 27.0 and later only the predefined group roles may be granted (FULL_ADMIN, READONLY_ADMIN, SHARING_ADMIN, REPLICATION_ADMIN); the provider refuses any other role on those releases before calling the API. TrueNAS 25.10 still accepts the fine-grained roles listed by the privilege.roles API method (for example SHARING_READ), but these are deprecated and a configuration using them will fail after an upgrade to 27.0. Defaults to an empty list.
 	Roles pulumi.StringArrayOutput `pulumi:"roles"`
 	// Whether members of the assigned groups may log in to the web shell.
 	WebShell pulumi.BoolOutput `pulumi:"webShell"`
@@ -73,7 +73,7 @@ type privilegeState struct {
 	LocalGroups []int `pulumi:"localGroups"`
 	// Display name of the privilege (must be unique). Updatable in place.
 	Name *string `pulumi:"name"`
-	// Role names included in this privilege (see TrueNAS's privilege.roles API method for the full list it supports). Defaults to an empty list.
+	// Role names included in this privilege. On TrueNAS 27.0 and later only the predefined group roles may be granted (FULL_ADMIN, READONLY_ADMIN, SHARING_ADMIN, REPLICATION_ADMIN); the provider refuses any other role on those releases before calling the API. TrueNAS 25.10 still accepts the fine-grained roles listed by the privilege.roles API method (for example SHARING_READ), but these are deprecated and a configuration using them will fail after an upgrade to 27.0. Defaults to an empty list.
 	Roles []string `pulumi:"roles"`
 	// Whether members of the assigned groups may log in to the web shell.
 	WebShell *bool `pulumi:"webShell"`
@@ -88,7 +88,7 @@ type PrivilegeState struct {
 	LocalGroups pulumi.IntArrayInput
 	// Display name of the privilege (must be unique). Updatable in place.
 	Name pulumi.StringPtrInput
-	// Role names included in this privilege (see TrueNAS's privilege.roles API method for the full list it supports). Defaults to an empty list.
+	// Role names included in this privilege. On TrueNAS 27.0 and later only the predefined group roles may be granted (FULL_ADMIN, READONLY_ADMIN, SHARING_ADMIN, REPLICATION_ADMIN); the provider refuses any other role on those releases before calling the API. TrueNAS 25.10 still accepts the fine-grained roles listed by the privilege.roles API method (for example SHARING_READ), but these are deprecated and a configuration using them will fail after an upgrade to 27.0. Defaults to an empty list.
 	Roles pulumi.StringArrayInput
 	// Whether members of the assigned groups may log in to the web shell.
 	WebShell pulumi.BoolPtrInput
@@ -111,7 +111,7 @@ type privilegeArgs struct {
 	LocalGroups []int `pulumi:"localGroups"`
 	// Display name of the privilege (must be unique). Updatable in place.
 	Name string `pulumi:"name"`
-	// Role names included in this privilege (see TrueNAS's privilege.roles API method for the full list it supports). Defaults to an empty list.
+	// Role names included in this privilege. On TrueNAS 27.0 and later only the predefined group roles may be granted (FULL_ADMIN, READONLY_ADMIN, SHARING_ADMIN, REPLICATION_ADMIN); the provider refuses any other role on those releases before calling the API. TrueNAS 25.10 still accepts the fine-grained roles listed by the privilege.roles API method (for example SHARING_READ), but these are deprecated and a configuration using them will fail after an upgrade to 27.0. Defaults to an empty list.
 	Roles []string `pulumi:"roles"`
 	// Whether members of the assigned groups may log in to the web shell.
 	WebShell bool `pulumi:"webShell"`
@@ -125,7 +125,7 @@ type PrivilegeArgs struct {
 	LocalGroups pulumi.IntArrayInput
 	// Display name of the privilege (must be unique). Updatable in place.
 	Name pulumi.StringInput
-	// Role names included in this privilege (see TrueNAS's privilege.roles API method for the full list it supports). Defaults to an empty list.
+	// Role names included in this privilege. On TrueNAS 27.0 and later only the predefined group roles may be granted (FULL_ADMIN, READONLY_ADMIN, SHARING_ADMIN, REPLICATION_ADMIN); the provider refuses any other role on those releases before calling the API. TrueNAS 25.10 still accepts the fine-grained roles listed by the privilege.roles API method (for example SHARING_READ), but these are deprecated and a configuration using them will fail after an upgrade to 27.0. Defaults to an empty list.
 	Roles pulumi.StringArrayInput
 	// Whether members of the assigned groups may log in to the web shell.
 	WebShell pulumi.BoolInput
@@ -238,7 +238,7 @@ func (o PrivilegeOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *Privilege) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
 
-// Role names included in this privilege (see TrueNAS's privilege.roles API method for the full list it supports). Defaults to an empty list.
+// Role names included in this privilege. On TrueNAS 27.0 and later only the predefined group roles may be granted (FULL_ADMIN, READONLY_ADMIN, SHARING_ADMIN, REPLICATION_ADMIN); the provider refuses any other role on those releases before calling the API. TrueNAS 25.10 still accepts the fine-grained roles listed by the privilege.roles API method (for example SHARING_READ), but these are deprecated and a configuration using them will fail after an upgrade to 27.0. Defaults to an empty list.
 func (o PrivilegeOutput) Roles() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *Privilege) pulumi.StringArrayOutput { return v.Roles }).(pulumi.StringArrayOutput)
 }

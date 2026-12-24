@@ -15,6 +15,8 @@ import (
 type Zvol struct {
 	pulumi.CustomResourceState
 
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the zvol or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse pulumi.BoolPtrOutput `pulumi:"allowRenameInUse"`
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
 	Checksum pulumi.StringOutput `pulumi:"checksum"`
 	// Human-readable description.
@@ -43,29 +45,35 @@ type Zvol struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Passphrase for passphrase-based encryption (minimum 8 characters). Write-only: never stored in state. Create-only.
 	EncryptionPassphrase pulumi.StringPtrOutput `pulumi:"encryptionPassphrase"`
+	// When true, destroying (or replacing) this zvol also deletes all of its snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolOutput `pulumi:"forceDestroy"`
+	// ZFS guid of the zvol. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+	Guid pulumi.StringOutput `pulumi:"guid"`
 	// Whether this zvol inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the zvol's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption pulumi.BoolOutput `pulumi:"inheritEncryption"`
 	// Encryption key format: PASSPHRASE or HEX (null when not encrypted).
 	KeyFormat pulumi.StringOutput `pulumi:"keyFormat"`
 	// Whether the encrypted zvol is currently locked.
 	Locked pulumi.BoolOutput `pulumi:"locked"`
-	// Full zvol path, e.g. tank/myvol.
+	// Full zvol path, e.g. tank/myvol. Changing it renames the zvol in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the zvol unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the zvol's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name pulumi.StringOutput `pulumi:"name"`
+	// Snapshot to clone this zvol from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the zvol is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the zvol (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a zvol that is not a clone.
+	Origin pulumi.StringOutput `pulumi:"origin"`
 	// Name of the pool containing this zvol.
 	Pool pulumi.StringOutput `pulumi:"pool"`
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly pulumi.StringOutput `pulumi:"readonly"`
-	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). 0 makes the zvol thin. When unset, ZFS sets it for a thick zvol and grows it with volsize.
 	Refreservation pulumi.Float64Output `pulumi:"refreservation"`
 	// Reserved space in bytes (guaranteed to this volume including snapshots). Null (unset) inherits.
 	Reservation pulumi.Float64Output `pulumi:"reservation"`
 	// Visibility of the volume's snapshot device nodes: VISIBLE or HIDDEN. Null inherits.
 	Snapdev pulumi.StringOutput `pulumi:"snapdev"`
-	// Sparse provisioning (write-only; not returned by API).
-	Sparse pulumi.BoolPtrOutput `pulumi:"sparse"`
+	// Sparse (thin) provisioning: the zvol gets no refreservation. Applied only at creation; changing it on an existing zvol is a plan error (set refreservation instead, or replace the zvol). When unset, and on import, it is read from the zvol's refreservation (0 = sparse).
+	Sparse pulumi.BoolOutput `pulumi:"sparse"`
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. INHERIT inherits from the parent.
 	Sync pulumi.StringOutput `pulumi:"sync"`
-	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only.
+	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only. A clone (origin set) keeps the origin's block size; configuring another value is an error.
 	Volblocksize pulumi.IntOutput `pulumi:"volblocksize"`
 	// Volume size in bytes.
 	Volsize pulumi.Float64Output `pulumi:"volsize"`
@@ -118,6 +126,8 @@ func GetZvol(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering Zvol resources.
 type zvolState struct {
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the zvol or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse *bool `pulumi:"allowRenameInUse"`
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
 	Checksum *string `pulumi:"checksum"`
 	// Human-readable description.
@@ -142,35 +152,43 @@ type zvolState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Passphrase for passphrase-based encryption (minimum 8 characters). Write-only: never stored in state. Create-only.
 	EncryptionPassphrase *string `pulumi:"encryptionPassphrase"`
+	// When true, destroying (or replacing) this zvol also deletes all of its snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy *bool `pulumi:"forceDestroy"`
+	// ZFS guid of the zvol. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+	Guid *string `pulumi:"guid"`
 	// Whether this zvol inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the zvol's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption *bool `pulumi:"inheritEncryption"`
 	// Encryption key format: PASSPHRASE or HEX (null when not encrypted).
 	KeyFormat *string `pulumi:"keyFormat"`
 	// Whether the encrypted zvol is currently locked.
 	Locked *bool `pulumi:"locked"`
-	// Full zvol path, e.g. tank/myvol.
+	// Full zvol path, e.g. tank/myvol. Changing it renames the zvol in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the zvol unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the zvol's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name *string `pulumi:"name"`
+	// Snapshot to clone this zvol from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the zvol is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the zvol (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a zvol that is not a clone.
+	Origin *string `pulumi:"origin"`
 	// Name of the pool containing this zvol.
 	Pool *string `pulumi:"pool"`
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly *string `pulumi:"readonly"`
-	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). 0 makes the zvol thin. When unset, ZFS sets it for a thick zvol and grows it with volsize.
 	Refreservation *float64 `pulumi:"refreservation"`
 	// Reserved space in bytes (guaranteed to this volume including snapshots). Null (unset) inherits.
 	Reservation *float64 `pulumi:"reservation"`
 	// Visibility of the volume's snapshot device nodes: VISIBLE or HIDDEN. Null inherits.
 	Snapdev *string `pulumi:"snapdev"`
-	// Sparse provisioning (write-only; not returned by API).
+	// Sparse (thin) provisioning: the zvol gets no refreservation. Applied only at creation; changing it on an existing zvol is a plan error (set refreservation instead, or replace the zvol). When unset, and on import, it is read from the zvol's refreservation (0 = sparse).
 	Sparse *bool `pulumi:"sparse"`
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. INHERIT inherits from the parent.
 	Sync *string `pulumi:"sync"`
-	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only.
+	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only. A clone (origin set) keeps the origin's block size; configuring another value is an error.
 	Volblocksize *int `pulumi:"volblocksize"`
 	// Volume size in bytes.
 	Volsize *float64 `pulumi:"volsize"`
 }
 
 type ZvolState struct {
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the zvol or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse pulumi.BoolPtrInput
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
 	Checksum pulumi.StringPtrInput
 	// Human-readable description.
@@ -195,29 +213,35 @@ type ZvolState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Passphrase for passphrase-based encryption (minimum 8 characters). Write-only: never stored in state. Create-only.
 	EncryptionPassphrase pulumi.StringPtrInput
+	// When true, destroying (or replacing) this zvol also deletes all of its snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolPtrInput
+	// ZFS guid of the zvol. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+	Guid pulumi.StringPtrInput
 	// Whether this zvol inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the zvol's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption pulumi.BoolPtrInput
 	// Encryption key format: PASSPHRASE or HEX (null when not encrypted).
 	KeyFormat pulumi.StringPtrInput
 	// Whether the encrypted zvol is currently locked.
 	Locked pulumi.BoolPtrInput
-	// Full zvol path, e.g. tank/myvol.
+	// Full zvol path, e.g. tank/myvol. Changing it renames the zvol in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the zvol unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the zvol's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name pulumi.StringPtrInput
+	// Snapshot to clone this zvol from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the zvol is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the zvol (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a zvol that is not a clone.
+	Origin pulumi.StringPtrInput
 	// Name of the pool containing this zvol.
 	Pool pulumi.StringPtrInput
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly pulumi.StringPtrInput
-	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). 0 makes the zvol thin. When unset, ZFS sets it for a thick zvol and grows it with volsize.
 	Refreservation pulumi.Float64PtrInput
 	// Reserved space in bytes (guaranteed to this volume including snapshots). Null (unset) inherits.
 	Reservation pulumi.Float64PtrInput
 	// Visibility of the volume's snapshot device nodes: VISIBLE or HIDDEN. Null inherits.
 	Snapdev pulumi.StringPtrInput
-	// Sparse provisioning (write-only; not returned by API).
+	// Sparse (thin) provisioning: the zvol gets no refreservation. Applied only at creation; changing it on an existing zvol is a plan error (set refreservation instead, or replace the zvol). When unset, and on import, it is read from the zvol's refreservation (0 = sparse).
 	Sparse pulumi.BoolPtrInput
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. INHERIT inherits from the parent.
 	Sync pulumi.StringPtrInput
-	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only.
+	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only. A clone (origin set) keeps the origin's block size; configuring another value is an error.
 	Volblocksize pulumi.IntPtrInput
 	// Volume size in bytes.
 	Volsize pulumi.Float64PtrInput
@@ -234,6 +258,8 @@ func ZvolExists(ctx *pulumi.Context,
 }
 
 type zvolArgs struct {
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the zvol or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse *bool `pulumi:"allowRenameInUse"`
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
 	Checksum *string `pulumi:"checksum"`
 	// Human-readable description.
@@ -260,23 +286,27 @@ type zvolArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Passphrase for passphrase-based encryption (minimum 8 characters). Write-only: never stored in state. Create-only.
 	EncryptionPassphrase *string `pulumi:"encryptionPassphrase"`
+	// When true, destroying (or replacing) this zvol also deletes all of its snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy *bool `pulumi:"forceDestroy"`
 	// Whether this zvol inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the zvol's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption *bool `pulumi:"inheritEncryption"`
-	// Full zvol path, e.g. tank/myvol.
+	// Full zvol path, e.g. tank/myvol. Changing it renames the zvol in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the zvol unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the zvol's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name string `pulumi:"name"`
+	// Snapshot to clone this zvol from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the zvol is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the zvol (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a zvol that is not a clone.
+	Origin *string `pulumi:"origin"`
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly *string `pulumi:"readonly"`
-	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). 0 makes the zvol thin. When unset, ZFS sets it for a thick zvol and grows it with volsize.
 	Refreservation *float64 `pulumi:"refreservation"`
 	// Reserved space in bytes (guaranteed to this volume including snapshots). Null (unset) inherits.
 	Reservation *float64 `pulumi:"reservation"`
 	// Visibility of the volume's snapshot device nodes: VISIBLE or HIDDEN. Null inherits.
 	Snapdev *string `pulumi:"snapdev"`
-	// Sparse provisioning (write-only; not returned by API).
+	// Sparse (thin) provisioning: the zvol gets no refreservation. Applied only at creation; changing it on an existing zvol is a plan error (set refreservation instead, or replace the zvol). When unset, and on import, it is read from the zvol's refreservation (0 = sparse).
 	Sparse *bool `pulumi:"sparse"`
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. INHERIT inherits from the parent.
 	Sync *string `pulumi:"sync"`
-	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only.
+	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only. A clone (origin set) keeps the origin's block size; configuring another value is an error.
 	Volblocksize *int `pulumi:"volblocksize"`
 	// Volume size in bytes.
 	Volsize float64 `pulumi:"volsize"`
@@ -284,6 +314,8 @@ type zvolArgs struct {
 
 // The set of arguments for constructing a Zvol resource.
 type ZvolArgs struct {
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the zvol or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse pulumi.BoolPtrInput
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
 	Checksum pulumi.StringPtrInput
 	// Human-readable description.
@@ -310,23 +342,27 @@ type ZvolArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Passphrase for passphrase-based encryption (minimum 8 characters). Write-only: never stored in state. Create-only.
 	EncryptionPassphrase pulumi.StringPtrInput
+	// When true, destroying (or replacing) this zvol also deletes all of its snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolPtrInput
 	// Whether this zvol inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the zvol's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption pulumi.BoolPtrInput
-	// Full zvol path, e.g. tank/myvol.
+	// Full zvol path, e.g. tank/myvol. Changing it renames the zvol in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the zvol unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the zvol's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name pulumi.StringInput
+	// Snapshot to clone this zvol from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the zvol is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the zvol (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a zvol that is not a clone.
+	Origin pulumi.StringPtrInput
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly pulumi.StringPtrInput
-	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). 0 makes the zvol thin. When unset, ZFS sets it for a thick zvol and grows it with volsize.
 	Refreservation pulumi.Float64PtrInput
 	// Reserved space in bytes (guaranteed to this volume including snapshots). Null (unset) inherits.
 	Reservation pulumi.Float64PtrInput
 	// Visibility of the volume's snapshot device nodes: VISIBLE or HIDDEN. Null inherits.
 	Snapdev pulumi.StringPtrInput
-	// Sparse provisioning (write-only; not returned by API).
+	// Sparse (thin) provisioning: the zvol gets no refreservation. Applied only at creation; changing it on an existing zvol is a plan error (set refreservation instead, or replace the zvol). When unset, and on import, it is read from the zvol's refreservation (0 = sparse).
 	Sparse pulumi.BoolPtrInput
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. INHERIT inherits from the parent.
 	Sync pulumi.StringPtrInput
-	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only.
+	// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only. A clone (origin set) keeps the origin's block size; configuring another value is an error.
 	Volblocksize pulumi.IntPtrInput
 	// Volume size in bytes.
 	Volsize pulumi.Float64Input
@@ -419,6 +455,11 @@ func (o ZvolOutput) ToZvolOutputWithContext(ctx context.Context) ZvolOutput {
 	return o
 }
 
+// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the zvol or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+func (o ZvolOutput) AllowRenameInUse() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Zvol) pulumi.BoolPtrOutput { return v.AllowRenameInUse }).(pulumi.BoolPtrOutput)
+}
+
 // Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
 func (o ZvolOutput) Checksum() pulumi.StringOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.StringOutput { return v.Checksum }).(pulumi.StringOutput)
@@ -480,6 +521,16 @@ func (o ZvolOutput) EncryptionPassphrase() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.StringPtrOutput { return v.EncryptionPassphrase }).(pulumi.StringPtrOutput)
 }
 
+// When true, destroying (or replacing) this zvol also deletes all of its snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+func (o ZvolOutput) ForceDestroy() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Zvol) pulumi.BoolOutput { return v.ForceDestroy }).(pulumi.BoolOutput)
+}
+
+// ZFS guid of the zvol. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+func (o ZvolOutput) Guid() pulumi.StringOutput {
+	return o.ApplyT(func(v *Zvol) pulumi.StringOutput { return v.Guid }).(pulumi.StringOutput)
+}
+
 // Whether this zvol inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the zvol's encryption root on read, so it reflects reality even when left unset.
 func (o ZvolOutput) InheritEncryption() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.BoolOutput { return v.InheritEncryption }).(pulumi.BoolOutput)
@@ -495,9 +546,14 @@ func (o ZvolOutput) Locked() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.BoolOutput { return v.Locked }).(pulumi.BoolOutput)
 }
 
-// Full zvol path, e.g. tank/myvol.
+// Full zvol path, e.g. tank/myvol. Changing it renames the zvol in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the zvol unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the zvol's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 func (o ZvolOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
+}
+
+// Snapshot to clone this zvol from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the zvol is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the zvol (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a zvol that is not a clone.
+func (o ZvolOutput) Origin() pulumi.StringOutput {
+	return o.ApplyT(func(v *Zvol) pulumi.StringOutput { return v.Origin }).(pulumi.StringOutput)
 }
 
 // Name of the pool containing this zvol.
@@ -510,7 +566,7 @@ func (o ZvolOutput) Readonly() pulumi.StringOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.StringOutput { return v.Readonly }).(pulumi.StringOutput)
 }
 
-// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). Null (unset) inherits.
+// Referenced reservation in bytes (space guaranteed to the volume, excluding snapshots). 0 makes the zvol thin. When unset, ZFS sets it for a thick zvol and grows it with volsize.
 func (o ZvolOutput) Refreservation() pulumi.Float64Output {
 	return o.ApplyT(func(v *Zvol) pulumi.Float64Output { return v.Refreservation }).(pulumi.Float64Output)
 }
@@ -525,9 +581,9 @@ func (o ZvolOutput) Snapdev() pulumi.StringOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.StringOutput { return v.Snapdev }).(pulumi.StringOutput)
 }
 
-// Sparse provisioning (write-only; not returned by API).
-func (o ZvolOutput) Sparse() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v *Zvol) pulumi.BoolPtrOutput { return v.Sparse }).(pulumi.BoolPtrOutput)
+// Sparse (thin) provisioning: the zvol gets no refreservation. Applied only at creation; changing it on an existing zvol is a plan error (set refreservation instead, or replace the zvol). When unset, and on import, it is read from the zvol's refreservation (0 = sparse).
+func (o ZvolOutput) Sparse() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Zvol) pulumi.BoolOutput { return v.Sparse }).(pulumi.BoolOutput)
 }
 
 // Sync write behaviour: STANDARD, ALWAYS, or DISABLED. INHERIT inherits from the parent.
@@ -535,7 +591,7 @@ func (o ZvolOutput) Sync() pulumi.StringOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.StringOutput { return v.Sync }).(pulumi.StringOutput)
 }
 
-// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only.
+// Block size in bytes (512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072). Set at create time only. A clone (origin set) keeps the origin's block size; configuring another value is an error.
 func (o ZvolOutput) Volblocksize() pulumi.IntOutput {
 	return o.ApplyT(func(v *Zvol) pulumi.IntOutput { return v.Volblocksize }).(pulumi.IntOutput)
 }

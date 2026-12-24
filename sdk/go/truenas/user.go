@@ -19,18 +19,18 @@ type User struct {
 	Builtin pulumi.BoolOutput `pulumi:"builtin"`
 	// User's email address.
 	Email pulumi.StringOutput `pulumi:"email"`
-	// User's full name.
+	// User's full name. Required: user.create rejects a user without one.
 	FullName pulumi.StringOutput `pulumi:"fullName"`
-	// Primary group ID for the user. Either 'group' or 'group_create' must be set when creating a user.
+	// Primary group ID for the user. When neither 'group' nor 'group_create' is set, a new user gets<span pulumi-lang-nodejs=" groupCreate " pulumi-lang-dotnet=" GroupCreate " pulumi-lang-go=" groupCreate " pulumi-lang-python=" group_create " pulumi-lang-yaml=" groupCreate " pulumi-lang-java=" groupCreate " pulumi-lang-hcl=" group_create "> groupCreate </span>= true (a primary group named after the user), as in the UI.
 	Group pulumi.IntOutput `pulumi:"group"`
-	// When true, creates a new primary group matching the username instead of using an existing group id from 'group'. Write-only: only sent on create, never read back into state.
-	GroupCreate pulumi.BoolPtrOutput `pulumi:"groupCreate"`
-	// List of additional group IDs the user belongs to.
+	// When true, the user's primary group is a group named after the username (TrueNAS creates it, or reuses an existing local group of that name) instead of the existing group id in 'group'. Only used when the user is created: changing it later has no effect on the server (the plan shows a warning). Read back as whether the primary group's name equals the username.
+	GroupCreate pulumi.BoolOutput `pulumi:"groupCreate"`
+	// List of additional group IDs the user belongs to. Memberships TrueNAS adds on its own (builtin_users for an SMB user) or that were granted on the box are not read into this list and are kept across updates, so a change here never removes them. To remove such a membership through Terraform, list its group id here once, apply, then take it out.
 	Groups pulumi.IntArrayOutput `pulumi:"groups"`
 	// Home directory path.
 	Home pulumi.StringOutput `pulumi:"home"`
-	// Octal permission mode for the user's home directory, e.g. "700". Write-only: accepted on create/update but not returned by the API, so it is not read back or drift-detected.
-	HomeMode pulumi.StringPtrOutput `pulumi:"homeMode"`
+	// Octal permission mode for the user's home directory, e.g. "700". Sent on create, and on update only when it changes. user.query does not return it, so it is not drift-detected; on import it is read from the mode of the home directory when that is under /mnt.
+	HomeMode pulumi.StringOutput `pulumi:"homeMode"`
 	// Whether this user cannot be modified.
 	Immutable pulumi.BoolOutput `pulumi:"immutable"`
 	// Whether this is a local user (vs. directory service).
@@ -40,27 +40,29 @@ type User struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Sent on create; after that only when <span pulumi-lang-nodejs="`passwordWoVersion`" pulumi-lang-dotnet="`PasswordWoVersion`" pulumi-lang-go="`passwordWoVersion`" pulumi-lang-python="`password_wo_version`" pulumi-lang-yaml="`passwordWoVersion`" pulumi-lang-java="`passwordWoVersion`" pulumi-lang-hcl="`password_wo_version`">`passwordWoVersion`</span> changes (see there).
 	Password pulumi.StringPtrOutput `pulumi:"password"`
 	// Whether password authentication is disabled.
 	PasswordDisabled pulumi.BoolOutput `pulumi:"passwordDisabled"`
+	// Rotation trigger for the write-only 'password'. The password is sent when the user is created and, on later applies, only when this integer changes (or when <span pulumi-lang-nodejs="`smb`" pulumi-lang-dotnet="`Smb`" pulumi-lang-go="`smb`" pulumi-lang-python="`smb`" pulumi-lang-yaml="`smb`" pulumi-lang-java="`smb`" pulumi-lang-hcl="`smb`">`smb`</span> is turned on, which TrueNAS only allows together with the password). A write-only value is absent from state, so Terraform cannot detect that the password changed: bump this integer whenever you change the password. An update that does not change it leaves the stored password, its hash and <span pulumi-lang-nodejs="`lastPasswordChange`" pulumi-lang-dotnet="`LastPasswordChange`" pulumi-lang-go="`lastPasswordChange`" pulumi-lang-python="`last_password_change`" pulumi-lang-yaml="`lastPasswordChange`" pulumi-lang-java="`lastPasswordChange`" pulumi-lang-hcl="`last_password_change`">`lastPasswordChange`</span> alone, so password aging (<span pulumi-lang-nodejs="`maxPasswordAge`" pulumi-lang-dotnet="`MaxPasswordAge`" pulumi-lang-go="`maxPasswordAge`" pulumi-lang-python="`max_password_age`" pulumi-lang-yaml="`maxPasswordAge`" pulumi-lang-java="`maxPasswordAge`" pulumi-lang-hcl="`max_password_age`">`maxPasswordAge`</span>) works for Terraform-managed users.
+	PasswordWoVersion pulumi.IntPtrOutput `pulumi:"passwordWoVersion"`
 	// Login shell path.
 	Shell pulumi.StringOutput `pulumi:"shell"`
 	// Whether the user has SMB authentication enabled.
 	Smb pulumi.BoolOutput `pulumi:"smb"`
 	// Whether SSH password authentication is enabled.
 	SshPasswordEnabled pulumi.BoolOutput `pulumi:"sshPasswordEnabled"`
-	// SSH public key(s) for the user.
+	// SSH public key(s) for the user. Surrounding whitespace (such as the trailing newline of a file() read) is ignored when comparing with the server, which strips it.
 	Sshpubkey pulumi.StringOutput `pulumi:"sshpubkey"`
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands pulumi.StringArrayOutput `pulumi:"sudoCommands"`
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds pulumi.StringArrayOutput `pulumi:"sudoCommandsNopasswds"`
 	// UNIX UID for the user (auto-assigned if omitted). Changing this forces a new resource.
 	Uid pulumi.IntOutput `pulumi:"uid"`
 	// Login username. Changing this forces a new resource.
 	Username pulumi.StringOutput `pulumi:"username"`
-	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; on older releases it is ignored (the API does not accept it).
+	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; setting it to true on an older release is a plan-time error.
 	Webshare pulumi.BoolOutput `pulumi:"webshare"`
 }
 
@@ -71,6 +73,9 @@ func NewUser(ctx *pulumi.Context,
 		return nil, errors.New("missing one or more required arguments")
 	}
 
+	if args.FullName == nil {
+		return nil, errors.New("invalid value for required argument 'FullName'")
+	}
 	if args.Username == nil {
 		return nil, errors.New("invalid value for required argument 'Username'")
 	}
@@ -108,17 +113,17 @@ type userState struct {
 	Builtin *bool `pulumi:"builtin"`
 	// User's email address.
 	Email *string `pulumi:"email"`
-	// User's full name.
+	// User's full name. Required: user.create rejects a user without one.
 	FullName *string `pulumi:"fullName"`
-	// Primary group ID for the user. Either 'group' or 'group_create' must be set when creating a user.
+	// Primary group ID for the user. When neither 'group' nor 'group_create' is set, a new user gets<span pulumi-lang-nodejs=" groupCreate " pulumi-lang-dotnet=" GroupCreate " pulumi-lang-go=" groupCreate " pulumi-lang-python=" group_create " pulumi-lang-yaml=" groupCreate " pulumi-lang-java=" groupCreate " pulumi-lang-hcl=" group_create "> groupCreate </span>= true (a primary group named after the user), as in the UI.
 	Group *int `pulumi:"group"`
-	// When true, creates a new primary group matching the username instead of using an existing group id from 'group'. Write-only: only sent on create, never read back into state.
+	// When true, the user's primary group is a group named after the username (TrueNAS creates it, or reuses an existing local group of that name) instead of the existing group id in 'group'. Only used when the user is created: changing it later has no effect on the server (the plan shows a warning). Read back as whether the primary group's name equals the username.
 	GroupCreate *bool `pulumi:"groupCreate"`
-	// List of additional group IDs the user belongs to.
+	// List of additional group IDs the user belongs to. Memberships TrueNAS adds on its own (builtin_users for an SMB user) or that were granted on the box are not read into this list and are kept across updates, so a change here never removes them. To remove such a membership through Terraform, list its group id here once, apply, then take it out.
 	Groups []int `pulumi:"groups"`
 	// Home directory path.
 	Home *string `pulumi:"home"`
-	// Octal permission mode for the user's home directory, e.g. "700". Write-only: accepted on create/update but not returned by the API, so it is not read back or drift-detected.
+	// Octal permission mode for the user's home directory, e.g. "700". Sent on create, and on update only when it changes. user.query does not return it, so it is not drift-detected; on import it is read from the mode of the home directory when that is under /mnt.
 	HomeMode *string `pulumi:"homeMode"`
 	// Whether this user cannot be modified.
 	Immutable *bool `pulumi:"immutable"`
@@ -127,27 +132,29 @@ type userState struct {
 	// Whether the user account is locked.
 	Locked *bool `pulumi:"locked"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Sent on create; after that only when <span pulumi-lang-nodejs="`passwordWoVersion`" pulumi-lang-dotnet="`PasswordWoVersion`" pulumi-lang-go="`passwordWoVersion`" pulumi-lang-python="`password_wo_version`" pulumi-lang-yaml="`passwordWoVersion`" pulumi-lang-java="`passwordWoVersion`" pulumi-lang-hcl="`password_wo_version`">`passwordWoVersion`</span> changes (see there).
 	Password *string `pulumi:"password"`
 	// Whether password authentication is disabled.
 	PasswordDisabled *bool `pulumi:"passwordDisabled"`
+	// Rotation trigger for the write-only 'password'. The password is sent when the user is created and, on later applies, only when this integer changes (or when <span pulumi-lang-nodejs="`smb`" pulumi-lang-dotnet="`Smb`" pulumi-lang-go="`smb`" pulumi-lang-python="`smb`" pulumi-lang-yaml="`smb`" pulumi-lang-java="`smb`" pulumi-lang-hcl="`smb`">`smb`</span> is turned on, which TrueNAS only allows together with the password). A write-only value is absent from state, so Terraform cannot detect that the password changed: bump this integer whenever you change the password. An update that does not change it leaves the stored password, its hash and <span pulumi-lang-nodejs="`lastPasswordChange`" pulumi-lang-dotnet="`LastPasswordChange`" pulumi-lang-go="`lastPasswordChange`" pulumi-lang-python="`last_password_change`" pulumi-lang-yaml="`lastPasswordChange`" pulumi-lang-java="`lastPasswordChange`" pulumi-lang-hcl="`last_password_change`">`lastPasswordChange`</span> alone, so password aging (<span pulumi-lang-nodejs="`maxPasswordAge`" pulumi-lang-dotnet="`MaxPasswordAge`" pulumi-lang-go="`maxPasswordAge`" pulumi-lang-python="`max_password_age`" pulumi-lang-yaml="`maxPasswordAge`" pulumi-lang-java="`maxPasswordAge`" pulumi-lang-hcl="`max_password_age`">`maxPasswordAge`</span>) works for Terraform-managed users.
+	PasswordWoVersion *int `pulumi:"passwordWoVersion"`
 	// Login shell path.
 	Shell *string `pulumi:"shell"`
 	// Whether the user has SMB authentication enabled.
 	Smb *bool `pulumi:"smb"`
 	// Whether SSH password authentication is enabled.
 	SshPasswordEnabled *bool `pulumi:"sshPasswordEnabled"`
-	// SSH public key(s) for the user.
+	// SSH public key(s) for the user. Surrounding whitespace (such as the trailing newline of a file() read) is ignored when comparing with the server, which strips it.
 	Sshpubkey *string `pulumi:"sshpubkey"`
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands []string `pulumi:"sudoCommands"`
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds []string `pulumi:"sudoCommandsNopasswds"`
 	// UNIX UID for the user (auto-assigned if omitted). Changing this forces a new resource.
 	Uid *int `pulumi:"uid"`
 	// Login username. Changing this forces a new resource.
 	Username *string `pulumi:"username"`
-	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; on older releases it is ignored (the API does not accept it).
+	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; setting it to true on an older release is a plan-time error.
 	Webshare *bool `pulumi:"webshare"`
 }
 
@@ -156,17 +163,17 @@ type UserState struct {
 	Builtin pulumi.BoolPtrInput
 	// User's email address.
 	Email pulumi.StringPtrInput
-	// User's full name.
+	// User's full name. Required: user.create rejects a user without one.
 	FullName pulumi.StringPtrInput
-	// Primary group ID for the user. Either 'group' or 'group_create' must be set when creating a user.
+	// Primary group ID for the user. When neither 'group' nor 'group_create' is set, a new user gets<span pulumi-lang-nodejs=" groupCreate " pulumi-lang-dotnet=" GroupCreate " pulumi-lang-go=" groupCreate " pulumi-lang-python=" group_create " pulumi-lang-yaml=" groupCreate " pulumi-lang-java=" groupCreate " pulumi-lang-hcl=" group_create "> groupCreate </span>= true (a primary group named after the user), as in the UI.
 	Group pulumi.IntPtrInput
-	// When true, creates a new primary group matching the username instead of using an existing group id from 'group'. Write-only: only sent on create, never read back into state.
+	// When true, the user's primary group is a group named after the username (TrueNAS creates it, or reuses an existing local group of that name) instead of the existing group id in 'group'. Only used when the user is created: changing it later has no effect on the server (the plan shows a warning). Read back as whether the primary group's name equals the username.
 	GroupCreate pulumi.BoolPtrInput
-	// List of additional group IDs the user belongs to.
+	// List of additional group IDs the user belongs to. Memberships TrueNAS adds on its own (builtin_users for an SMB user) or that were granted on the box are not read into this list and are kept across updates, so a change here never removes them. To remove such a membership through Terraform, list its group id here once, apply, then take it out.
 	Groups pulumi.IntArrayInput
 	// Home directory path.
 	Home pulumi.StringPtrInput
-	// Octal permission mode for the user's home directory, e.g. "700". Write-only: accepted on create/update but not returned by the API, so it is not read back or drift-detected.
+	// Octal permission mode for the user's home directory, e.g. "700". Sent on create, and on update only when it changes. user.query does not return it, so it is not drift-detected; on import it is read from the mode of the home directory when that is under /mnt.
 	HomeMode pulumi.StringPtrInput
 	// Whether this user cannot be modified.
 	Immutable pulumi.BoolPtrInput
@@ -175,27 +182,29 @@ type UserState struct {
 	// Whether the user account is locked.
 	Locked pulumi.BoolPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Sent on create; after that only when <span pulumi-lang-nodejs="`passwordWoVersion`" pulumi-lang-dotnet="`PasswordWoVersion`" pulumi-lang-go="`passwordWoVersion`" pulumi-lang-python="`password_wo_version`" pulumi-lang-yaml="`passwordWoVersion`" pulumi-lang-java="`passwordWoVersion`" pulumi-lang-hcl="`password_wo_version`">`passwordWoVersion`</span> changes (see there).
 	Password pulumi.StringPtrInput
 	// Whether password authentication is disabled.
 	PasswordDisabled pulumi.BoolPtrInput
+	// Rotation trigger for the write-only 'password'. The password is sent when the user is created and, on later applies, only when this integer changes (or when <span pulumi-lang-nodejs="`smb`" pulumi-lang-dotnet="`Smb`" pulumi-lang-go="`smb`" pulumi-lang-python="`smb`" pulumi-lang-yaml="`smb`" pulumi-lang-java="`smb`" pulumi-lang-hcl="`smb`">`smb`</span> is turned on, which TrueNAS only allows together with the password). A write-only value is absent from state, so Terraform cannot detect that the password changed: bump this integer whenever you change the password. An update that does not change it leaves the stored password, its hash and <span pulumi-lang-nodejs="`lastPasswordChange`" pulumi-lang-dotnet="`LastPasswordChange`" pulumi-lang-go="`lastPasswordChange`" pulumi-lang-python="`last_password_change`" pulumi-lang-yaml="`lastPasswordChange`" pulumi-lang-java="`lastPasswordChange`" pulumi-lang-hcl="`last_password_change`">`lastPasswordChange`</span> alone, so password aging (<span pulumi-lang-nodejs="`maxPasswordAge`" pulumi-lang-dotnet="`MaxPasswordAge`" pulumi-lang-go="`maxPasswordAge`" pulumi-lang-python="`max_password_age`" pulumi-lang-yaml="`maxPasswordAge`" pulumi-lang-java="`maxPasswordAge`" pulumi-lang-hcl="`max_password_age`">`maxPasswordAge`</span>) works for Terraform-managed users.
+	PasswordWoVersion pulumi.IntPtrInput
 	// Login shell path.
 	Shell pulumi.StringPtrInput
 	// Whether the user has SMB authentication enabled.
 	Smb pulumi.BoolPtrInput
 	// Whether SSH password authentication is enabled.
 	SshPasswordEnabled pulumi.BoolPtrInput
-	// SSH public key(s) for the user.
+	// SSH public key(s) for the user. Surrounding whitespace (such as the trailing newline of a file() read) is ignored when comparing with the server, which strips it.
 	Sshpubkey pulumi.StringPtrInput
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands pulumi.StringArrayInput
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds pulumi.StringArrayInput
 	// UNIX UID for the user (auto-assigned if omitted). Changing this forces a new resource.
 	Uid pulumi.IntPtrInput
 	// Login username. Changing this forces a new resource.
 	Username pulumi.StringPtrInput
-	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; on older releases it is ignored (the API does not accept it).
+	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; setting it to true on an older release is a plan-time error.
 	Webshare pulumi.BoolPtrInput
 }
 
@@ -212,44 +221,46 @@ func UserExists(ctx *pulumi.Context,
 type userArgs struct {
 	// User's email address.
 	Email *string `pulumi:"email"`
-	// User's full name.
-	FullName *string `pulumi:"fullName"`
-	// Primary group ID for the user. Either 'group' or 'group_create' must be set when creating a user.
+	// User's full name. Required: user.create rejects a user without one.
+	FullName string `pulumi:"fullName"`
+	// Primary group ID for the user. When neither 'group' nor 'group_create' is set, a new user gets<span pulumi-lang-nodejs=" groupCreate " pulumi-lang-dotnet=" GroupCreate " pulumi-lang-go=" groupCreate " pulumi-lang-python=" group_create " pulumi-lang-yaml=" groupCreate " pulumi-lang-java=" groupCreate " pulumi-lang-hcl=" group_create "> groupCreate </span>= true (a primary group named after the user), as in the UI.
 	Group *int `pulumi:"group"`
-	// When true, creates a new primary group matching the username instead of using an existing group id from 'group'. Write-only: only sent on create, never read back into state.
+	// When true, the user's primary group is a group named after the username (TrueNAS creates it, or reuses an existing local group of that name) instead of the existing group id in 'group'. Only used when the user is created: changing it later has no effect on the server (the plan shows a warning). Read back as whether the primary group's name equals the username.
 	GroupCreate *bool `pulumi:"groupCreate"`
-	// List of additional group IDs the user belongs to.
+	// List of additional group IDs the user belongs to. Memberships TrueNAS adds on its own (builtin_users for an SMB user) or that were granted on the box are not read into this list and are kept across updates, so a change here never removes them. To remove such a membership through Terraform, list its group id here once, apply, then take it out.
 	Groups []int `pulumi:"groups"`
 	// Home directory path.
 	Home *string `pulumi:"home"`
-	// Octal permission mode for the user's home directory, e.g. "700". Write-only: accepted on create/update but not returned by the API, so it is not read back or drift-detected.
+	// Octal permission mode for the user's home directory, e.g. "700". Sent on create, and on update only when it changes. user.query does not return it, so it is not drift-detected; on import it is read from the mode of the home directory when that is under /mnt.
 	HomeMode *string `pulumi:"homeMode"`
 	// Whether the user account is locked.
 	Locked *bool `pulumi:"locked"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Sent on create; after that only when <span pulumi-lang-nodejs="`passwordWoVersion`" pulumi-lang-dotnet="`PasswordWoVersion`" pulumi-lang-go="`passwordWoVersion`" pulumi-lang-python="`password_wo_version`" pulumi-lang-yaml="`passwordWoVersion`" pulumi-lang-java="`passwordWoVersion`" pulumi-lang-hcl="`password_wo_version`">`passwordWoVersion`</span> changes (see there).
 	Password *string `pulumi:"password"`
 	// Whether password authentication is disabled.
 	PasswordDisabled *bool `pulumi:"passwordDisabled"`
+	// Rotation trigger for the write-only 'password'. The password is sent when the user is created and, on later applies, only when this integer changes (or when <span pulumi-lang-nodejs="`smb`" pulumi-lang-dotnet="`Smb`" pulumi-lang-go="`smb`" pulumi-lang-python="`smb`" pulumi-lang-yaml="`smb`" pulumi-lang-java="`smb`" pulumi-lang-hcl="`smb`">`smb`</span> is turned on, which TrueNAS only allows together with the password). A write-only value is absent from state, so Terraform cannot detect that the password changed: bump this integer whenever you change the password. An update that does not change it leaves the stored password, its hash and <span pulumi-lang-nodejs="`lastPasswordChange`" pulumi-lang-dotnet="`LastPasswordChange`" pulumi-lang-go="`lastPasswordChange`" pulumi-lang-python="`last_password_change`" pulumi-lang-yaml="`lastPasswordChange`" pulumi-lang-java="`lastPasswordChange`" pulumi-lang-hcl="`last_password_change`">`lastPasswordChange`</span> alone, so password aging (<span pulumi-lang-nodejs="`maxPasswordAge`" pulumi-lang-dotnet="`MaxPasswordAge`" pulumi-lang-go="`maxPasswordAge`" pulumi-lang-python="`max_password_age`" pulumi-lang-yaml="`maxPasswordAge`" pulumi-lang-java="`maxPasswordAge`" pulumi-lang-hcl="`max_password_age`">`maxPasswordAge`</span>) works for Terraform-managed users.
+	PasswordWoVersion *int `pulumi:"passwordWoVersion"`
 	// Login shell path.
 	Shell *string `pulumi:"shell"`
 	// Whether the user has SMB authentication enabled.
 	Smb *bool `pulumi:"smb"`
 	// Whether SSH password authentication is enabled.
 	SshPasswordEnabled *bool `pulumi:"sshPasswordEnabled"`
-	// SSH public key(s) for the user.
+	// SSH public key(s) for the user. Surrounding whitespace (such as the trailing newline of a file() read) is ignored when comparing with the server, which strips it.
 	Sshpubkey *string `pulumi:"sshpubkey"`
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands []string `pulumi:"sudoCommands"`
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds []string `pulumi:"sudoCommandsNopasswds"`
 	// UNIX UID for the user (auto-assigned if omitted). Changing this forces a new resource.
 	Uid *int `pulumi:"uid"`
 	// Login username. Changing this forces a new resource.
 	Username string `pulumi:"username"`
-	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; on older releases it is ignored (the API does not accept it).
+	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; setting it to true on an older release is a plan-time error.
 	Webshare *bool `pulumi:"webshare"`
 }
 
@@ -257,44 +268,46 @@ type userArgs struct {
 type UserArgs struct {
 	// User's email address.
 	Email pulumi.StringPtrInput
-	// User's full name.
-	FullName pulumi.StringPtrInput
-	// Primary group ID for the user. Either 'group' or 'group_create' must be set when creating a user.
+	// User's full name. Required: user.create rejects a user without one.
+	FullName pulumi.StringInput
+	// Primary group ID for the user. When neither 'group' nor 'group_create' is set, a new user gets<span pulumi-lang-nodejs=" groupCreate " pulumi-lang-dotnet=" GroupCreate " pulumi-lang-go=" groupCreate " pulumi-lang-python=" group_create " pulumi-lang-yaml=" groupCreate " pulumi-lang-java=" groupCreate " pulumi-lang-hcl=" group_create "> groupCreate </span>= true (a primary group named after the user), as in the UI.
 	Group pulumi.IntPtrInput
-	// When true, creates a new primary group matching the username instead of using an existing group id from 'group'. Write-only: only sent on create, never read back into state.
+	// When true, the user's primary group is a group named after the username (TrueNAS creates it, or reuses an existing local group of that name) instead of the existing group id in 'group'. Only used when the user is created: changing it later has no effect on the server (the plan shows a warning). Read back as whether the primary group's name equals the username.
 	GroupCreate pulumi.BoolPtrInput
-	// List of additional group IDs the user belongs to.
+	// List of additional group IDs the user belongs to. Memberships TrueNAS adds on its own (builtin_users for an SMB user) or that were granted on the box are not read into this list and are kept across updates, so a change here never removes them. To remove such a membership through Terraform, list its group id here once, apply, then take it out.
 	Groups pulumi.IntArrayInput
 	// Home directory path.
 	Home pulumi.StringPtrInput
-	// Octal permission mode for the user's home directory, e.g. "700". Write-only: accepted on create/update but not returned by the API, so it is not read back or drift-detected.
+	// Octal permission mode for the user's home directory, e.g. "700". Sent on create, and on update only when it changes. user.query does not return it, so it is not drift-detected; on import it is read from the mode of the home directory when that is under /mnt.
 	HomeMode pulumi.StringPtrInput
 	// Whether the user account is locked.
 	Locked pulumi.BoolPtrInput
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Sent on create; after that only when <span pulumi-lang-nodejs="`passwordWoVersion`" pulumi-lang-dotnet="`PasswordWoVersion`" pulumi-lang-go="`passwordWoVersion`" pulumi-lang-python="`password_wo_version`" pulumi-lang-yaml="`passwordWoVersion`" pulumi-lang-java="`passwordWoVersion`" pulumi-lang-hcl="`password_wo_version`">`passwordWoVersion`</span> changes (see there).
 	Password pulumi.StringPtrInput
 	// Whether password authentication is disabled.
 	PasswordDisabled pulumi.BoolPtrInput
+	// Rotation trigger for the write-only 'password'. The password is sent when the user is created and, on later applies, only when this integer changes (or when <span pulumi-lang-nodejs="`smb`" pulumi-lang-dotnet="`Smb`" pulumi-lang-go="`smb`" pulumi-lang-python="`smb`" pulumi-lang-yaml="`smb`" pulumi-lang-java="`smb`" pulumi-lang-hcl="`smb`">`smb`</span> is turned on, which TrueNAS only allows together with the password). A write-only value is absent from state, so Terraform cannot detect that the password changed: bump this integer whenever you change the password. An update that does not change it leaves the stored password, its hash and <span pulumi-lang-nodejs="`lastPasswordChange`" pulumi-lang-dotnet="`LastPasswordChange`" pulumi-lang-go="`lastPasswordChange`" pulumi-lang-python="`last_password_change`" pulumi-lang-yaml="`lastPasswordChange`" pulumi-lang-java="`lastPasswordChange`" pulumi-lang-hcl="`last_password_change`">`lastPasswordChange`</span> alone, so password aging (<span pulumi-lang-nodejs="`maxPasswordAge`" pulumi-lang-dotnet="`MaxPasswordAge`" pulumi-lang-go="`maxPasswordAge`" pulumi-lang-python="`max_password_age`" pulumi-lang-yaml="`maxPasswordAge`" pulumi-lang-java="`maxPasswordAge`" pulumi-lang-hcl="`max_password_age`">`maxPasswordAge`</span>) works for Terraform-managed users.
+	PasswordWoVersion pulumi.IntPtrInput
 	// Login shell path.
 	Shell pulumi.StringPtrInput
 	// Whether the user has SMB authentication enabled.
 	Smb pulumi.BoolPtrInput
 	// Whether SSH password authentication is enabled.
 	SshPasswordEnabled pulumi.BoolPtrInput
-	// SSH public key(s) for the user.
+	// SSH public key(s) for the user. Surrounding whitespace (such as the trailing newline of a file() read) is ignored when comparing with the server, which strips it.
 	Sshpubkey pulumi.StringPtrInput
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands pulumi.StringArrayInput
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds pulumi.StringArrayInput
 	// UNIX UID for the user (auto-assigned if omitted). Changing this forces a new resource.
 	Uid pulumi.IntPtrInput
 	// Login username. Changing this forces a new resource.
 	Username pulumi.StringInput
-	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; on older releases it is ignored (the API does not accept it).
+	// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; setting it to true on an older release is a plan-time error.
 	Webshare pulumi.BoolPtrInput
 }
 
@@ -395,22 +408,22 @@ func (o UserOutput) Email() pulumi.StringOutput {
 	return o.ApplyT(func(v *User) pulumi.StringOutput { return v.Email }).(pulumi.StringOutput)
 }
 
-// User's full name.
+// User's full name. Required: user.create rejects a user without one.
 func (o UserOutput) FullName() pulumi.StringOutput {
 	return o.ApplyT(func(v *User) pulumi.StringOutput { return v.FullName }).(pulumi.StringOutput)
 }
 
-// Primary group ID for the user. Either 'group' or 'group_create' must be set when creating a user.
+// Primary group ID for the user. When neither 'group' nor 'group_create' is set, a new user gets<span pulumi-lang-nodejs=" groupCreate " pulumi-lang-dotnet=" GroupCreate " pulumi-lang-go=" groupCreate " pulumi-lang-python=" group_create " pulumi-lang-yaml=" groupCreate " pulumi-lang-java=" groupCreate " pulumi-lang-hcl=" group_create "> groupCreate </span>= true (a primary group named after the user), as in the UI.
 func (o UserOutput) Group() pulumi.IntOutput {
 	return o.ApplyT(func(v *User) pulumi.IntOutput { return v.Group }).(pulumi.IntOutput)
 }
 
-// When true, creates a new primary group matching the username instead of using an existing group id from 'group'. Write-only: only sent on create, never read back into state.
-func (o UserOutput) GroupCreate() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v *User) pulumi.BoolPtrOutput { return v.GroupCreate }).(pulumi.BoolPtrOutput)
+// When true, the user's primary group is a group named after the username (TrueNAS creates it, or reuses an existing local group of that name) instead of the existing group id in 'group'. Only used when the user is created: changing it later has no effect on the server (the plan shows a warning). Read back as whether the primary group's name equals the username.
+func (o UserOutput) GroupCreate() pulumi.BoolOutput {
+	return o.ApplyT(func(v *User) pulumi.BoolOutput { return v.GroupCreate }).(pulumi.BoolOutput)
 }
 
-// List of additional group IDs the user belongs to.
+// List of additional group IDs the user belongs to. Memberships TrueNAS adds on its own (builtin_users for an SMB user) or that were granted on the box are not read into this list and are kept across updates, so a change here never removes them. To remove such a membership through Terraform, list its group id here once, apply, then take it out.
 func (o UserOutput) Groups() pulumi.IntArrayOutput {
 	return o.ApplyT(func(v *User) pulumi.IntArrayOutput { return v.Groups }).(pulumi.IntArrayOutput)
 }
@@ -420,9 +433,9 @@ func (o UserOutput) Home() pulumi.StringOutput {
 	return o.ApplyT(func(v *User) pulumi.StringOutput { return v.Home }).(pulumi.StringOutput)
 }
 
-// Octal permission mode for the user's home directory, e.g. "700". Write-only: accepted on create/update but not returned by the API, so it is not read back or drift-detected.
-func (o UserOutput) HomeMode() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *User) pulumi.StringPtrOutput { return v.HomeMode }).(pulumi.StringPtrOutput)
+// Octal permission mode for the user's home directory, e.g. "700". Sent on create, and on update only when it changes. user.query does not return it, so it is not drift-detected; on import it is read from the mode of the home directory when that is under /mnt.
+func (o UserOutput) HomeMode() pulumi.StringOutput {
+	return o.ApplyT(func(v *User) pulumi.StringOutput { return v.HomeMode }).(pulumi.StringOutput)
 }
 
 // Whether this user cannot be modified.
@@ -443,7 +456,7 @@ func (o UserOutput) Locked() pulumi.BoolOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+// User password. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Sent on create; after that only when <span pulumi-lang-nodejs="`passwordWoVersion`" pulumi-lang-dotnet="`PasswordWoVersion`" pulumi-lang-go="`passwordWoVersion`" pulumi-lang-python="`password_wo_version`" pulumi-lang-yaml="`passwordWoVersion`" pulumi-lang-java="`passwordWoVersion`" pulumi-lang-hcl="`password_wo_version`">`passwordWoVersion`</span> changes (see there).
 func (o UserOutput) Password() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *User) pulumi.StringPtrOutput { return v.Password }).(pulumi.StringPtrOutput)
 }
@@ -451,6 +464,11 @@ func (o UserOutput) Password() pulumi.StringPtrOutput {
 // Whether password authentication is disabled.
 func (o UserOutput) PasswordDisabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v *User) pulumi.BoolOutput { return v.PasswordDisabled }).(pulumi.BoolOutput)
+}
+
+// Rotation trigger for the write-only 'password'. The password is sent when the user is created and, on later applies, only when this integer changes (or when <span pulumi-lang-nodejs="`smb`" pulumi-lang-dotnet="`Smb`" pulumi-lang-go="`smb`" pulumi-lang-python="`smb`" pulumi-lang-yaml="`smb`" pulumi-lang-java="`smb`" pulumi-lang-hcl="`smb`">`smb`</span> is turned on, which TrueNAS only allows together with the password). A write-only value is absent from state, so Terraform cannot detect that the password changed: bump this integer whenever you change the password. An update that does not change it leaves the stored password, its hash and <span pulumi-lang-nodejs="`lastPasswordChange`" pulumi-lang-dotnet="`LastPasswordChange`" pulumi-lang-go="`lastPasswordChange`" pulumi-lang-python="`last_password_change`" pulumi-lang-yaml="`lastPasswordChange`" pulumi-lang-java="`lastPasswordChange`" pulumi-lang-hcl="`last_password_change`">`lastPasswordChange`</span> alone, so password aging (<span pulumi-lang-nodejs="`maxPasswordAge`" pulumi-lang-dotnet="`MaxPasswordAge`" pulumi-lang-go="`maxPasswordAge`" pulumi-lang-python="`max_password_age`" pulumi-lang-yaml="`maxPasswordAge`" pulumi-lang-java="`maxPasswordAge`" pulumi-lang-hcl="`max_password_age`">`maxPasswordAge`</span>) works for Terraform-managed users.
+func (o UserOutput) PasswordWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *User) pulumi.IntPtrOutput { return v.PasswordWoVersion }).(pulumi.IntPtrOutput)
 }
 
 // Login shell path.
@@ -468,17 +486,17 @@ func (o UserOutput) SshPasswordEnabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v *User) pulumi.BoolOutput { return v.SshPasswordEnabled }).(pulumi.BoolOutput)
 }
 
-// SSH public key(s) for the user.
+// SSH public key(s) for the user. Surrounding whitespace (such as the trailing newline of a file() read) is ignored when comparing with the server, which strips it.
 func (o UserOutput) Sshpubkey() pulumi.StringOutput {
 	return o.ApplyT(func(v *User) pulumi.StringOutput { return v.Sshpubkey }).(pulumi.StringOutput)
 }
 
-// List of allowed sudo commands.
+// List of allowed sudo commands. Order is not significant.
 func (o UserOutput) SudoCommands() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *User) pulumi.StringArrayOutput { return v.SudoCommands }).(pulumi.StringArrayOutput)
 }
 
-// List of sudo commands allowed without password.
+// List of sudo commands allowed without password. Order is not significant.
 func (o UserOutput) SudoCommandsNopasswds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *User) pulumi.StringArrayOutput { return v.SudoCommandsNopasswds }).(pulumi.StringArrayOutput)
 }
@@ -493,7 +511,7 @@ func (o UserOutput) Username() pulumi.StringOutput {
 	return o.ApplyT(func(v *User) pulumi.StringOutput { return v.Username }).(pulumi.StringOutput)
 }
 
-// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; on older releases it is ignored (the API does not accept it).
+// Grant the user access to the web-based file share. Requires TrueNAS 26.0 or newer; setting it to true on an older release is a plan-time error.
 func (o UserOutput) Webshare() pulumi.BoolOutput {
 	return o.ApplyT(func(v *User) pulumi.BoolOutput { return v.Webshare }).(pulumi.BoolOutput)
 }

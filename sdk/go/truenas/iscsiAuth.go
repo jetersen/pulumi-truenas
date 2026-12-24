@@ -20,15 +20,19 @@ type IscsiAuth struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Peer secret for mutual CHAP. Must be 12-16 characters. Omit or leave empty to disable mutual CHAP. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// Peer secret for mutual CHAP. Must be 12-16 characters. Required while peeruser is set; cleared on the server when peeruser is unset. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Peersecret pulumi.StringPtrOutput `pulumi:"peersecret"`
-	// Peer username for mutual CHAP (target authenticates to initiator).
+	// Rotation trigger for the write-only peersecret. A write-only value is absent from state, so Terraform cannot detect that peersecret changed. Bump this integer whenever peersecret changes to make Terraform re-send it. peersecret is sent on create and, after that, only when this integer changes or when mutual CHAP is turned on (peeruser set where it was empty); other updates leave the stored value alone. Optional.
+	PeersecretWoVersion pulumi.IntPtrOutput `pulumi:"peersecretWoVersion"`
+	// Peer username for mutual CHAP (target authenticates to initiator). Leave unset (or "") for one-way CHAP: removing it from config turns mutual CHAP off and clears the peer secret. An imported entry keeps its server-side peer user until the attribute is configured.
 	Peeruser pulumi.StringOutput `pulumi:"peeruser"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Secret pulumi.StringOutput `pulumi:"secret"`
+	// Rotation trigger for the write-only secret. A write-only value is absent from state, so Terraform cannot detect that secret changed. Bump this integer whenever secret changes to make Terraform re-send it. secret is sent on create and, after that, only when this integer changes; other updates leave the stored value alone. Optional.
+	SecretWoVersion pulumi.IntPtrOutput `pulumi:"secretWoVersion"`
 	// Group ID for this CHAP credential. Referenced by an iSCSI target group's "auth" setting.
 	Tag pulumi.IntOutput `pulumi:"tag"`
 	// CHAP username presented by the initiator.
@@ -88,13 +92,17 @@ type iscsiAuthState struct {
 	// Discovery authentication method. One of: NONE, CHAP, CHAP_MUTUAL.
 	DiscoveryAuth *string `pulumi:"discoveryAuth"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Peer secret for mutual CHAP. Must be 12-16 characters. Omit or leave empty to disable mutual CHAP. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// Peer secret for mutual CHAP. Must be 12-16 characters. Required while peeruser is set; cleared on the server when peeruser is unset. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Peersecret *string `pulumi:"peersecret"`
-	// Peer username for mutual CHAP (target authenticates to initiator).
+	// Rotation trigger for the write-only peersecret. A write-only value is absent from state, so Terraform cannot detect that peersecret changed. Bump this integer whenever peersecret changes to make Terraform re-send it. peersecret is sent on create and, after that, only when this integer changes or when mutual CHAP is turned on (peeruser set where it was empty); other updates leave the stored value alone. Optional.
+	PeersecretWoVersion *int `pulumi:"peersecretWoVersion"`
+	// Peer username for mutual CHAP (target authenticates to initiator). Leave unset (or "") for one-way CHAP: removing it from config turns mutual CHAP off and clears the peer secret. An imported entry keeps its server-side peer user until the attribute is configured.
 	Peeruser *string `pulumi:"peeruser"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Secret *string `pulumi:"secret"`
+	// Rotation trigger for the write-only secret. A write-only value is absent from state, so Terraform cannot detect that secret changed. Bump this integer whenever secret changes to make Terraform re-send it. secret is sent on create and, after that, only when this integer changes; other updates leave the stored value alone. Optional.
+	SecretWoVersion *int `pulumi:"secretWoVersion"`
 	// Group ID for this CHAP credential. Referenced by an iSCSI target group's "auth" setting.
 	Tag *int `pulumi:"tag"`
 	// CHAP username presented by the initiator.
@@ -105,13 +113,17 @@ type IscsiAuthState struct {
 	// Discovery authentication method. One of: NONE, CHAP, CHAP_MUTUAL.
 	DiscoveryAuth pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Peer secret for mutual CHAP. Must be 12-16 characters. Omit or leave empty to disable mutual CHAP. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// Peer secret for mutual CHAP. Must be 12-16 characters. Required while peeruser is set; cleared on the server when peeruser is unset. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Peersecret pulumi.StringPtrInput
-	// Peer username for mutual CHAP (target authenticates to initiator).
+	// Rotation trigger for the write-only peersecret. A write-only value is absent from state, so Terraform cannot detect that peersecret changed. Bump this integer whenever peersecret changes to make Terraform re-send it. peersecret is sent on create and, after that, only when this integer changes or when mutual CHAP is turned on (peeruser set where it was empty); other updates leave the stored value alone. Optional.
+	PeersecretWoVersion pulumi.IntPtrInput
+	// Peer username for mutual CHAP (target authenticates to initiator). Leave unset (or "") for one-way CHAP: removing it from config turns mutual CHAP off and clears the peer secret. An imported entry keeps its server-side peer user until the attribute is configured.
 	Peeruser pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Secret pulumi.StringPtrInput
+	// Rotation trigger for the write-only secret. A write-only value is absent from state, so Terraform cannot detect that secret changed. Bump this integer whenever secret changes to make Terraform re-send it. secret is sent on create and, after that, only when this integer changes; other updates leave the stored value alone. Optional.
+	SecretWoVersion pulumi.IntPtrInput
 	// Group ID for this CHAP credential. Referenced by an iSCSI target group's "auth" setting.
 	Tag pulumi.IntPtrInput
 	// CHAP username presented by the initiator.
@@ -134,15 +146,19 @@ type iscsiAuthArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Peer secret for mutual CHAP. Must be 12-16 characters. Omit or leave empty to disable mutual CHAP. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// Peer secret for mutual CHAP. Must be 12-16 characters. Required while peeruser is set; cleared on the server when peeruser is unset. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Peersecret *string `pulumi:"peersecret"`
-	// Peer username for mutual CHAP (target authenticates to initiator).
+	// Rotation trigger for the write-only peersecret. A write-only value is absent from state, so Terraform cannot detect that peersecret changed. Bump this integer whenever peersecret changes to make Terraform re-send it. peersecret is sent on create and, after that, only when this integer changes or when mutual CHAP is turned on (peeruser set where it was empty); other updates leave the stored value alone. Optional.
+	PeersecretWoVersion *int `pulumi:"peersecretWoVersion"`
+	// Peer username for mutual CHAP (target authenticates to initiator). Leave unset (or "") for one-way CHAP: removing it from config turns mutual CHAP off and clears the peer secret. An imported entry keeps its server-side peer user until the attribute is configured.
 	Peeruser *string `pulumi:"peeruser"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Secret string `pulumi:"secret"`
+	// Rotation trigger for the write-only secret. A write-only value is absent from state, so Terraform cannot detect that secret changed. Bump this integer whenever secret changes to make Terraform re-send it. secret is sent on create and, after that, only when this integer changes; other updates leave the stored value alone. Optional.
+	SecretWoVersion *int `pulumi:"secretWoVersion"`
 	// Group ID for this CHAP credential. Referenced by an iSCSI target group's "auth" setting.
 	Tag int `pulumi:"tag"`
 	// CHAP username presented by the initiator.
@@ -156,15 +172,19 @@ type IscsiAuthArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Peer secret for mutual CHAP. Must be 12-16 characters. Omit or leave empty to disable mutual CHAP. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// Peer secret for mutual CHAP. Must be 12-16 characters. Required while peeruser is set; cleared on the server when peeruser is unset. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Peersecret pulumi.StringPtrInput
-	// Peer username for mutual CHAP (target authenticates to initiator).
+	// Rotation trigger for the write-only peersecret. A write-only value is absent from state, so Terraform cannot detect that peersecret changed. Bump this integer whenever peersecret changes to make Terraform re-send it. peersecret is sent on create and, after that, only when this integer changes or when mutual CHAP is turned on (peeruser set where it was empty); other updates leave the stored value alone. Optional.
+	PeersecretWoVersion pulumi.IntPtrInput
+	// Peer username for mutual CHAP (target authenticates to initiator). Leave unset (or "") for one-way CHAP: removing it from config turns mutual CHAP off and clears the peer secret. An imported entry keeps its server-side peer user until the attribute is configured.
 	Peeruser pulumi.StringPtrInput
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Secret pulumi.StringInput
+	// Rotation trigger for the write-only secret. A write-only value is absent from state, so Terraform cannot detect that secret changed. Bump this integer whenever secret changes to make Terraform re-send it. secret is sent on create and, after that, only when this integer changes; other updates leave the stored value alone. Optional.
+	SecretWoVersion pulumi.IntPtrInput
 	// Group ID for this CHAP credential. Referenced by an iSCSI target group's "auth" setting.
 	Tag pulumi.IntInput
 	// CHAP username presented by the initiator.
@@ -266,12 +286,17 @@ func (o IscsiAuthOutput) DiscoveryAuth() pulumi.StringOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// Peer secret for mutual CHAP. Must be 12-16 characters. Omit or leave empty to disable mutual CHAP. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+// Peer secret for mutual CHAP. Must be 12-16 characters. Required while peeruser is set; cleared on the server when peeruser is unset. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 func (o IscsiAuthOutput) Peersecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *IscsiAuth) pulumi.StringPtrOutput { return v.Peersecret }).(pulumi.StringPtrOutput)
 }
 
-// Peer username for mutual CHAP (target authenticates to initiator).
+// Rotation trigger for the write-only peersecret. A write-only value is absent from state, so Terraform cannot detect that peersecret changed. Bump this integer whenever peersecret changes to make Terraform re-send it. peersecret is sent on create and, after that, only when this integer changes or when mutual CHAP is turned on (peeruser set where it was empty); other updates leave the stored value alone. Optional.
+func (o IscsiAuthOutput) PeersecretWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *IscsiAuth) pulumi.IntPtrOutput { return v.PeersecretWoVersion }).(pulumi.IntPtrOutput)
+}
+
+// Peer username for mutual CHAP (target authenticates to initiator). Leave unset (or "") for one-way CHAP: removing it from config turns mutual CHAP off and clears the peer secret. An imported entry keeps its server-side peer user until the attribute is configured.
 func (o IscsiAuthOutput) Peeruser() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiAuth) pulumi.StringOutput { return v.Peeruser }).(pulumi.StringOutput)
 }
@@ -279,9 +304,14 @@ func (o IscsiAuthOutput) Peeruser() pulumi.StringOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+// CHAP secret (password) for the initiator. Must be 12-16 characters. Write-only: never stored in Terraform state. Requires Terraform >= 1.11. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 func (o IscsiAuthOutput) Secret() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiAuth) pulumi.StringOutput { return v.Secret }).(pulumi.StringOutput)
+}
+
+// Rotation trigger for the write-only secret. A write-only value is absent from state, so Terraform cannot detect that secret changed. Bump this integer whenever secret changes to make Terraform re-send it. secret is sent on create and, after that, only when this integer changes; other updates leave the stored value alone. Optional.
+func (o IscsiAuthOutput) SecretWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *IscsiAuth) pulumi.IntPtrOutput { return v.SecretWoVersion }).(pulumi.IntPtrOutput)
 }
 
 // Group ID for this CHAP credential. Referenced by an iSCSI target group's "auth" setting.

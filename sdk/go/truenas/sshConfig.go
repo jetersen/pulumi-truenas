@@ -26,9 +26,9 @@ type SshConfig struct {
 	PasswordLoginGroups pulumi.StringArrayOutput `pulumi:"passwordLoginGroups"`
 	// Whether password authentication is enabled.
 	Passwordauth pulumi.BoolOutput `pulumi:"passwordauth"`
-	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7. Not validated by this provider.
+	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7.
 	SftpLogFacility pulumi.StringOutput `pulumi:"sftpLogFacility"`
-	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1, DEBUG2, DEBUG3. Not validated by this provider.
+	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG2, DEBUG3.
 	SftpLogLevel pulumi.StringOutput `pulumi:"sftpLogLevel"`
 	// Whether TCP forwarding is enabled.
 	Tcpfwd pulumi.BoolOutput `pulumi:"tcpfwd"`
@@ -80,9 +80,9 @@ type sshConfigState struct {
 	PasswordLoginGroups []string `pulumi:"passwordLoginGroups"`
 	// Whether password authentication is enabled.
 	Passwordauth *bool `pulumi:"passwordauth"`
-	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7. Not validated by this provider.
+	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7.
 	SftpLogFacility *string `pulumi:"sftpLogFacility"`
-	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1, DEBUG2, DEBUG3. Not validated by this provider.
+	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG2, DEBUG3.
 	SftpLogLevel *string `pulumi:"sftpLogLevel"`
 	// Whether TCP forwarding is enabled.
 	Tcpfwd *bool `pulumi:"tcpfwd"`
@@ -105,9 +105,9 @@ type SshConfigState struct {
 	PasswordLoginGroups pulumi.StringArrayInput
 	// Whether password authentication is enabled.
 	Passwordauth pulumi.BoolPtrInput
-	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7. Not validated by this provider.
+	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7.
 	SftpLogFacility pulumi.StringPtrInput
-	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1, DEBUG2, DEBUG3. Not validated by this provider.
+	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG2, DEBUG3.
 	SftpLogLevel pulumi.StringPtrInput
 	// Whether TCP forwarding is enabled.
 	Tcpfwd pulumi.BoolPtrInput
@@ -140,9 +140,9 @@ type sshConfigArgs struct {
 	PasswordLoginGroups []string `pulumi:"passwordLoginGroups"`
 	// Whether password authentication is enabled.
 	Passwordauth *bool `pulumi:"passwordauth"`
-	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7. Not validated by this provider.
+	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7.
 	SftpLogFacility *string `pulumi:"sftpLogFacility"`
-	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1, DEBUG2, DEBUG3. Not validated by this provider.
+	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG2, DEBUG3.
 	SftpLogLevel *string `pulumi:"sftpLogLevel"`
 	// Whether TCP forwarding is enabled.
 	Tcpfwd *bool `pulumi:"tcpfwd"`
@@ -166,9 +166,9 @@ type SshConfigArgs struct {
 	PasswordLoginGroups pulumi.StringArrayInput
 	// Whether password authentication is enabled.
 	Passwordauth pulumi.BoolPtrInput
-	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7. Not validated by this provider.
+	// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7.
 	SftpLogFacility pulumi.StringPtrInput
-	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1, DEBUG2, DEBUG3. Not validated by this provider.
+	// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG2, DEBUG3.
 	SftpLogLevel pulumi.StringPtrInput
 	// Whether TCP forwarding is enabled.
 	Tcpfwd pulumi.BoolPtrInput
@@ -295,12 +295,12 @@ func (o SshConfigOutput) Passwordauth() pulumi.BoolOutput {
 	return o.ApplyT(func(v *SshConfig) pulumi.BoolOutput { return v.Passwordauth }).(pulumi.BoolOutput)
 }
 
-// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7. Not validated by this provider.
+// SFTP subsystem syslog facility. One of "" (default), DAEMON, USER, AUTH, LOCAL0-LOCAL7.
 func (o SshConfigOutput) SftpLogFacility() pulumi.StringOutput {
 	return o.ApplyT(func(v *SshConfig) pulumi.StringOutput { return v.SftpLogFacility }).(pulumi.StringOutput)
 }
 
-// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1, DEBUG2, DEBUG3. Not validated by this provider.
+// SFTP subsystem syslog level. One of "" (default), QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG2, DEBUG3.
 func (o SshConfigOutput) SftpLogLevel() pulumi.StringOutput {
 	return o.ApplyT(func(v *SshConfig) pulumi.StringOutput { return v.SftpLogLevel }).(pulumi.StringOutput)
 }

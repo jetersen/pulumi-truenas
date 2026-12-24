@@ -15,14 +15,14 @@ import (
 type AlertService struct {
 	pulumi.CustomResourceState
 
-	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state.
+	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state. Compared as JSON: any spelling (jsonencode, heredoc) works, and keys the server adds with defaults are not a change. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Attributes pulumi.StringOutput `pulumi:"attributes"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. Slack/PagerDuty/AWS credentials) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo pulumi.StringPtrOutput `pulumi:"attributesSecretsWo"`
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. The overlay is sent on create and when this integer changes; other updates send the secret values TrueNAS already has (the API needs the whole object), so a changed secret is applied only with a version bump. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion pulumi.IntPtrOutput `pulumi:"attributesSecretsWoVersion"`
 	// Whether the alert service is enabled.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
@@ -82,12 +82,12 @@ func GetAlertService(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering AlertService resources.
 type alertServiceState struct {
-	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state.
+	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state. Compared as JSON: any spelling (jsonencode, heredoc) works, and keys the server adds with defaults are not a change. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Attributes *string `pulumi:"attributes"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. Slack/PagerDuty/AWS credentials) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo *string `pulumi:"attributesSecretsWo"`
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. The overlay is sent on create and when this integer changes; other updates send the secret values TrueNAS already has (the API needs the whole object), so a changed secret is applied only with a version bump. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion *int `pulumi:"attributesSecretsWoVersion"`
 	// Whether the alert service is enabled.
 	Enabled *bool `pulumi:"enabled"`
@@ -98,12 +98,12 @@ type alertServiceState struct {
 }
 
 type AlertServiceState struct {
-	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state.
+	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state. Compared as JSON: any spelling (jsonencode, heredoc) works, and keys the server adds with defaults are not a change. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Attributes pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. Slack/PagerDuty/AWS credentials) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo pulumi.StringPtrInput
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. The overlay is sent on create and when this integer changes; other updates send the secret values TrueNAS already has (the API needs the whole object), so a changed secret is applied only with a version bump. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion pulumi.IntPtrInput
 	// Whether the alert service is enabled.
 	Enabled pulumi.BoolPtrInput
@@ -124,14 +124,14 @@ func AlertServiceExists(ctx *pulumi.Context,
 }
 
 type alertServiceArgs struct {
-	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state.
+	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state. Compared as JSON: any spelling (jsonencode, heredoc) works, and keys the server adds with defaults are not a change. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Attributes string `pulumi:"attributes"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. Slack/PagerDuty/AWS credentials) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo *string `pulumi:"attributesSecretsWo"`
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. The overlay is sent on create and when this integer changes; other updates send the secret values TrueNAS already has (the API needs the whole object), so a changed secret is applied only with a version bump. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion *int `pulumi:"attributesSecretsWoVersion"`
 	// Whether the alert service is enabled.
 	Enabled *bool `pulumi:"enabled"`
@@ -143,14 +143,14 @@ type alertServiceArgs struct {
 
 // The set of arguments for constructing a AlertService resource.
 type AlertServiceArgs struct {
-	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state.
+	// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state. Compared as JSON: any spelling (jsonencode, heredoc) works, and keys the server adds with defaults are not a change. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 	Attributes pulumi.StringInput
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only JSON object of secret attributes (e.g. Slack/PagerDuty/AWS credentials) merged over attributes when sending to TrueNAS. Never stored in state, and not read back on refresh. Requires attributes_secrets_wo_version.
 	AttributesSecretsWo pulumi.StringPtrInput
-	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+	// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. The overlay is sent on create and when this integer changes; other updates send the secret values TrueNAS already has (the API needs the whole object), so a changed secret is applied only with a version bump. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 	AttributesSecretsWoVersion pulumi.IntPtrInput
 	// Whether the alert service is enabled.
 	Enabled pulumi.BoolPtrInput
@@ -247,7 +247,7 @@ func (o AlertServiceOutput) ToAlertServiceOutputWithContext(ctx context.Context)
 	return o
 }
 
-// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state.
+// JSON document of service settings. Must include "type" (e.g. Mail, SNMPTrap, Slack, PagerDuty). May contain secrets such as webhook URLs or SNMP v3 keys; use<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>to keep secret keys out of state. Compared as JSON: any spelling (jsonencode, heredoc) works, and keys the server adds with defaults are not a change. Generated configuration (`terraform plan -generate-config-out`) has this as null, because Terraform never writes sensitive or write-only values there; fill it in before applying.
 func (o AlertServiceOutput) Attributes() pulumi.StringOutput {
 	return o.ApplyT(func(v *AlertService) pulumi.StringOutput { return v.Attributes }).(pulumi.StringOutput)
 }
@@ -260,7 +260,7 @@ func (o AlertServiceOutput) AttributesSecretsWo() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AlertService) pulumi.StringPtrOutput { return v.AttributesSecretsWo }).(pulumi.StringPtrOutput)
 }
 
-// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
+// Version trigger for attributes_secrets_wo. Bump to re-send a changed write-only secret overlay. The overlay is sent on create and when this integer changes; other updates send the secret values TrueNAS already has (the API needs the whole object), so a changed secret is applied only with a version bump. Required when<span pulumi-lang-nodejs=" attributesSecretsWo " pulumi-lang-dotnet=" AttributesSecretsWo " pulumi-lang-go=" attributesSecretsWo " pulumi-lang-python=" attributes_secrets_wo " pulumi-lang-yaml=" attributesSecretsWo " pulumi-lang-java=" attributesSecretsWo " pulumi-lang-hcl=" attributes_secrets_wo "> attributesSecretsWo </span>is set.
 func (o AlertServiceOutput) AttributesSecretsWoVersion() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *AlertService) pulumi.IntPtrOutput { return v.AttributesSecretsWoVersion }).(pulumi.IntPtrOutput)
 }

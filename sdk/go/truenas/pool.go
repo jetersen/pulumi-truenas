@@ -21,14 +21,38 @@ type Pool struct {
 	Checksum pulumi.StringOutput `pulumi:"checksum"`
 	// Deduplication on the pool's root dataset (inherited by children): ON, VERIFY, or OFF. Reads back null when inherited/default.
 	Deduplication pulumi.StringOutput `pulumi:"deduplication"`
-	Free          pulumi.IntOutput    `pulumi:"free"`
-	Guid          pulumi.StringOutput `pulumi:"guid"`
-	Healthy       pulumi.BoolOutput   `pulumi:"healthy"`
-	Name          pulumi.StringOutput `pulumi:"name"`
-	Path          pulumi.StringOutput `pulumi:"path"`
-	Size          pulumi.IntOutput    `pulumi:"size"`
-	Status        pulumi.StringOutput `pulumi:"status"`
-	Topology      PoolTopologyOutput  `pulumi:"topology"`
+	// Create the pool with an encrypted root dataset, so every dataset on it is encrypted unless created otherwise. Needs exactly one of <span pulumi-lang-nodejs="`encryptionGenerateKey`" pulumi-lang-dotnet="`EncryptionGenerateKey`" pulumi-lang-go="`encryptionGenerateKey`" pulumi-lang-python="`encryption_generate_key`" pulumi-lang-yaml="`encryptionGenerateKey`" pulumi-lang-java="`encryptionGenerateKey`" pulumi-lang-hcl="`encryption_generate_key`">`encryptionGenerateKey`</span>, <span pulumi-lang-nodejs="`encryptionKey`" pulumi-lang-dotnet="`EncryptionKey`" pulumi-lang-go="`encryptionKey`" pulumi-lang-python="`encryption_key`" pulumi-lang-yaml="`encryptionKey`" pulumi-lang-java="`encryptionKey`" pulumi-lang-hcl="`encryption_key`">`encryptionKey`</span> or <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>. Set at creation only: a later change is refused at plan time rather than destroying the pool. Reads back whether the root dataset is encrypted.
+	Encryption pulumi.BoolOutput `pulumi:"encryption"`
+	// Encryption algorithm. TrueNAS 25.10 accepts AES-128-CCM, AES-192-CCM, AES-256-CCM, AES-128-GCM, AES-192-GCM or AES-256-GCM (default AES-256-GCM). TrueNAS 26.0 and later always use AES-256-GCM, so any other value is refused at plan time there. Set at creation only; reads back from the root dataset (null when the pool is not encrypted).
+	EncryptionAlgorithm pulumi.StringOutput `pulumi:"encryptionAlgorithm"`
+	// Have TrueNAS generate the encryption key and store it in its own configuration database, which is what the TrueNAS UI does. The key then exists only on that system: export it (Storage > pool > Export Key in the UI) and keep it somewhere safe, or the pool cannot be imported elsewhere or after a reinstall. Set at creation only. Not read back, so it is null after an import.
+	EncryptionGenerateKey pulumi.BoolPtrOutput `pulumi:"encryptionGenerateKey"`
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// 64-character hex key for key-based encryption. TrueNAS stores it in its configuration database and unlocks the pool with it at boot. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionKey pulumi.StringPtrOutput `pulumi:"encryptionKey"`
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Passphrase for passphrase-based encryption (at least 8 characters). TrueNAS does not store it: the pool stays locked after every reboot until it is unlocked in the UI or API, and apps, shares and the system dataset cannot use it while locked. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionPassphrase pulumi.StringPtrOutput `pulumi:"encryptionPassphrase"`
+	// PBKDF2 iterations used to derive the key from <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>; only valid with a passphrase. TrueNAS 25.10 accepts 100000 or more (default 350000); 27.0 and later accept 1300000 or more (default 1300000). Set at creation only; reads back from the root dataset (null unless the pool uses a passphrase).
+	EncryptionPbkdf2iters pulumi.IntOutput `pulumi:"encryptionPbkdf2iters"`
+	// When true, `terraform destroy` (or removing this resource from the configuration) destroys the pool and everything on it (`pool.export` with destroy). Default false: the destroy is refused while the pool holds any dataset, zvol, snapshot or file, and the error lists what it found. Changing it updates state only; set it and apply before the destroy that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolOutput   `pulumi:"forceDestroy"`
+	Free         pulumi.IntOutput    `pulumi:"free"`
+	Guid         pulumi.StringOutput `pulumi:"guid"`
+	Healthy      pulumi.BoolOutput   `pulumi:"healthy"`
+	// Encryption key format of the root dataset: HEX or PASSPHRASE (null when not encrypted).
+	KeyFormat pulumi.StringOutput `pulumi:"keyFormat"`
+	// Whether the pool's encrypted root dataset is locked. A passphrase-encrypted pool is locked after every reboot until unlocked; Terraform does not unlock it.
+	Locked   pulumi.BoolOutput   `pulumi:"locked"`
+	Name     pulumi.StringOutput `pulumi:"name"`
+	Path     pulumi.StringOutput `pulumi:"path"`
+	Size     pulumi.IntOutput    `pulumi:"size"`
+	Status   pulumi.StringOutput `pulumi:"status"`
+	Topology PoolTopologyOutput  `pulumi:"topology"`
 }
 
 // NewPool registers a new resource with the given unique name, arguments, and options.
@@ -44,6 +68,17 @@ func NewPool(ctx *pulumi.Context,
 	if args.Topology == nil {
 		return nil, errors.New("invalid value for required argument 'Topology'")
 	}
+	if args.EncryptionKey != nil {
+		args.EncryptionKey = pulumi.ToSecret(args.EncryptionKey).(pulumi.StringPtrInput)
+	}
+	if args.EncryptionPassphrase != nil {
+		args.EncryptionPassphrase = pulumi.ToSecret(args.EncryptionPassphrase).(pulumi.StringPtrInput)
+	}
+	secrets := pulumi.AdditionalSecretOutputs([]string{
+		"encryptionKey",
+		"encryptionPassphrase",
+	})
+	opts = append(opts, secrets)
 	opts = internal.PkgResourceDefaultOpts(opts)
 	var resource Pool
 	err := ctx.RegisterResource("truenas:index/pool:Pool", name, args, &resource, opts...)
@@ -72,15 +107,35 @@ type poolState struct {
 	// Checksum algorithm on the pool's root dataset: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Reads back null when inherited/default.
 	Checksum *string `pulumi:"checksum"`
 	// Deduplication on the pool's root dataset (inherited by children): ON, VERIFY, or OFF. Reads back null when inherited/default.
-	Deduplication *string       `pulumi:"deduplication"`
-	Free          *int          `pulumi:"free"`
-	Guid          *string       `pulumi:"guid"`
-	Healthy       *bool         `pulumi:"healthy"`
-	Name          *string       `pulumi:"name"`
-	Path          *string       `pulumi:"path"`
-	Size          *int          `pulumi:"size"`
-	Status        *string       `pulumi:"status"`
-	Topology      *PoolTopology `pulumi:"topology"`
+	Deduplication *string `pulumi:"deduplication"`
+	// Create the pool with an encrypted root dataset, so every dataset on it is encrypted unless created otherwise. Needs exactly one of <span pulumi-lang-nodejs="`encryptionGenerateKey`" pulumi-lang-dotnet="`EncryptionGenerateKey`" pulumi-lang-go="`encryptionGenerateKey`" pulumi-lang-python="`encryption_generate_key`" pulumi-lang-yaml="`encryptionGenerateKey`" pulumi-lang-java="`encryptionGenerateKey`" pulumi-lang-hcl="`encryption_generate_key`">`encryptionGenerateKey`</span>, <span pulumi-lang-nodejs="`encryptionKey`" pulumi-lang-dotnet="`EncryptionKey`" pulumi-lang-go="`encryptionKey`" pulumi-lang-python="`encryption_key`" pulumi-lang-yaml="`encryptionKey`" pulumi-lang-java="`encryptionKey`" pulumi-lang-hcl="`encryption_key`">`encryptionKey`</span> or <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>. Set at creation only: a later change is refused at plan time rather than destroying the pool. Reads back whether the root dataset is encrypted.
+	Encryption *bool `pulumi:"encryption"`
+	// Encryption algorithm. TrueNAS 25.10 accepts AES-128-CCM, AES-192-CCM, AES-256-CCM, AES-128-GCM, AES-192-GCM or AES-256-GCM (default AES-256-GCM). TrueNAS 26.0 and later always use AES-256-GCM, so any other value is refused at plan time there. Set at creation only; reads back from the root dataset (null when the pool is not encrypted).
+	EncryptionAlgorithm *string `pulumi:"encryptionAlgorithm"`
+	// Have TrueNAS generate the encryption key and store it in its own configuration database, which is what the TrueNAS UI does. The key then exists only on that system: export it (Storage > pool > Export Key in the UI) and keep it somewhere safe, or the pool cannot be imported elsewhere or after a reinstall. Set at creation only. Not read back, so it is null after an import.
+	EncryptionGenerateKey *bool `pulumi:"encryptionGenerateKey"`
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// 64-character hex key for key-based encryption. TrueNAS stores it in its configuration database and unlocks the pool with it at boot. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionKey *string `pulumi:"encryptionKey"`
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Passphrase for passphrase-based encryption (at least 8 characters). TrueNAS does not store it: the pool stays locked after every reboot until it is unlocked in the UI or API, and apps, shares and the system dataset cannot use it while locked. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionPassphrase *string `pulumi:"encryptionPassphrase"`
+	// PBKDF2 iterations used to derive the key from <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>; only valid with a passphrase. TrueNAS 25.10 accepts 100000 or more (default 350000); 27.0 and later accept 1300000 or more (default 1300000). Set at creation only; reads back from the root dataset (null unless the pool uses a passphrase).
+	EncryptionPbkdf2iters *int `pulumi:"encryptionPbkdf2iters"`
+	// When true, `terraform destroy` (or removing this resource from the configuration) destroys the pool and everything on it (`pool.export` with destroy). Default false: the destroy is refused while the pool holds any dataset, zvol, snapshot or file, and the error lists what it found. Changing it updates state only; set it and apply before the destroy that needs it. Import sets it to false.
+	ForceDestroy *bool   `pulumi:"forceDestroy"`
+	Free         *int    `pulumi:"free"`
+	Guid         *string `pulumi:"guid"`
+	Healthy      *bool   `pulumi:"healthy"`
+	// Encryption key format of the root dataset: HEX or PASSPHRASE (null when not encrypted).
+	KeyFormat *string `pulumi:"keyFormat"`
+	// Whether the pool's encrypted root dataset is locked. A passphrase-encrypted pool is locked after every reboot until unlocked; Terraform does not unlock it.
+	Locked   *bool         `pulumi:"locked"`
+	Name     *string       `pulumi:"name"`
+	Path     *string       `pulumi:"path"`
+	Size     *int          `pulumi:"size"`
+	Status   *string       `pulumi:"status"`
+	Topology *PoolTopology `pulumi:"topology"`
 }
 
 type PoolState struct {
@@ -90,14 +145,34 @@ type PoolState struct {
 	Checksum pulumi.StringPtrInput
 	// Deduplication on the pool's root dataset (inherited by children): ON, VERIFY, or OFF. Reads back null when inherited/default.
 	Deduplication pulumi.StringPtrInput
-	Free          pulumi.IntPtrInput
-	Guid          pulumi.StringPtrInput
-	Healthy       pulumi.BoolPtrInput
-	Name          pulumi.StringPtrInput
-	Path          pulumi.StringPtrInput
-	Size          pulumi.IntPtrInput
-	Status        pulumi.StringPtrInput
-	Topology      PoolTopologyPtrInput
+	// Create the pool with an encrypted root dataset, so every dataset on it is encrypted unless created otherwise. Needs exactly one of <span pulumi-lang-nodejs="`encryptionGenerateKey`" pulumi-lang-dotnet="`EncryptionGenerateKey`" pulumi-lang-go="`encryptionGenerateKey`" pulumi-lang-python="`encryption_generate_key`" pulumi-lang-yaml="`encryptionGenerateKey`" pulumi-lang-java="`encryptionGenerateKey`" pulumi-lang-hcl="`encryption_generate_key`">`encryptionGenerateKey`</span>, <span pulumi-lang-nodejs="`encryptionKey`" pulumi-lang-dotnet="`EncryptionKey`" pulumi-lang-go="`encryptionKey`" pulumi-lang-python="`encryption_key`" pulumi-lang-yaml="`encryptionKey`" pulumi-lang-java="`encryptionKey`" pulumi-lang-hcl="`encryption_key`">`encryptionKey`</span> or <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>. Set at creation only: a later change is refused at plan time rather than destroying the pool. Reads back whether the root dataset is encrypted.
+	Encryption pulumi.BoolPtrInput
+	// Encryption algorithm. TrueNAS 25.10 accepts AES-128-CCM, AES-192-CCM, AES-256-CCM, AES-128-GCM, AES-192-GCM or AES-256-GCM (default AES-256-GCM). TrueNAS 26.0 and later always use AES-256-GCM, so any other value is refused at plan time there. Set at creation only; reads back from the root dataset (null when the pool is not encrypted).
+	EncryptionAlgorithm pulumi.StringPtrInput
+	// Have TrueNAS generate the encryption key and store it in its own configuration database, which is what the TrueNAS UI does. The key then exists only on that system: export it (Storage > pool > Export Key in the UI) and keep it somewhere safe, or the pool cannot be imported elsewhere or after a reinstall. Set at creation only. Not read back, so it is null after an import.
+	EncryptionGenerateKey pulumi.BoolPtrInput
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// 64-character hex key for key-based encryption. TrueNAS stores it in its configuration database and unlocks the pool with it at boot. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionKey pulumi.StringPtrInput
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Passphrase for passphrase-based encryption (at least 8 characters). TrueNAS does not store it: the pool stays locked after every reboot until it is unlocked in the UI or API, and apps, shares and the system dataset cannot use it while locked. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionPassphrase pulumi.StringPtrInput
+	// PBKDF2 iterations used to derive the key from <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>; only valid with a passphrase. TrueNAS 25.10 accepts 100000 or more (default 350000); 27.0 and later accept 1300000 or more (default 1300000). Set at creation only; reads back from the root dataset (null unless the pool uses a passphrase).
+	EncryptionPbkdf2iters pulumi.IntPtrInput
+	// When true, `terraform destroy` (or removing this resource from the configuration) destroys the pool and everything on it (`pool.export` with destroy). Default false: the destroy is refused while the pool holds any dataset, zvol, snapshot or file, and the error lists what it found. Changing it updates state only; set it and apply before the destroy that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolPtrInput
+	Free         pulumi.IntPtrInput
+	Guid         pulumi.StringPtrInput
+	Healthy      pulumi.BoolPtrInput
+	// Encryption key format of the root dataset: HEX or PASSPHRASE (null when not encrypted).
+	KeyFormat pulumi.StringPtrInput
+	// Whether the pool's encrypted root dataset is locked. A passphrase-encrypted pool is locked after every reboot until unlocked; Terraform does not unlock it.
+	Locked   pulumi.BoolPtrInput
+	Name     pulumi.StringPtrInput
+	Path     pulumi.StringPtrInput
+	Size     pulumi.IntPtrInput
+	Status   pulumi.StringPtrInput
+	Topology PoolTopologyPtrInput
 }
 
 func (PoolState) ElementType() reflect.Type {
@@ -115,9 +190,29 @@ type poolArgs struct {
 	// Checksum algorithm on the pool's root dataset: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Reads back null when inherited/default.
 	Checksum *string `pulumi:"checksum"`
 	// Deduplication on the pool's root dataset (inherited by children): ON, VERIFY, or OFF. Reads back null when inherited/default.
-	Deduplication *string      `pulumi:"deduplication"`
-	Name          string       `pulumi:"name"`
-	Topology      PoolTopology `pulumi:"topology"`
+	Deduplication *string `pulumi:"deduplication"`
+	// Create the pool with an encrypted root dataset, so every dataset on it is encrypted unless created otherwise. Needs exactly one of <span pulumi-lang-nodejs="`encryptionGenerateKey`" pulumi-lang-dotnet="`EncryptionGenerateKey`" pulumi-lang-go="`encryptionGenerateKey`" pulumi-lang-python="`encryption_generate_key`" pulumi-lang-yaml="`encryptionGenerateKey`" pulumi-lang-java="`encryptionGenerateKey`" pulumi-lang-hcl="`encryption_generate_key`">`encryptionGenerateKey`</span>, <span pulumi-lang-nodejs="`encryptionKey`" pulumi-lang-dotnet="`EncryptionKey`" pulumi-lang-go="`encryptionKey`" pulumi-lang-python="`encryption_key`" pulumi-lang-yaml="`encryptionKey`" pulumi-lang-java="`encryptionKey`" pulumi-lang-hcl="`encryption_key`">`encryptionKey`</span> or <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>. Set at creation only: a later change is refused at plan time rather than destroying the pool. Reads back whether the root dataset is encrypted.
+	Encryption *bool `pulumi:"encryption"`
+	// Encryption algorithm. TrueNAS 25.10 accepts AES-128-CCM, AES-192-CCM, AES-256-CCM, AES-128-GCM, AES-192-GCM or AES-256-GCM (default AES-256-GCM). TrueNAS 26.0 and later always use AES-256-GCM, so any other value is refused at plan time there. Set at creation only; reads back from the root dataset (null when the pool is not encrypted).
+	EncryptionAlgorithm *string `pulumi:"encryptionAlgorithm"`
+	// Have TrueNAS generate the encryption key and store it in its own configuration database, which is what the TrueNAS UI does. The key then exists only on that system: export it (Storage > pool > Export Key in the UI) and keep it somewhere safe, or the pool cannot be imported elsewhere or after a reinstall. Set at creation only. Not read back, so it is null after an import.
+	EncryptionGenerateKey *bool `pulumi:"encryptionGenerateKey"`
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// 64-character hex key for key-based encryption. TrueNAS stores it in its configuration database and unlocks the pool with it at boot. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionKey *string `pulumi:"encryptionKey"`
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Passphrase for passphrase-based encryption (at least 8 characters). TrueNAS does not store it: the pool stays locked after every reboot until it is unlocked in the UI or API, and apps, shares and the system dataset cannot use it while locked. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionPassphrase *string `pulumi:"encryptionPassphrase"`
+	// PBKDF2 iterations used to derive the key from <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>; only valid with a passphrase. TrueNAS 25.10 accepts 100000 or more (default 350000); 27.0 and later accept 1300000 or more (default 1300000). Set at creation only; reads back from the root dataset (null unless the pool uses a passphrase).
+	EncryptionPbkdf2iters *int `pulumi:"encryptionPbkdf2iters"`
+	// When true, `terraform destroy` (or removing this resource from the configuration) destroys the pool and everything on it (`pool.export` with destroy). Default false: the destroy is refused while the pool holds any dataset, zvol, snapshot or file, and the error lists what it found. Changing it updates state only; set it and apply before the destroy that needs it. Import sets it to false.
+	ForceDestroy *bool        `pulumi:"forceDestroy"`
+	Name         string       `pulumi:"name"`
+	Topology     PoolTopology `pulumi:"topology"`
 }
 
 // The set of arguments for constructing a Pool resource.
@@ -127,8 +222,28 @@ type PoolArgs struct {
 	Checksum pulumi.StringPtrInput
 	// Deduplication on the pool's root dataset (inherited by children): ON, VERIFY, or OFF. Reads back null when inherited/default.
 	Deduplication pulumi.StringPtrInput
-	Name          pulumi.StringInput
-	Topology      PoolTopologyInput
+	// Create the pool with an encrypted root dataset, so every dataset on it is encrypted unless created otherwise. Needs exactly one of <span pulumi-lang-nodejs="`encryptionGenerateKey`" pulumi-lang-dotnet="`EncryptionGenerateKey`" pulumi-lang-go="`encryptionGenerateKey`" pulumi-lang-python="`encryption_generate_key`" pulumi-lang-yaml="`encryptionGenerateKey`" pulumi-lang-java="`encryptionGenerateKey`" pulumi-lang-hcl="`encryption_generate_key`">`encryptionGenerateKey`</span>, <span pulumi-lang-nodejs="`encryptionKey`" pulumi-lang-dotnet="`EncryptionKey`" pulumi-lang-go="`encryptionKey`" pulumi-lang-python="`encryption_key`" pulumi-lang-yaml="`encryptionKey`" pulumi-lang-java="`encryptionKey`" pulumi-lang-hcl="`encryption_key`">`encryptionKey`</span> or <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>. Set at creation only: a later change is refused at plan time rather than destroying the pool. Reads back whether the root dataset is encrypted.
+	Encryption pulumi.BoolPtrInput
+	// Encryption algorithm. TrueNAS 25.10 accepts AES-128-CCM, AES-192-CCM, AES-256-CCM, AES-128-GCM, AES-192-GCM or AES-256-GCM (default AES-256-GCM). TrueNAS 26.0 and later always use AES-256-GCM, so any other value is refused at plan time there. Set at creation only; reads back from the root dataset (null when the pool is not encrypted).
+	EncryptionAlgorithm pulumi.StringPtrInput
+	// Have TrueNAS generate the encryption key and store it in its own configuration database, which is what the TrueNAS UI does. The key then exists only on that system: export it (Storage > pool > Export Key in the UI) and keep it somewhere safe, or the pool cannot be imported elsewhere or after a reinstall. Set at creation only. Not read back, so it is null after an import.
+	EncryptionGenerateKey pulumi.BoolPtrInput
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// 64-character hex key for key-based encryption. TrueNAS stores it in its configuration database and unlocks the pool with it at boot. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionKey pulumi.StringPtrInput
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Passphrase for passphrase-based encryption (at least 8 characters). TrueNAS does not store it: the pool stays locked after every reboot until it is unlocked in the UI or API, and apps, shares and the system dataset cannot use it while locked. Write-only: never stored in state or plan. Used at creation only.
+	EncryptionPassphrase pulumi.StringPtrInput
+	// PBKDF2 iterations used to derive the key from <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>; only valid with a passphrase. TrueNAS 25.10 accepts 100000 or more (default 350000); 27.0 and later accept 1300000 or more (default 1300000). Set at creation only; reads back from the root dataset (null unless the pool uses a passphrase).
+	EncryptionPbkdf2iters pulumi.IntPtrInput
+	// When true, `terraform destroy` (or removing this resource from the configuration) destroys the pool and everything on it (`pool.export` with destroy). Default false: the destroy is refused while the pool holds any dataset, zvol, snapshot or file, and the error lists what it found. Changing it updates state only; set it and apply before the destroy that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolPtrInput
+	Name         pulumi.StringInput
+	Topology     PoolTopologyInput
 }
 
 func (PoolArgs) ElementType() reflect.Type {
@@ -236,6 +351,47 @@ func (o PoolOutput) Deduplication() pulumi.StringOutput {
 	return o.ApplyT(func(v *Pool) pulumi.StringOutput { return v.Deduplication }).(pulumi.StringOutput)
 }
 
+// Create the pool with an encrypted root dataset, so every dataset on it is encrypted unless created otherwise. Needs exactly one of <span pulumi-lang-nodejs="`encryptionGenerateKey`" pulumi-lang-dotnet="`EncryptionGenerateKey`" pulumi-lang-go="`encryptionGenerateKey`" pulumi-lang-python="`encryption_generate_key`" pulumi-lang-yaml="`encryptionGenerateKey`" pulumi-lang-java="`encryptionGenerateKey`" pulumi-lang-hcl="`encryption_generate_key`">`encryptionGenerateKey`</span>, <span pulumi-lang-nodejs="`encryptionKey`" pulumi-lang-dotnet="`EncryptionKey`" pulumi-lang-go="`encryptionKey`" pulumi-lang-python="`encryption_key`" pulumi-lang-yaml="`encryptionKey`" pulumi-lang-java="`encryptionKey`" pulumi-lang-hcl="`encryption_key`">`encryptionKey`</span> or <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>. Set at creation only: a later change is refused at plan time rather than destroying the pool. Reads back whether the root dataset is encrypted.
+func (o PoolOutput) Encryption() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Pool) pulumi.BoolOutput { return v.Encryption }).(pulumi.BoolOutput)
+}
+
+// Encryption algorithm. TrueNAS 25.10 accepts AES-128-CCM, AES-192-CCM, AES-256-CCM, AES-128-GCM, AES-192-GCM or AES-256-GCM (default AES-256-GCM). TrueNAS 26.0 and later always use AES-256-GCM, so any other value is refused at plan time there. Set at creation only; reads back from the root dataset (null when the pool is not encrypted).
+func (o PoolOutput) EncryptionAlgorithm() pulumi.StringOutput {
+	return o.ApplyT(func(v *Pool) pulumi.StringOutput { return v.EncryptionAlgorithm }).(pulumi.StringOutput)
+}
+
+// Have TrueNAS generate the encryption key and store it in its own configuration database, which is what the TrueNAS UI does. The key then exists only on that system: export it (Storage > pool > Export Key in the UI) and keep it somewhere safe, or the pool cannot be imported elsewhere or after a reinstall. Set at creation only. Not read back, so it is null after an import.
+func (o PoolOutput) EncryptionGenerateKey() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Pool) pulumi.BoolPtrOutput { return v.EncryptionGenerateKey }).(pulumi.BoolPtrOutput)
+}
+
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// 64-character hex key for key-based encryption. TrueNAS stores it in its configuration database and unlocks the pool with it at boot. Write-only: never stored in state or plan. Used at creation only.
+func (o PoolOutput) EncryptionKey() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Pool) pulumi.StringPtrOutput { return v.EncryptionKey }).(pulumi.StringPtrOutput)
+}
+
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// Passphrase for passphrase-based encryption (at least 8 characters). TrueNAS does not store it: the pool stays locked after every reboot until it is unlocked in the UI or API, and apps, shares and the system dataset cannot use it while locked. Write-only: never stored in state or plan. Used at creation only.
+func (o PoolOutput) EncryptionPassphrase() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Pool) pulumi.StringPtrOutput { return v.EncryptionPassphrase }).(pulumi.StringPtrOutput)
+}
+
+// PBKDF2 iterations used to derive the key from <span pulumi-lang-nodejs="`encryptionPassphrase`" pulumi-lang-dotnet="`EncryptionPassphrase`" pulumi-lang-go="`encryptionPassphrase`" pulumi-lang-python="`encryption_passphrase`" pulumi-lang-yaml="`encryptionPassphrase`" pulumi-lang-java="`encryptionPassphrase`" pulumi-lang-hcl="`encryption_passphrase`">`encryptionPassphrase`</span>; only valid with a passphrase. TrueNAS 25.10 accepts 100000 or more (default 350000); 27.0 and later accept 1300000 or more (default 1300000). Set at creation only; reads back from the root dataset (null unless the pool uses a passphrase).
+func (o PoolOutput) EncryptionPbkdf2iters() pulumi.IntOutput {
+	return o.ApplyT(func(v *Pool) pulumi.IntOutput { return v.EncryptionPbkdf2iters }).(pulumi.IntOutput)
+}
+
+// When true, `terraform destroy` (or removing this resource from the configuration) destroys the pool and everything on it (`pool.export` with destroy). Default false: the destroy is refused while the pool holds any dataset, zvol, snapshot or file, and the error lists what it found. Changing it updates state only; set it and apply before the destroy that needs it. Import sets it to false.
+func (o PoolOutput) ForceDestroy() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Pool) pulumi.BoolOutput { return v.ForceDestroy }).(pulumi.BoolOutput)
+}
+
 func (o PoolOutput) Free() pulumi.IntOutput {
 	return o.ApplyT(func(v *Pool) pulumi.IntOutput { return v.Free }).(pulumi.IntOutput)
 }
@@ -246,6 +402,16 @@ func (o PoolOutput) Guid() pulumi.StringOutput {
 
 func (o PoolOutput) Healthy() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Pool) pulumi.BoolOutput { return v.Healthy }).(pulumi.BoolOutput)
+}
+
+// Encryption key format of the root dataset: HEX or PASSPHRASE (null when not encrypted).
+func (o PoolOutput) KeyFormat() pulumi.StringOutput {
+	return o.ApplyT(func(v *Pool) pulumi.StringOutput { return v.KeyFormat }).(pulumi.StringOutput)
+}
+
+// Whether the pool's encrypted root dataset is locked. A passphrase-encrypted pool is locked after every reboot until unlocked; Terraform does not unlock it.
+func (o PoolOutput) Locked() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Pool) pulumi.BoolOutput { return v.Locked }).(pulumi.BoolOutput)
 }
 
 func (o PoolOutput) Name() pulumi.StringOutput {

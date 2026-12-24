@@ -21,7 +21,7 @@ type Cronjob struct {
 	Description pulumi.StringOutput `pulumi:"description"`
 	// Whether the cron job is active and will be executed. Defaults to true.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
-	// Cron schedule for when the job runs. Defaults to every day at 00:00.
+	// Cron schedule for when the job runs. Defaults to every hour at minute 00 (minute "00", every other field "*").
 	Schedule CronjobScheduleOutput `pulumi:"schedule"`
 	// Whether to IGNORE standard error: if false, standard error is included in the notification email. Defaults to false.
 	Stderr pulumi.BoolOutput `pulumi:"stderr"`
@@ -73,7 +73,7 @@ type cronjobState struct {
 	Description *string `pulumi:"description"`
 	// Whether the cron job is active and will be executed. Defaults to true.
 	Enabled *bool `pulumi:"enabled"`
-	// Cron schedule for when the job runs. Defaults to every day at 00:00.
+	// Cron schedule for when the job runs. Defaults to every hour at minute 00 (minute "00", every other field "*").
 	Schedule *CronjobSchedule `pulumi:"schedule"`
 	// Whether to IGNORE standard error: if false, standard error is included in the notification email. Defaults to false.
 	Stderr *bool `pulumi:"stderr"`
@@ -90,7 +90,7 @@ type CronjobState struct {
 	Description pulumi.StringPtrInput
 	// Whether the cron job is active and will be executed. Defaults to true.
 	Enabled pulumi.BoolPtrInput
-	// Cron schedule for when the job runs. Defaults to every day at 00:00.
+	// Cron schedule for when the job runs. Defaults to every hour at minute 00 (minute "00", every other field "*").
 	Schedule CronjobSchedulePtrInput
 	// Whether to IGNORE standard error: if false, standard error is included in the notification email. Defaults to false.
 	Stderr pulumi.BoolPtrInput
@@ -117,7 +117,7 @@ type cronjobArgs struct {
 	Description *string `pulumi:"description"`
 	// Whether the cron job is active and will be executed. Defaults to true.
 	Enabled *bool `pulumi:"enabled"`
-	// Cron schedule for when the job runs. Defaults to every day at 00:00.
+	// Cron schedule for when the job runs. Defaults to every hour at minute 00 (minute "00", every other field "*").
 	Schedule *CronjobSchedule `pulumi:"schedule"`
 	// Whether to IGNORE standard error: if false, standard error is included in the notification email. Defaults to false.
 	Stderr *bool `pulumi:"stderr"`
@@ -135,7 +135,7 @@ type CronjobArgs struct {
 	Description pulumi.StringPtrInput
 	// Whether the cron job is active and will be executed. Defaults to true.
 	Enabled pulumi.BoolPtrInput
-	// Cron schedule for when the job runs. Defaults to every day at 00:00.
+	// Cron schedule for when the job runs. Defaults to every hour at minute 00 (minute "00", every other field "*").
 	Schedule CronjobSchedulePtrInput
 	// Whether to IGNORE standard error: if false, standard error is included in the notification email. Defaults to false.
 	Stderr pulumi.BoolPtrInput
@@ -247,7 +247,7 @@ func (o CronjobOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Cronjob) pulumi.BoolOutput { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Cron schedule for when the job runs. Defaults to every day at 00:00.
+// Cron schedule for when the job runs. Defaults to every hour at minute 00 (minute "00", every other field "*").
 func (o CronjobOutput) Schedule() CronjobScheduleOutput {
 	return o.ApplyT(func(v *Cronjob) CronjobScheduleOutput { return v.Schedule }).(CronjobScheduleOutput)
 }

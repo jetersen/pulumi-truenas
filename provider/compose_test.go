@@ -150,13 +150,17 @@ func (nas *fixtureNAS) serve(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// Upstream waits for 15 seconds of stable RUNNING state after each write.
+// Allow both create and update to settle, plus time for the rest of the test.
+const composeLifecycleTimeout = time.Minute
+
 func TestComposeProviderLifecycle(t *testing.T) {
 	// All API calls terminate at a local TLS WebSocket fixture. No NAS credentials
 	// or production endpoints are read by this test.
 	nas := &fixtureNAS{}
 	server := httptest.NewTLSServer(http.HandlerFunc(nas.serve))
 	defer server.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), composeLifecycleTimeout)
 	defer cancel()
 	p, err := pf.NewProvider(ctx, Provider(), pf.ProviderMetadata{PackageSchema: []byte(`{}`)})
 	require.NoError(t, err)
@@ -471,7 +475,7 @@ func TestComposeLegacyAndImport(t *testing.T) {
 	}}, "volumes": map[string]any{"data": nil}}}
 	server := httptest.NewTLSServer(http.HandlerFunc(nas.serve))
 	defer server.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), composeLifecycleTimeout)
 	defer cancel()
 	p, err := pf.NewProvider(ctx, Provider(), pf.ProviderMetadata{PackageSchema: []byte(`{}`)})
 	require.NoError(t, err)

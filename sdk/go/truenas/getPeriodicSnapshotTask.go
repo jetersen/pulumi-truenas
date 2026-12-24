@@ -23,7 +23,8 @@ func LookupPeriodicSnapshotTask(ctx *pulumi.Context, args *LookupPeriodicSnapsho
 
 // A collection of arguments for invoking getPeriodicSnapshotTask.
 type LookupPeriodicSnapshotTaskArgs struct {
-	Dataset string `pulumi:"dataset"`
+	Dataset      string  `pulumi:"dataset"`
+	NamingSchema *string `pulumi:"namingSchema"`
 }
 
 // A collection of values returned by getPeriodicSnapshotTask.
@@ -47,7 +48,8 @@ func LookupPeriodicSnapshotTaskOutput(ctx *pulumi.Context, args LookupPeriodicSn
 
 // A collection of arguments for invoking getPeriodicSnapshotTask.
 type LookupPeriodicSnapshotTaskOutputArgs struct {
-	Dataset pulumi.StringInput `pulumi:"dataset"`
+	Dataset      pulumi.StringInput    `pulumi:"dataset"`
+	NamingSchema pulumi.StringPtrInput `pulumi:"namingSchema"`
 }
 
 func (LookupPeriodicSnapshotTaskOutputArgs) ElementType() reflect.Type {

@@ -14,9 +14,9 @@ import (
 type IscsiInitiator struct {
 	pulumi.CustomResourceState
 
-	// Optional description for this initiator group.
+	// Optional description for this initiator group. When omitted, the current value is kept.
 	Comment pulumi.StringOutput `pulumi:"comment"`
-	// List of IQN strings. Empty list allows all initiators.
+	// List of IQN strings. An explicit empty list allows all initiators. When omitted, the current list on the server is kept (it is not cleared). Order is not significant.
 	Initiators pulumi.StringArrayOutput `pulumi:"initiators"`
 }
 
@@ -50,16 +50,16 @@ func GetIscsiInitiator(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering IscsiInitiator resources.
 type iscsiInitiatorState struct {
-	// Optional description for this initiator group.
+	// Optional description for this initiator group. When omitted, the current value is kept.
 	Comment *string `pulumi:"comment"`
-	// List of IQN strings. Empty list allows all initiators.
+	// List of IQN strings. An explicit empty list allows all initiators. When omitted, the current list on the server is kept (it is not cleared). Order is not significant.
 	Initiators []string `pulumi:"initiators"`
 }
 
 type IscsiInitiatorState struct {
-	// Optional description for this initiator group.
+	// Optional description for this initiator group. When omitted, the current value is kept.
 	Comment pulumi.StringPtrInput
-	// List of IQN strings. Empty list allows all initiators.
+	// List of IQN strings. An explicit empty list allows all initiators. When omitted, the current list on the server is kept (it is not cleared). Order is not significant.
 	Initiators pulumi.StringArrayInput
 }
 
@@ -74,17 +74,17 @@ func IscsiInitiatorExists(ctx *pulumi.Context,
 }
 
 type iscsiInitiatorArgs struct {
-	// Optional description for this initiator group.
+	// Optional description for this initiator group. When omitted, the current value is kept.
 	Comment *string `pulumi:"comment"`
-	// List of IQN strings. Empty list allows all initiators.
+	// List of IQN strings. An explicit empty list allows all initiators. When omitted, the current list on the server is kept (it is not cleared). Order is not significant.
 	Initiators []string `pulumi:"initiators"`
 }
 
 // The set of arguments for constructing a IscsiInitiator resource.
 type IscsiInitiatorArgs struct {
-	// Optional description for this initiator group.
+	// Optional description for this initiator group. When omitted, the current value is kept.
 	Comment pulumi.StringPtrInput
-	// List of IQN strings. Empty list allows all initiators.
+	// List of IQN strings. An explicit empty list allows all initiators. When omitted, the current list on the server is kept (it is not cleared). Order is not significant.
 	Initiators pulumi.StringArrayInput
 }
 
@@ -175,12 +175,12 @@ func (o IscsiInitiatorOutput) ToIscsiInitiatorOutputWithContext(ctx context.Cont
 	return o
 }
 
-// Optional description for this initiator group.
+// Optional description for this initiator group. When omitted, the current value is kept.
 func (o IscsiInitiatorOutput) Comment() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiInitiator) pulumi.StringOutput { return v.Comment }).(pulumi.StringOutput)
 }
 
-// List of IQN strings. Empty list allows all initiators.
+// List of IQN strings. An explicit empty list allows all initiators. When omitted, the current list on the server is kept (it is not cleared). Order is not significant.
 func (o IscsiInitiatorOutput) Initiators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *IscsiInitiator) pulumi.StringArrayOutput { return v.Initiators }).(pulumi.StringArrayOutput)
 }

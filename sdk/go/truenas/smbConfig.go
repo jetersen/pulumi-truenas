@@ -14,7 +14,7 @@ import (
 type SmbConfig struct {
 	pulumi.CustomResourceState
 
-	// Whether Apple SMB2/3 protocol extensions are enabled.
+	// Whether Apple SMB2/3 protocol extensions are enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	AaplExtensions pulumi.BoolOutput `pulumi:"aaplExtensions"`
 	// Group whose members are granted SMB admin (root-equivalent) privileges. Empty string clears the admin group (sent to TrueNAS as null).
 	AdminGroup pulumi.StringOutput `pulumi:"adminGroup"`
@@ -36,7 +36,7 @@ type SmbConfig struct {
 	Localmaster pulumi.BoolOutput `pulumi:"localmaster"`
 	// Minimum SMB protocol version accepted. One of SMB1, SMB2, SMB3. Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	MinimumProtocol pulumi.StringOutput `pulumi:"minimumProtocol"`
-	// Whether SMB multichannel support is enabled.
+	// Whether SMB multichannel support is enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	Multichannel pulumi.BoolOutput `pulumi:"multichannel"`
 	// NetBIOS aliases for the server.
 	Netbiosaliases pulumi.StringArrayOutput `pulumi:"netbiosaliases"`
@@ -44,7 +44,7 @@ type SmbConfig struct {
 	Netbiosname pulumi.StringOutput `pulumi:"netbiosname"`
 	// Whether the insecure NTLMv1 authentication protocol is allowed.
 	Ntlmv1Auth pulumi.BoolOutput `pulumi:"ntlmv1Auth"`
-	// Additional network protocols used for server discovery (e.g. WSD, NSD). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
+	// Search protocols the SMB server offers to clients. The only value TrueNAS accepts is SPOTLIGHT (macOS Spotlight search over SMB). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	SearchProtocols pulumi.StringArrayOutput `pulumi:"searchProtocols"`
 	// Server SID (security identifier). Server-assigned and stable; never sent to TrueNAS.
 	ServerSid pulumi.StringOutput `pulumi:"serverSid"`
@@ -54,7 +54,7 @@ type SmbConfig struct {
 	StatefulFailover pulumi.BoolOutput `pulumi:"statefulFailover"`
 	// Whether SMB logging is also written to syslog.
 	Syslog pulumi.BoolOutput `pulumi:"syslog"`
-	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and others. Not validated by this provider.
+	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and the other character sets smb.update accepts (validated at plan time).
 	Unixcharset pulumi.StringOutput `pulumi:"unixcharset"`
 	// Workgroup name.
 	Workgroup pulumi.StringOutput `pulumi:"workgroup"`
@@ -90,7 +90,7 @@ func GetSmbConfig(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering SmbConfig resources.
 type smbConfigState struct {
-	// Whether Apple SMB2/3 protocol extensions are enabled.
+	// Whether Apple SMB2/3 protocol extensions are enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	AaplExtensions *bool `pulumi:"aaplExtensions"`
 	// Group whose members are granted SMB admin (root-equivalent) privileges. Empty string clears the admin group (sent to TrueNAS as null).
 	AdminGroup *string `pulumi:"adminGroup"`
@@ -112,7 +112,7 @@ type smbConfigState struct {
 	Localmaster *bool `pulumi:"localmaster"`
 	// Minimum SMB protocol version accepted. One of SMB1, SMB2, SMB3. Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	MinimumProtocol *string `pulumi:"minimumProtocol"`
-	// Whether SMB multichannel support is enabled.
+	// Whether SMB multichannel support is enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	Multichannel *bool `pulumi:"multichannel"`
 	// NetBIOS aliases for the server.
 	Netbiosaliases []string `pulumi:"netbiosaliases"`
@@ -120,7 +120,7 @@ type smbConfigState struct {
 	Netbiosname *string `pulumi:"netbiosname"`
 	// Whether the insecure NTLMv1 authentication protocol is allowed.
 	Ntlmv1Auth *bool `pulumi:"ntlmv1Auth"`
-	// Additional network protocols used for server discovery (e.g. WSD, NSD). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
+	// Search protocols the SMB server offers to clients. The only value TrueNAS accepts is SPOTLIGHT (macOS Spotlight search over SMB). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	SearchProtocols []string `pulumi:"searchProtocols"`
 	// Server SID (security identifier). Server-assigned and stable; never sent to TrueNAS.
 	ServerSid *string `pulumi:"serverSid"`
@@ -130,14 +130,14 @@ type smbConfigState struct {
 	StatefulFailover *bool `pulumi:"statefulFailover"`
 	// Whether SMB logging is also written to syslog.
 	Syslog *bool `pulumi:"syslog"`
-	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and others. Not validated by this provider.
+	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and the other character sets smb.update accepts (validated at plan time).
 	Unixcharset *string `pulumi:"unixcharset"`
 	// Workgroup name.
 	Workgroup *string `pulumi:"workgroup"`
 }
 
 type SmbConfigState struct {
-	// Whether Apple SMB2/3 protocol extensions are enabled.
+	// Whether Apple SMB2/3 protocol extensions are enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	AaplExtensions pulumi.BoolPtrInput
 	// Group whose members are granted SMB admin (root-equivalent) privileges. Empty string clears the admin group (sent to TrueNAS as null).
 	AdminGroup pulumi.StringPtrInput
@@ -159,7 +159,7 @@ type SmbConfigState struct {
 	Localmaster pulumi.BoolPtrInput
 	// Minimum SMB protocol version accepted. One of SMB1, SMB2, SMB3. Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	MinimumProtocol pulumi.StringPtrInput
-	// Whether SMB multichannel support is enabled.
+	// Whether SMB multichannel support is enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	Multichannel pulumi.BoolPtrInput
 	// NetBIOS aliases for the server.
 	Netbiosaliases pulumi.StringArrayInput
@@ -167,7 +167,7 @@ type SmbConfigState struct {
 	Netbiosname pulumi.StringPtrInput
 	// Whether the insecure NTLMv1 authentication protocol is allowed.
 	Ntlmv1Auth pulumi.BoolPtrInput
-	// Additional network protocols used for server discovery (e.g. WSD, NSD). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
+	// Search protocols the SMB server offers to clients. The only value TrueNAS accepts is SPOTLIGHT (macOS Spotlight search over SMB). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	SearchProtocols pulumi.StringArrayInput
 	// Server SID (security identifier). Server-assigned and stable; never sent to TrueNAS.
 	ServerSid pulumi.StringPtrInput
@@ -177,7 +177,7 @@ type SmbConfigState struct {
 	StatefulFailover pulumi.BoolPtrInput
 	// Whether SMB logging is also written to syslog.
 	Syslog pulumi.BoolPtrInput
-	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and others. Not validated by this provider.
+	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and the other character sets smb.update accepts (validated at plan time).
 	Unixcharset pulumi.StringPtrInput
 	// Workgroup name.
 	Workgroup pulumi.StringPtrInput
@@ -194,7 +194,7 @@ func SmbConfigExists(ctx *pulumi.Context,
 }
 
 type smbConfigArgs struct {
-	// Whether Apple SMB2/3 protocol extensions are enabled.
+	// Whether Apple SMB2/3 protocol extensions are enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	AaplExtensions *bool `pulumi:"aaplExtensions"`
 	// Group whose members are granted SMB admin (root-equivalent) privileges. Empty string clears the admin group (sent to TrueNAS as null).
 	AdminGroup *string `pulumi:"adminGroup"`
@@ -216,7 +216,7 @@ type smbConfigArgs struct {
 	Localmaster *bool `pulumi:"localmaster"`
 	// Minimum SMB protocol version accepted. One of SMB1, SMB2, SMB3. Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	MinimumProtocol *string `pulumi:"minimumProtocol"`
-	// Whether SMB multichannel support is enabled.
+	// Whether SMB multichannel support is enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	Multichannel *bool `pulumi:"multichannel"`
 	// NetBIOS aliases for the server.
 	Netbiosaliases []string `pulumi:"netbiosaliases"`
@@ -224,7 +224,7 @@ type smbConfigArgs struct {
 	Netbiosname *string `pulumi:"netbiosname"`
 	// Whether the insecure NTLMv1 authentication protocol is allowed.
 	Ntlmv1Auth *bool `pulumi:"ntlmv1Auth"`
-	// Additional network protocols used for server discovery (e.g. WSD, NSD). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
+	// Search protocols the SMB server offers to clients. The only value TrueNAS accepts is SPOTLIGHT (macOS Spotlight search over SMB). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	SearchProtocols []string `pulumi:"searchProtocols"`
 	// Additional smb.conf options, appended verbatim.
 	SmbOptions *string `pulumi:"smbOptions"`
@@ -232,7 +232,7 @@ type smbConfigArgs struct {
 	StatefulFailover *bool `pulumi:"statefulFailover"`
 	// Whether SMB logging is also written to syslog.
 	Syslog *bool `pulumi:"syslog"`
-	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and others. Not validated by this provider.
+	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and the other character sets smb.update accepts (validated at plan time).
 	Unixcharset *string `pulumi:"unixcharset"`
 	// Workgroup name.
 	Workgroup *string `pulumi:"workgroup"`
@@ -240,7 +240,7 @@ type smbConfigArgs struct {
 
 // The set of arguments for constructing a SmbConfig resource.
 type SmbConfigArgs struct {
-	// Whether Apple SMB2/3 protocol extensions are enabled.
+	// Whether Apple SMB2/3 protocol extensions are enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	AaplExtensions pulumi.BoolPtrInput
 	// Group whose members are granted SMB admin (root-equivalent) privileges. Empty string clears the admin group (sent to TrueNAS as null).
 	AdminGroup pulumi.StringPtrInput
@@ -262,7 +262,7 @@ type SmbConfigArgs struct {
 	Localmaster pulumi.BoolPtrInput
 	// Minimum SMB protocol version accepted. One of SMB1, SMB2, SMB3. Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	MinimumProtocol pulumi.StringPtrInput
-	// Whether SMB multichannel support is enabled.
+	// Whether SMB multichannel support is enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 	Multichannel pulumi.BoolPtrInput
 	// NetBIOS aliases for the server.
 	Netbiosaliases pulumi.StringArrayInput
@@ -270,7 +270,7 @@ type SmbConfigArgs struct {
 	Netbiosname pulumi.StringPtrInput
 	// Whether the insecure NTLMv1 authentication protocol is allowed.
 	Ntlmv1Auth pulumi.BoolPtrInput
-	// Additional network protocols used for server discovery (e.g. WSD, NSD). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
+	// Search protocols the SMB server offers to clients. The only value TrueNAS accepts is SPOTLIGHT (macOS Spotlight search over SMB). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 	SearchProtocols pulumi.StringArrayInput
 	// Additional smb.conf options, appended verbatim.
 	SmbOptions pulumi.StringPtrInput
@@ -278,7 +278,7 @@ type SmbConfigArgs struct {
 	StatefulFailover pulumi.BoolPtrInput
 	// Whether SMB logging is also written to syslog.
 	Syslog pulumi.BoolPtrInput
-	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and others. Not validated by this provider.
+	// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and the other character sets smb.update accepts (validated at plan time).
 	Unixcharset pulumi.StringPtrInput
 	// Workgroup name.
 	Workgroup pulumi.StringPtrInput
@@ -371,7 +371,7 @@ func (o SmbConfigOutput) ToSmbConfigOutputWithContext(ctx context.Context) SmbCo
 	return o
 }
 
-// Whether Apple SMB2/3 protocol extensions are enabled.
+// Whether Apple SMB2/3 protocol extensions are enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 func (o SmbConfigOutput) AaplExtensions() pulumi.BoolOutput {
 	return o.ApplyT(func(v *SmbConfig) pulumi.BoolOutput { return v.AaplExtensions }).(pulumi.BoolOutput)
 }
@@ -426,7 +426,7 @@ func (o SmbConfigOutput) MinimumProtocol() pulumi.StringOutput {
 	return o.ApplyT(func(v *SmbConfig) pulumi.StringOutput { return v.MinimumProtocol }).(pulumi.StringOutput)
 }
 
-// Whether SMB multichannel support is enabled.
+// Whether SMB multichannel support is enabled. Not available on TrueNAS 28.0 and later, where the setting was removed: it reads back unset there and configuring it is an apply-time error.
 func (o SmbConfigOutput) Multichannel() pulumi.BoolOutput {
 	return o.ApplyT(func(v *SmbConfig) pulumi.BoolOutput { return v.Multichannel }).(pulumi.BoolOutput)
 }
@@ -446,7 +446,7 @@ func (o SmbConfigOutput) Ntlmv1Auth() pulumi.BoolOutput {
 	return o.ApplyT(func(v *SmbConfig) pulumi.BoolOutput { return v.Ntlmv1Auth }).(pulumi.BoolOutput)
 }
 
-// Additional network protocols used for server discovery (e.g. WSD, NSD). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
+// Search protocols the SMB server offers to clients. The only value TrueNAS accepts is SPOTLIGHT (macOS Spotlight search over SMB). Writable only on TrueNAS 26.0 and later — it does not exist on smb.update below TrueNAS 26.0, so explicitly setting it there is an apply-time error.
 func (o SmbConfigOutput) SearchProtocols() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SmbConfig) pulumi.StringArrayOutput { return v.SearchProtocols }).(pulumi.StringArrayOutput)
 }
@@ -471,7 +471,7 @@ func (o SmbConfigOutput) Syslog() pulumi.BoolOutput {
 	return o.ApplyT(func(v *SmbConfig) pulumi.BoolOutput { return v.Syslog }).(pulumi.BoolOutput)
 }
 
-// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and others. Not validated by this provider.
+// UNIX character set. One of UTF-8, GB2312, HZ-GB-2312, CP1361, and the other character sets smb.update accepts (validated at plan time).
 func (o SmbConfigOutput) Unixcharset() pulumi.StringOutput {
 	return o.ApplyT(func(v *SmbConfig) pulumi.StringOutput { return v.Unixcharset }).(pulumi.StringOutput)
 }

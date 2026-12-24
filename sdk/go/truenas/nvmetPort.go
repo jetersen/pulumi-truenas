@@ -23,7 +23,7 @@ type NvmetPort struct {
 	AddrTrsvcid pulumi.IntOutput `pulumi:"addrTrsvcid"`
 	// TCP or RDMA. Fibre Channel is not supported by this provider.
 	AddrTrtype pulumi.StringOutput `pulumi:"addrTrtype"`
-	// Cannot change an enabled port while the NVMe target service is running.
+	// Enable the port. While the NVMe-oF target runs, TrueNAS refuses changes to an enabled port that has subsystems attached, so the provider disables the port for the change and re-enables it (initiators lose the port briefly).
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
 	// Numeric index assigned by TrueNAS for this port.
 	Index pulumi.IntOutput `pulumi:"index"`
@@ -79,7 +79,7 @@ type nvmetPortState struct {
 	AddrTrsvcid *int `pulumi:"addrTrsvcid"`
 	// TCP or RDMA. Fibre Channel is not supported by this provider.
 	AddrTrtype *string `pulumi:"addrTrtype"`
-	// Cannot change an enabled port while the NVMe target service is running.
+	// Enable the port. While the NVMe-oF target runs, TrueNAS refuses changes to an enabled port that has subsystems attached, so the provider disables the port for the change and re-enables it (initiators lose the port briefly).
 	Enabled *bool `pulumi:"enabled"`
 	// Numeric index assigned by TrueNAS for this port.
 	Index *int `pulumi:"index"`
@@ -100,7 +100,7 @@ type NvmetPortState struct {
 	AddrTrsvcid pulumi.IntPtrInput
 	// TCP or RDMA. Fibre Channel is not supported by this provider.
 	AddrTrtype pulumi.StringPtrInput
-	// Cannot change an enabled port while the NVMe target service is running.
+	// Enable the port. While the NVMe-oF target runs, TrueNAS refuses changes to an enabled port that has subsystems attached, so the provider disables the port for the change and re-enables it (initiators lose the port briefly).
 	Enabled pulumi.BoolPtrInput
 	// Numeric index assigned by TrueNAS for this port.
 	Index pulumi.IntPtrInput
@@ -129,7 +129,7 @@ type nvmetPortArgs struct {
 	AddrTrsvcid *int `pulumi:"addrTrsvcid"`
 	// TCP or RDMA. Fibre Channel is not supported by this provider.
 	AddrTrtype string `pulumi:"addrTrtype"`
-	// Cannot change an enabled port while the NVMe target service is running.
+	// Enable the port. While the NVMe-oF target runs, TrueNAS refuses changes to an enabled port that has subsystems attached, so the provider disables the port for the change and re-enables it (initiators lose the port briefly).
 	Enabled *bool `pulumi:"enabled"`
 	// Inline data size (bytes) for this port.
 	InlineDataSize *int `pulumi:"inlineDataSize"`
@@ -147,7 +147,7 @@ type NvmetPortArgs struct {
 	AddrTrsvcid pulumi.IntPtrInput
 	// TCP or RDMA. Fibre Channel is not supported by this provider.
 	AddrTrtype pulumi.StringInput
-	// Cannot change an enabled port while the NVMe target service is running.
+	// Enable the port. While the NVMe-oF target runs, TrueNAS refuses changes to an enabled port that has subsystems attached, so the provider disables the port for the change and re-enables it (initiators lose the port briefly).
 	Enabled pulumi.BoolPtrInput
 	// Inline data size (bytes) for this port.
 	InlineDataSize pulumi.IntPtrInput
@@ -264,7 +264,7 @@ func (o NvmetPortOutput) AddrTrtype() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetPort) pulumi.StringOutput { return v.AddrTrtype }).(pulumi.StringOutput)
 }
 
-// Cannot change an enabled port while the NVMe target service is running.
+// Enable the port. While the NVMe-oF target runs, TrueNAS refuses changes to an enabled port that has subsystems attached, so the provider disables the port for the change and re-enables it (initiators lose the port briefly).
 func (o NvmetPortOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NvmetPort) pulumi.BoolOutput { return v.Enabled }).(pulumi.BoolOutput)
 }

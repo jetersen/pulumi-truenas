@@ -17,7 +17,7 @@ type IscsiPortal struct {
 
 	// Optional comment describing the portal.
 	Comment pulumi.StringOutput `pulumi:"comment"`
-	// List of IP/port pairs the portal listens on.
+	// List of IP addresses the portal listens on. Order does not matter: TrueNAS keeps its stored order, and the provider reports the list in config order when the IPs match.
 	Listens IscsiPortalListenArrayOutput `pulumi:"listens"`
 	// Portal group tag assigned by TrueNAS.
 	Tag pulumi.IntOutput `pulumi:"tag"`
@@ -58,7 +58,7 @@ func GetIscsiPortal(ctx *pulumi.Context,
 type iscsiPortalState struct {
 	// Optional comment describing the portal.
 	Comment *string `pulumi:"comment"`
-	// List of IP/port pairs the portal listens on.
+	// List of IP addresses the portal listens on. Order does not matter: TrueNAS keeps its stored order, and the provider reports the list in config order when the IPs match.
 	Listens []IscsiPortalListen `pulumi:"listens"`
 	// Portal group tag assigned by TrueNAS.
 	Tag *int `pulumi:"tag"`
@@ -67,7 +67,7 @@ type iscsiPortalState struct {
 type IscsiPortalState struct {
 	// Optional comment describing the portal.
 	Comment pulumi.StringPtrInput
-	// List of IP/port pairs the portal listens on.
+	// List of IP addresses the portal listens on. Order does not matter: TrueNAS keeps its stored order, and the provider reports the list in config order when the IPs match.
 	Listens IscsiPortalListenArrayInput
 	// Portal group tag assigned by TrueNAS.
 	Tag pulumi.IntPtrInput
@@ -86,7 +86,7 @@ func IscsiPortalExists(ctx *pulumi.Context,
 type iscsiPortalArgs struct {
 	// Optional comment describing the portal.
 	Comment *string `pulumi:"comment"`
-	// List of IP/port pairs the portal listens on.
+	// List of IP addresses the portal listens on. Order does not matter: TrueNAS keeps its stored order, and the provider reports the list in config order when the IPs match.
 	Listens []IscsiPortalListen `pulumi:"listens"`
 }
 
@@ -94,7 +94,7 @@ type iscsiPortalArgs struct {
 type IscsiPortalArgs struct {
 	// Optional comment describing the portal.
 	Comment pulumi.StringPtrInput
-	// List of IP/port pairs the portal listens on.
+	// List of IP addresses the portal listens on. Order does not matter: TrueNAS keeps its stored order, and the provider reports the list in config order when the IPs match.
 	Listens IscsiPortalListenArrayInput
 }
 
@@ -190,7 +190,7 @@ func (o IscsiPortalOutput) Comment() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiPortal) pulumi.StringOutput { return v.Comment }).(pulumi.StringOutput)
 }
 
-// List of IP/port pairs the portal listens on.
+// List of IP addresses the portal listens on. Order does not matter: TrueNAS keeps its stored order, and the provider reports the list in config order when the IPs match.
 func (o IscsiPortalOutput) Listens() IscsiPortalListenArrayOutput {
 	return o.ApplyT(func(v *IscsiPortal) IscsiPortalListenArrayOutput { return v.Listens }).(IscsiPortalListenArrayOutput)
 }

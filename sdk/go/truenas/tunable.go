@@ -23,7 +23,10 @@ type Tunable struct {
 	OrigValue pulumi.StringOutput `pulumi:"origValue"`
 	// Tunable type: SYSCTL, UDEV, or ZFS. Changing this forces a new resource.
 	Type pulumi.StringOutput `pulumi:"type"`
-	// Whether to update initramfs after applying this tunable (write-only; not stored in state).
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Whether to update initramfs after applying this tunable. A per-apply directive: write-only (never stored in state, so an imported tunable plans no change for it, and no initramfs rebuild). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	UpdateInitramfs pulumi.BoolPtrOutput `pulumi:"updateInitramfs"`
 	// Value to set for the tunable variable.
 	Value pulumi.StringOutput `pulumi:"value"`
@@ -44,6 +47,13 @@ func NewTunable(ctx *pulumi.Context,
 	if args.Var == nil {
 		return nil, errors.New("invalid value for required argument 'Var'")
 	}
+	if args.UpdateInitramfs != nil {
+		args.UpdateInitramfs = pulumi.ToSecret(args.UpdateInitramfs).(pulumi.BoolPtrInput)
+	}
+	secrets := pulumi.AdditionalSecretOutputs([]string{
+		"updateInitramfs",
+	})
+	opts = append(opts, secrets)
 	opts = internal.PkgResourceDefaultOpts(opts)
 	var resource Tunable
 	err := ctx.RegisterResource("truenas:index/tunable:Tunable", name, args, &resource, opts...)
@@ -75,7 +85,8 @@ type tunableState struct {
 	OrigValue *string `pulumi:"origValue"`
 	// Tunable type: SYSCTL, UDEV, or ZFS. Changing this forces a new resource.
 	Type *string `pulumi:"type"`
-	// Whether to update initramfs after applying this tunable (write-only; not stored in state).
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Whether to update initramfs after applying this tunable. A per-apply directive: write-only (never stored in state, so an imported tunable plans no change for it, and no initramfs rebuild). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	UpdateInitramfs *bool `pulumi:"updateInitramfs"`
 	// Value to set for the tunable variable.
 	Value *string `pulumi:"value"`
@@ -92,7 +103,8 @@ type TunableState struct {
 	OrigValue pulumi.StringPtrInput
 	// Tunable type: SYSCTL, UDEV, or ZFS. Changing this forces a new resource.
 	Type pulumi.StringPtrInput
-	// Whether to update initramfs after applying this tunable (write-only; not stored in state).
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Whether to update initramfs after applying this tunable. A per-apply directive: write-only (never stored in state, so an imported tunable plans no change for it, and no initramfs rebuild). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	UpdateInitramfs pulumi.BoolPtrInput
 	// Value to set for the tunable variable.
 	Value pulumi.StringPtrInput
@@ -117,7 +129,10 @@ type tunableArgs struct {
 	Enabled *bool `pulumi:"enabled"`
 	// Tunable type: SYSCTL, UDEV, or ZFS. Changing this forces a new resource.
 	Type *string `pulumi:"type"`
-	// Whether to update initramfs after applying this tunable (write-only; not stored in state).
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Whether to update initramfs after applying this tunable. A per-apply directive: write-only (never stored in state, so an imported tunable plans no change for it, and no initramfs rebuild). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	UpdateInitramfs *bool `pulumi:"updateInitramfs"`
 	// Value to set for the tunable variable.
 	Value string `pulumi:"value"`
@@ -133,7 +148,10 @@ type TunableArgs struct {
 	Enabled pulumi.BoolPtrInput
 	// Tunable type: SYSCTL, UDEV, or ZFS. Changing this forces a new resource.
 	Type pulumi.StringPtrInput
-	// Whether to update initramfs after applying this tunable (write-only; not stored in state).
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Whether to update initramfs after applying this tunable. A per-apply directive: write-only (never stored in state, so an imported tunable plans no change for it, and no initramfs rebuild). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	UpdateInitramfs pulumi.BoolPtrInput
 	// Value to set for the tunable variable.
 	Value pulumi.StringInput
@@ -248,7 +266,10 @@ func (o TunableOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v *Tunable) pulumi.StringOutput { return v.Type }).(pulumi.StringOutput)
 }
 
-// Whether to update initramfs after applying this tunable (write-only; not stored in state).
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// Whether to update initramfs after applying this tunable. A per-apply directive: write-only (never stored in state, so an imported tunable plans no change for it, and no initramfs rebuild). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 func (o TunableOutput) UpdateInitramfs() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *Tunable) pulumi.BoolPtrOutput { return v.UpdateInitramfs }).(pulumi.BoolPtrOutput)
 }

@@ -29,7 +29,7 @@ type RsyncTask struct {
 	Direction pulumi.StringOutput `pulumi:"direction"`
 	// Whether this rsync task is enabled. Defaults to true.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
-	// Additional rsync command-line options. Defaults to an empty list.
+	// Additional rsync command-line options, one argument per entry. Defaults to an empty list. An entry may not be empty or contain whitespace: TrueNAS joins the entries with spaces and splits them again, so "--exclude=a b" would become two arguments; use rsync's own escaping, e.g. "--exclude=a?b".
 	Extras pulumi.StringArrayOutput `pulumi:"extras"`
 	// Operating mechanism for rsync: MODULE (rsync module/daemon protocol) or SSH. Defaults to MODULE.
 	Mode pulumi.StringOutput `pulumi:"mode"`
@@ -55,13 +55,19 @@ type RsyncTask struct {
 	Schedule RsyncTaskScheduleOutput `pulumi:"schedule"`
 	// Keychain credential ID (of type SSH_CREDENTIALS) used to connect to the remote host in SSH mode. Null (the default) means the run-as user's own SSH keys are used.
 	SshCredentials pulumi.IntOutput `pulumi:"sshCredentials"`
-	// Automatically add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	SshKeyscan pulumi.BoolPtrOutput `pulumi:"sshKeyscan"`
 	// Preserve modification times of files. Defaults to true.
 	Times pulumi.BoolOutput `pulumi:"times"`
 	// Username to run the rsync task as.
 	User pulumi.StringOutput `pulumi:"user"`
-	// Validate the existence of the remote path at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Validate the existence of the remote path when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	ValidateRpath pulumi.BoolPtrOutput `pulumi:"validateRpath"`
 }
 
@@ -78,6 +84,17 @@ func NewRsyncTask(ctx *pulumi.Context,
 	if args.User == nil {
 		return nil, errors.New("invalid value for required argument 'User'")
 	}
+	if args.SshKeyscan != nil {
+		args.SshKeyscan = pulumi.ToSecret(args.SshKeyscan).(pulumi.BoolPtrInput)
+	}
+	if args.ValidateRpath != nil {
+		args.ValidateRpath = pulumi.ToSecret(args.ValidateRpath).(pulumi.BoolPtrInput)
+	}
+	secrets := pulumi.AdditionalSecretOutputs([]string{
+		"sshKeyscan",
+		"validateRpath",
+	})
+	opts = append(opts, secrets)
 	opts = internal.PkgResourceDefaultOpts(opts)
 	var resource RsyncTask
 	err := ctx.RegisterResource("truenas:index/rsyncTask:RsyncTask", name, args, &resource, opts...)
@@ -115,7 +132,7 @@ type rsyncTaskState struct {
 	Direction *string `pulumi:"direction"`
 	// Whether this rsync task is enabled. Defaults to true.
 	Enabled *bool `pulumi:"enabled"`
-	// Additional rsync command-line options. Defaults to an empty list.
+	// Additional rsync command-line options, one argument per entry. Defaults to an empty list. An entry may not be empty or contain whitespace: TrueNAS joins the entries with spaces and splits them again, so "--exclude=a b" would become two arguments; use rsync's own escaping, e.g. "--exclude=a?b".
 	Extras []string `pulumi:"extras"`
 	// Operating mechanism for rsync: MODULE (rsync module/daemon protocol) or SSH. Defaults to MODULE.
 	Mode *string `pulumi:"mode"`
@@ -141,13 +158,15 @@ type rsyncTaskState struct {
 	Schedule *RsyncTaskSchedule `pulumi:"schedule"`
 	// Keychain credential ID (of type SSH_CREDENTIALS) used to connect to the remote host in SSH mode. Null (the default) means the run-as user's own SSH keys are used.
 	SshCredentials *int `pulumi:"sshCredentials"`
-	// Automatically add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	SshKeyscan *bool `pulumi:"sshKeyscan"`
 	// Preserve modification times of files. Defaults to true.
 	Times *bool `pulumi:"times"`
 	// Username to run the rsync task as.
 	User *string `pulumi:"user"`
-	// Validate the existence of the remote path at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Validate the existence of the remote path when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	ValidateRpath *bool `pulumi:"validateRpath"`
 }
 
@@ -166,7 +185,7 @@ type RsyncTaskState struct {
 	Direction pulumi.StringPtrInput
 	// Whether this rsync task is enabled. Defaults to true.
 	Enabled pulumi.BoolPtrInput
-	// Additional rsync command-line options. Defaults to an empty list.
+	// Additional rsync command-line options, one argument per entry. Defaults to an empty list. An entry may not be empty or contain whitespace: TrueNAS joins the entries with spaces and splits them again, so "--exclude=a b" would become two arguments; use rsync's own escaping, e.g. "--exclude=a?b".
 	Extras pulumi.StringArrayInput
 	// Operating mechanism for rsync: MODULE (rsync module/daemon protocol) or SSH. Defaults to MODULE.
 	Mode pulumi.StringPtrInput
@@ -192,13 +211,15 @@ type RsyncTaskState struct {
 	Schedule RsyncTaskSchedulePtrInput
 	// Keychain credential ID (of type SSH_CREDENTIALS) used to connect to the remote host in SSH mode. Null (the default) means the run-as user's own SSH keys are used.
 	SshCredentials pulumi.IntPtrInput
-	// Automatically add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	SshKeyscan pulumi.BoolPtrInput
 	// Preserve modification times of files. Defaults to true.
 	Times pulumi.BoolPtrInput
 	// Username to run the rsync task as.
 	User pulumi.StringPtrInput
-	// Validate the existence of the remote path at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Validate the existence of the remote path when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	ValidateRpath pulumi.BoolPtrInput
 }
 
@@ -227,7 +248,7 @@ type rsyncTaskArgs struct {
 	Direction *string `pulumi:"direction"`
 	// Whether this rsync task is enabled. Defaults to true.
 	Enabled *bool `pulumi:"enabled"`
-	// Additional rsync command-line options. Defaults to an empty list.
+	// Additional rsync command-line options, one argument per entry. Defaults to an empty list. An entry may not be empty or contain whitespace: TrueNAS joins the entries with spaces and splits them again, so "--exclude=a b" would become two arguments; use rsync's own escaping, e.g. "--exclude=a?b".
 	Extras []string `pulumi:"extras"`
 	// Operating mechanism for rsync: MODULE (rsync module/daemon protocol) or SSH. Defaults to MODULE.
 	Mode *string `pulumi:"mode"`
@@ -253,13 +274,19 @@ type rsyncTaskArgs struct {
 	Schedule *RsyncTaskSchedule `pulumi:"schedule"`
 	// Keychain credential ID (of type SSH_CREDENTIALS) used to connect to the remote host in SSH mode. Null (the default) means the run-as user's own SSH keys are used.
 	SshCredentials *int `pulumi:"sshCredentials"`
-	// Automatically add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	SshKeyscan *bool `pulumi:"sshKeyscan"`
 	// Preserve modification times of files. Defaults to true.
 	Times *bool `pulumi:"times"`
 	// Username to run the rsync task as.
 	User string `pulumi:"user"`
-	// Validate the existence of the remote path at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Validate the existence of the remote path when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	ValidateRpath *bool `pulumi:"validateRpath"`
 }
 
@@ -279,7 +306,7 @@ type RsyncTaskArgs struct {
 	Direction pulumi.StringPtrInput
 	// Whether this rsync task is enabled. Defaults to true.
 	Enabled pulumi.BoolPtrInput
-	// Additional rsync command-line options. Defaults to an empty list.
+	// Additional rsync command-line options, one argument per entry. Defaults to an empty list. An entry may not be empty or contain whitespace: TrueNAS joins the entries with spaces and splits them again, so "--exclude=a b" would become two arguments; use rsync's own escaping, e.g. "--exclude=a?b".
 	Extras pulumi.StringArrayInput
 	// Operating mechanism for rsync: MODULE (rsync module/daemon protocol) or SSH. Defaults to MODULE.
 	Mode pulumi.StringPtrInput
@@ -305,13 +332,19 @@ type RsyncTaskArgs struct {
 	Schedule RsyncTaskSchedulePtrInput
 	// Keychain credential ID (of type SSH_CREDENTIALS) used to connect to the remote host in SSH mode. Null (the default) means the run-as user's own SSH keys are used.
 	SshCredentials pulumi.IntPtrInput
-	// Automatically add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	SshKeyscan pulumi.BoolPtrInput
 	// Preserve modification times of files. Defaults to true.
 	Times pulumi.BoolPtrInput
 	// Username to run the rsync task as.
 	User pulumi.StringInput
-	// Validate the existence of the remote path at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Validate the existence of the remote path when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 	ValidateRpath pulumi.BoolPtrInput
 }
 
@@ -437,7 +470,7 @@ func (o RsyncTaskOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v *RsyncTask) pulumi.BoolOutput { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Additional rsync command-line options. Defaults to an empty list.
+// Additional rsync command-line options, one argument per entry. Defaults to an empty list. An entry may not be empty or contain whitespace: TrueNAS joins the entries with spaces and splits them again, so "--exclude=a b" would become two arguments; use rsync's own escaping, e.g. "--exclude=a?b".
 func (o RsyncTaskOutput) Extras() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *RsyncTask) pulumi.StringArrayOutput { return v.Extras }).(pulumi.StringArrayOutput)
 }
@@ -502,7 +535,10 @@ func (o RsyncTaskOutput) SshCredentials() pulumi.IntOutput {
 	return o.ApplyT(func(v *RsyncTask) pulumi.IntOutput { return v.SshCredentials }).(pulumi.IntOutput)
 }
 
-// Automatically add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// Add the remote host key to the run-as user's<span pulumi-lang-nodejs=" knownHosts " pulumi-lang-dotnet=" KnownHosts " pulumi-lang-go=" knownHosts " pulumi-lang-python=" known_hosts " pulumi-lang-yaml=" knownHosts " pulumi-lang-java=" knownHosts " pulumi-lang-hcl=" known_hosts "> knownHosts </span>file when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 func (o RsyncTaskOutput) SshKeyscan() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *RsyncTask) pulumi.BoolPtrOutput { return v.SshKeyscan }).(pulumi.BoolPtrOutput)
 }
@@ -517,7 +553,10 @@ func (o RsyncTaskOutput) User() pulumi.StringOutput {
 	return o.ApplyT(func(v *RsyncTask) pulumi.StringOutput { return v.User }).(pulumi.StringOutput)
 }
 
-// Validate the existence of the remote path at create/update time. Write-only: rsynctask.query never returns this flag, so it is not read back from the API and is not verified on import.
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// Validate the existence of the remote path when the task is created or updated. Write-only (a per-apply directive the API never returns): not stored in state, so changing it alone does not update the task, and an import plans no change for it. Requires Terraform >= 1.11.
 func (o RsyncTaskOutput) ValidateRpath() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *RsyncTask) pulumi.BoolPtrOutput { return v.ValidateRpath }).(pulumi.BoolPtrOutput)
 }

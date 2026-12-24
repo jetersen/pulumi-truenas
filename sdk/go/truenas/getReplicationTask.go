@@ -41,6 +41,7 @@ type LookupReplicationTaskResult struct {
 	EncryptionKey                   string                             `pulumi:"encryptionKey"`
 	EncryptionKeyFormat             string                             `pulumi:"encryptionKeyFormat"`
 	EncryptionKeyLocation           string                             `pulumi:"encryptionKeyLocation"`
+	EncryptionKeyWoVersion          int                                `pulumi:"encryptionKeyWoVersion"`
 	Excludes                        []string                           `pulumi:"excludes"`
 	HoldPendingSnapshots            bool                               `pulumi:"holdPendingSnapshots"`
 	Id                              int                                `pulumi:"id"`
@@ -156,6 +157,10 @@ func (o LookupReplicationTaskResultOutput) EncryptionKeyFormat() pulumi.StringOu
 
 func (o LookupReplicationTaskResultOutput) EncryptionKeyLocation() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupReplicationTaskResult) string { return v.EncryptionKeyLocation }).(pulumi.StringOutput)
+}
+
+func (o LookupReplicationTaskResultOutput) EncryptionKeyWoVersion() pulumi.IntOutput {
+	return o.ApplyT(func(v LookupReplicationTaskResult) int { return v.EncryptionKeyWoVersion }).(pulumi.IntOutput)
 }
 
 func (o LookupReplicationTaskResultOutput) Excludes() pulumi.StringArrayOutput {

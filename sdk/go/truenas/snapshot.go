@@ -15,6 +15,8 @@ import (
 type Snapshot struct {
 	pulumi.CustomResourceState
 
+	// A snapshot is a point in time: replacing it (a change to <span pulumi-lang-nodejs="`dataset`" pulumi-lang-dotnet="`Dataset`" pulumi-lang-go="`dataset`" pulumi-lang-python="`dataset`" pulumi-lang-yaml="`dataset`" pulumi-lang-java="`dataset`" pulumi-lang-hcl="`dataset`">`dataset`</span>, <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> or <span pulumi-lang-nodejs="`recursive`" pulumi-lang-dotnet="`Recursive`" pulumi-lang-go="`recursive`" pulumi-lang-python="`recursive`" pulumi-lang-yaml="`recursive`" pulumi-lang-java="`recursive`" pulumi-lang-hcl="`recursive`">`recursive`</span>) destroys that copy and takes a new one of the data as it is now. Default false: such a change is refused at plan time. Set true to allow the destroy and recreate. Changing it updates state only.
+	AllowRecreate pulumi.BoolOutput `pulumi:"allowRecreate"`
 	// ZFS transaction group at which the snapshot was created.
 	Createtxg pulumi.StringOutput `pulumi:"createtxg"`
 	// Dataset or zvol to snapshot (e.g. tank/mydata).
@@ -23,7 +25,7 @@ type Snapshot struct {
 	Name pulumi.StringOutput `pulumi:"name"`
 	// Name of the pool that contains the snapshot.
 	Pool pulumi.StringOutput `pulumi:"pool"`
-	// Take recursive snapshot of child datasets (write-only; not stored in state).
+	// Take recursive snapshot of child datasets. Create-time only: the API never returns it, so it reads back null after import and setting it then records the value in place; any later change replaces the snapshot.
 	Recursive pulumi.BoolPtrOutput `pulumi:"recursive"`
 }
 
@@ -63,6 +65,8 @@ func GetSnapshot(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering Snapshot resources.
 type snapshotState struct {
+	// A snapshot is a point in time: replacing it (a change to <span pulumi-lang-nodejs="`dataset`" pulumi-lang-dotnet="`Dataset`" pulumi-lang-go="`dataset`" pulumi-lang-python="`dataset`" pulumi-lang-yaml="`dataset`" pulumi-lang-java="`dataset`" pulumi-lang-hcl="`dataset`">`dataset`</span>, <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> or <span pulumi-lang-nodejs="`recursive`" pulumi-lang-dotnet="`Recursive`" pulumi-lang-go="`recursive`" pulumi-lang-python="`recursive`" pulumi-lang-yaml="`recursive`" pulumi-lang-java="`recursive`" pulumi-lang-hcl="`recursive`">`recursive`</span>) destroys that copy and takes a new one of the data as it is now. Default false: such a change is refused at plan time. Set true to allow the destroy and recreate. Changing it updates state only.
+	AllowRecreate *bool `pulumi:"allowRecreate"`
 	// ZFS transaction group at which the snapshot was created.
 	Createtxg *string `pulumi:"createtxg"`
 	// Dataset or zvol to snapshot (e.g. tank/mydata).
@@ -71,11 +75,13 @@ type snapshotState struct {
 	Name *string `pulumi:"name"`
 	// Name of the pool that contains the snapshot.
 	Pool *string `pulumi:"pool"`
-	// Take recursive snapshot of child datasets (write-only; not stored in state).
+	// Take recursive snapshot of child datasets. Create-time only: the API never returns it, so it reads back null after import and setting it then records the value in place; any later change replaces the snapshot.
 	Recursive *bool `pulumi:"recursive"`
 }
 
 type SnapshotState struct {
+	// A snapshot is a point in time: replacing it (a change to <span pulumi-lang-nodejs="`dataset`" pulumi-lang-dotnet="`Dataset`" pulumi-lang-go="`dataset`" pulumi-lang-python="`dataset`" pulumi-lang-yaml="`dataset`" pulumi-lang-java="`dataset`" pulumi-lang-hcl="`dataset`">`dataset`</span>, <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> or <span pulumi-lang-nodejs="`recursive`" pulumi-lang-dotnet="`Recursive`" pulumi-lang-go="`recursive`" pulumi-lang-python="`recursive`" pulumi-lang-yaml="`recursive`" pulumi-lang-java="`recursive`" pulumi-lang-hcl="`recursive`">`recursive`</span>) destroys that copy and takes a new one of the data as it is now. Default false: such a change is refused at plan time. Set true to allow the destroy and recreate. Changing it updates state only.
+	AllowRecreate pulumi.BoolPtrInput
 	// ZFS transaction group at which the snapshot was created.
 	Createtxg pulumi.StringPtrInput
 	// Dataset or zvol to snapshot (e.g. tank/mydata).
@@ -84,7 +90,7 @@ type SnapshotState struct {
 	Name pulumi.StringPtrInput
 	// Name of the pool that contains the snapshot.
 	Pool pulumi.StringPtrInput
-	// Take recursive snapshot of child datasets (write-only; not stored in state).
+	// Take recursive snapshot of child datasets. Create-time only: the API never returns it, so it reads back null after import and setting it then records the value in place; any later change replaces the snapshot.
 	Recursive pulumi.BoolPtrInput
 }
 
@@ -99,21 +105,25 @@ func SnapshotExists(ctx *pulumi.Context,
 }
 
 type snapshotArgs struct {
+	// A snapshot is a point in time: replacing it (a change to <span pulumi-lang-nodejs="`dataset`" pulumi-lang-dotnet="`Dataset`" pulumi-lang-go="`dataset`" pulumi-lang-python="`dataset`" pulumi-lang-yaml="`dataset`" pulumi-lang-java="`dataset`" pulumi-lang-hcl="`dataset`">`dataset`</span>, <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> or <span pulumi-lang-nodejs="`recursive`" pulumi-lang-dotnet="`Recursive`" pulumi-lang-go="`recursive`" pulumi-lang-python="`recursive`" pulumi-lang-yaml="`recursive`" pulumi-lang-java="`recursive`" pulumi-lang-hcl="`recursive`">`recursive`</span>) destroys that copy and takes a new one of the data as it is now. Default false: such a change is refused at plan time. Set true to allow the destroy and recreate. Changing it updates state only.
+	AllowRecreate *bool `pulumi:"allowRecreate"`
 	// Dataset or zvol to snapshot (e.g. tank/mydata).
 	Dataset string `pulumi:"dataset"`
 	// Snapshot name (without @), e.g. snap1.
 	Name string `pulumi:"name"`
-	// Take recursive snapshot of child datasets (write-only; not stored in state).
+	// Take recursive snapshot of child datasets. Create-time only: the API never returns it, so it reads back null after import and setting it then records the value in place; any later change replaces the snapshot.
 	Recursive *bool `pulumi:"recursive"`
 }
 
 // The set of arguments for constructing a Snapshot resource.
 type SnapshotArgs struct {
+	// A snapshot is a point in time: replacing it (a change to <span pulumi-lang-nodejs="`dataset`" pulumi-lang-dotnet="`Dataset`" pulumi-lang-go="`dataset`" pulumi-lang-python="`dataset`" pulumi-lang-yaml="`dataset`" pulumi-lang-java="`dataset`" pulumi-lang-hcl="`dataset`">`dataset`</span>, <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> or <span pulumi-lang-nodejs="`recursive`" pulumi-lang-dotnet="`Recursive`" pulumi-lang-go="`recursive`" pulumi-lang-python="`recursive`" pulumi-lang-yaml="`recursive`" pulumi-lang-java="`recursive`" pulumi-lang-hcl="`recursive`">`recursive`</span>) destroys that copy and takes a new one of the data as it is now. Default false: such a change is refused at plan time. Set true to allow the destroy and recreate. Changing it updates state only.
+	AllowRecreate pulumi.BoolPtrInput
 	// Dataset or zvol to snapshot (e.g. tank/mydata).
 	Dataset pulumi.StringInput
 	// Snapshot name (without @), e.g. snap1.
 	Name pulumi.StringInput
-	// Take recursive snapshot of child datasets (write-only; not stored in state).
+	// Take recursive snapshot of child datasets. Create-time only: the API never returns it, so it reads back null after import and setting it then records the value in place; any later change replaces the snapshot.
 	Recursive pulumi.BoolPtrInput
 }
 
@@ -204,6 +214,11 @@ func (o SnapshotOutput) ToSnapshotOutputWithContext(ctx context.Context) Snapsho
 	return o
 }
 
+// A snapshot is a point in time: replacing it (a change to <span pulumi-lang-nodejs="`dataset`" pulumi-lang-dotnet="`Dataset`" pulumi-lang-go="`dataset`" pulumi-lang-python="`dataset`" pulumi-lang-yaml="`dataset`" pulumi-lang-java="`dataset`" pulumi-lang-hcl="`dataset`">`dataset`</span>, <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> or <span pulumi-lang-nodejs="`recursive`" pulumi-lang-dotnet="`Recursive`" pulumi-lang-go="`recursive`" pulumi-lang-python="`recursive`" pulumi-lang-yaml="`recursive`" pulumi-lang-java="`recursive`" pulumi-lang-hcl="`recursive`">`recursive`</span>) destroys that copy and takes a new one of the data as it is now. Default false: such a change is refused at plan time. Set true to allow the destroy and recreate. Changing it updates state only.
+func (o SnapshotOutput) AllowRecreate() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Snapshot) pulumi.BoolOutput { return v.AllowRecreate }).(pulumi.BoolOutput)
+}
+
 // ZFS transaction group at which the snapshot was created.
 func (o SnapshotOutput) Createtxg() pulumi.StringOutput {
 	return o.ApplyT(func(v *Snapshot) pulumi.StringOutput { return v.Createtxg }).(pulumi.StringOutput)
@@ -224,7 +239,7 @@ func (o SnapshotOutput) Pool() pulumi.StringOutput {
 	return o.ApplyT(func(v *Snapshot) pulumi.StringOutput { return v.Pool }).(pulumi.StringOutput)
 }
 
-// Take recursive snapshot of child datasets (write-only; not stored in state).
+// Take recursive snapshot of child datasets. Create-time only: the API never returns it, so it reads back null after import and setting it then records the value in place; any later change replaces the snapshot.
 func (o SnapshotOutput) Recursive() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *Snapshot) pulumi.BoolPtrOutput { return v.Recursive }).(pulumi.BoolPtrOutput)
 }

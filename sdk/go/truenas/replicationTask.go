@@ -17,7 +17,7 @@ type ReplicationTask struct {
 
 	// Destroy all snapshots on the target and replicate everything from scratch if the incremental base is missing.
 	AllowFromScratch pulumi.BoolOutput `pulumi:"allowFromScratch"`
-	// Additional naming schemas to include. Mutually exclusive with name_regex.
+	// Additional naming schemas to include. Mutually exclusive with name_regex. Order does not matter.
 	AlsoIncludeNamingSchemas pulumi.StringArrayOutput `pulumi:"alsoIncludeNamingSchemas"`
 	// Run this replication task automatically on a schedule.
 	Auto pulumi.BoolOutput `pulumi:"auto"`
@@ -38,23 +38,25 @@ type ReplicationTask struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back; to change it, also bump encryption_key_wo_version. Requires Terraform >= 1.11.
 	EncryptionKey pulumi.StringPtrOutput `pulumi:"encryptionKey"`
 	// Format of encryption_key: HEX or PASSPHRASE.
 	EncryptionKeyFormat pulumi.StringOutput `pulumi:"encryptionKeyFormat"`
 	// Path on the target system where the encryption key is stored ($TrueNAS-managed location if omitted).
 	EncryptionKeyLocation pulumi.StringOutput `pulumi:"encryptionKeyLocation"`
-	// Dataset paths to exclude from a recursive replication.
+	// Version trigger for encryption_key. It is write-only, so changing it alone is not a change Terraform can see; bump this to send the new key. The key is sent on create and, after that, only when this integer changes or encryption with its own key (not inherited) is turned on; other updates leave the stored key alone.
+	EncryptionKeyWoVersion pulumi.IntPtrOutput `pulumi:"encryptionKeyWoVersion"`
+	// Dataset paths to exclude from a recursive replication. Order does not matter.
 	Excludes pulumi.StringArrayOutput `pulumi:"excludes"`
 	// Prevent source snapshots from being deleted by retention while a replication is pending.
 	HoldPendingSnapshots pulumi.BoolOutput `pulumi:"holdPendingSnapshots"`
 	// Enable large-block ZFS send streams (zfs send -L).
 	LargeBlock pulumi.BoolOutput `pulumi:"largeBlock"`
-	// HOUR, DAY, WEEK, MONTH, or YEAR. Unset ("") when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
-	LifetimeUnit pulumi.StringOutput `pulumi:"lifetimeUnit"`
-	// Retention lifetime value. Unset (0) when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
-	LifetimeValue pulumi.IntOutput `pulumi:"lifetimeValue"`
-	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units.
+	// HOUR, DAY, WEEK, MONTH, or YEAR. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
+	LifetimeUnit pulumi.StringPtrOutput `pulumi:"lifetimeUnit"`
+	// Retention lifetime value. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
+	LifetimeValue pulumi.IntPtrOutput `pulumi:"lifetimeValue"`
+	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units. Omit it (rather than []) for none.
 	Lifetimes ReplicationTaskLifetimeArrayOutput `pulumi:"lifetimes"`
 	// Log verbosity for task execution, e.g. DEBUG, INFO, WARNING, ERROR. Null uses the system default.
 	LoggingLevel pulumi.StringOutput `pulumi:"loggingLevel"`
@@ -62,7 +64,7 @@ type ReplicationTask struct {
 	Name pulumi.StringOutput `pulumi:"name"`
 	// Regular expression matching snapshot names to replicate. Mutually exclusive with naming_schema/also_include_naming_schema.
 	NameRegex pulumi.StringOutput `pulumi:"nameRegex"`
-	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex.
+	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex. Order does not matter.
 	NamingSchemas pulumi.StringArrayOutput `pulumi:"namingSchemas"`
 	// For transport = "SSH+NETCAT", which side actively opens the netcat data connection: LOCAL or REMOTE. Required for SSH+NETCAT; must be unset for other transports.
 	NetcatActiveSide pulumi.StringPtrOutput `pulumi:"netcatActiveSide"`
@@ -76,13 +78,13 @@ type ReplicationTask struct {
 	NetcatPassiveSideConnectAddress pulumi.StringPtrOutput `pulumi:"netcatPassiveSideConnectAddress"`
 	// Only replicate snapshots that match <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> or <span pulumi-lang-nodejs="`restrictSchedule`" pulumi-lang-dotnet="`RestrictSchedule`" pulumi-lang-go="`restrictSchedule`" pulumi-lang-python="`restrict_schedule`" pulumi-lang-yaml="`restrictSchedule`" pulumi-lang-java="`restrictSchedule`" pulumi-lang-hcl="`restrict_schedule`">`restrictSchedule`</span>.
 	OnlyMatchingSchedule pulumi.BoolOutput `pulumi:"onlyMatchingSchedule"`
-	// IDs of periodic snapshot tasks that feed this replication task.
+	// IDs of periodic snapshot tasks that feed this replication task. Order does not matter (the server sorts them).
 	PeriodicSnapshotTasks pulumi.IntArrayOutput `pulumi:"periodicSnapshotTasks"`
 	// Include dataset properties in the replication stream.
 	Properties pulumi.BoolOutput `pulumi:"properties"`
-	// Dataset property names to exclude from replication.
+	// Dataset property names to exclude from replication. Order does not matter.
 	PropertiesExcludes pulumi.StringArrayOutput `pulumi:"propertiesExcludes"`
-	// ZFS properties to force to specific values on the target datasets (property name > value).
+	// ZFS properties to force to specific values on the target datasets (property name > value). Omit it (rather than {}) for none.
 	PropertiesOverride pulumi.StringMapOutput `pulumi:"propertiesOverride"`
 	// SET, REQUIRE, or IGNORE.
 	Readonly pulumi.StringOutput `pulumi:"readonly"`
@@ -96,9 +98,9 @@ type ReplicationTask struct {
 	RetentionPolicy pulumi.StringOutput `pulumi:"retentionPolicy"`
 	// Number of retries on failure.
 	Retries pulumi.IntOutput `pulumi:"retries"`
-	// Cron schedule for automatic replication runs.
+	// Cron schedule for automatic replication runs. Removing it clears the schedule on the server (required when auto = false).
 	Schedule ReplicationTaskSchedulePtrOutput `pulumi:"schedule"`
-	// Source dataset paths to replicate.
+	// Source dataset paths to replicate. Order does not matter.
 	SourceDatasets pulumi.StringArrayOutput `pulumi:"sourceDatasets"`
 	// Limits the speed of the SSH stream, in bytes per second. Available only for transport = "SSH"; must be unset for transport = "LOCAL".
 	SpeedLimit pulumi.IntPtrOutput `pulumi:"speedLimit"`
@@ -108,7 +110,7 @@ type ReplicationTask struct {
 	Sudo pulumi.BoolOutput `pulumi:"sudo"`
 	// Target dataset path.
 	TargetDataset pulumi.StringOutput `pulumi:"targetDataset"`
-	// LOCAL (default) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
+	// LOCAL (the default, or SSH when only<span pulumi-lang-nodejs=" sshCredentials " pulumi-lang-dotnet=" SshCredentials " pulumi-lang-go=" sshCredentials " pulumi-lang-python=" ssh_credentials " pulumi-lang-yaml=" sshCredentials " pulumi-lang-java=" sshCredentials " pulumi-lang-hcl=" ssh_credentials "> sshCredentials </span>is set) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
 	Transport pulumi.StringOutput `pulumi:"transport"`
 }
 
@@ -172,7 +174,7 @@ func GetReplicationTask(ctx *pulumi.Context,
 type replicationTaskState struct {
 	// Destroy all snapshots on the target and replicate everything from scratch if the incremental base is missing.
 	AllowFromScratch *bool `pulumi:"allowFromScratch"`
-	// Additional naming schemas to include. Mutually exclusive with name_regex.
+	// Additional naming schemas to include. Mutually exclusive with name_regex. Order does not matter.
 	AlsoIncludeNamingSchemas []string `pulumi:"alsoIncludeNamingSchemas"`
 	// Run this replication task automatically on a schedule.
 	Auto *bool `pulumi:"auto"`
@@ -191,23 +193,25 @@ type replicationTaskState struct {
 	// Inherit encryption from the target's parent dataset instead of supplying a key.
 	EncryptionInherit *bool `pulumi:"encryptionInherit"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back; to change it, also bump encryption_key_wo_version. Requires Terraform >= 1.11.
 	EncryptionKey *string `pulumi:"encryptionKey"`
 	// Format of encryption_key: HEX or PASSPHRASE.
 	EncryptionKeyFormat *string `pulumi:"encryptionKeyFormat"`
 	// Path on the target system where the encryption key is stored ($TrueNAS-managed location if omitted).
 	EncryptionKeyLocation *string `pulumi:"encryptionKeyLocation"`
-	// Dataset paths to exclude from a recursive replication.
+	// Version trigger for encryption_key. It is write-only, so changing it alone is not a change Terraform can see; bump this to send the new key. The key is sent on create and, after that, only when this integer changes or encryption with its own key (not inherited) is turned on; other updates leave the stored key alone.
+	EncryptionKeyWoVersion *int `pulumi:"encryptionKeyWoVersion"`
+	// Dataset paths to exclude from a recursive replication. Order does not matter.
 	Excludes []string `pulumi:"excludes"`
 	// Prevent source snapshots from being deleted by retention while a replication is pending.
 	HoldPendingSnapshots *bool `pulumi:"holdPendingSnapshots"`
 	// Enable large-block ZFS send streams (zfs send -L).
 	LargeBlock *bool `pulumi:"largeBlock"`
-	// HOUR, DAY, WEEK, MONTH, or YEAR. Unset ("") when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// HOUR, DAY, WEEK, MONTH, or YEAR. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeUnit *string `pulumi:"lifetimeUnit"`
-	// Retention lifetime value. Unset (0) when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// Retention lifetime value. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeValue *int `pulumi:"lifetimeValue"`
-	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units.
+	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units. Omit it (rather than []) for none.
 	Lifetimes []ReplicationTaskLifetime `pulumi:"lifetimes"`
 	// Log verbosity for task execution, e.g. DEBUG, INFO, WARNING, ERROR. Null uses the system default.
 	LoggingLevel *string `pulumi:"loggingLevel"`
@@ -215,7 +219,7 @@ type replicationTaskState struct {
 	Name *string `pulumi:"name"`
 	// Regular expression matching snapshot names to replicate. Mutually exclusive with naming_schema/also_include_naming_schema.
 	NameRegex *string `pulumi:"nameRegex"`
-	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex.
+	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex. Order does not matter.
 	NamingSchemas []string `pulumi:"namingSchemas"`
 	// For transport = "SSH+NETCAT", which side actively opens the netcat data connection: LOCAL or REMOTE. Required for SSH+NETCAT; must be unset for other transports.
 	NetcatActiveSide *string `pulumi:"netcatActiveSide"`
@@ -229,13 +233,13 @@ type replicationTaskState struct {
 	NetcatPassiveSideConnectAddress *string `pulumi:"netcatPassiveSideConnectAddress"`
 	// Only replicate snapshots that match <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> or <span pulumi-lang-nodejs="`restrictSchedule`" pulumi-lang-dotnet="`RestrictSchedule`" pulumi-lang-go="`restrictSchedule`" pulumi-lang-python="`restrict_schedule`" pulumi-lang-yaml="`restrictSchedule`" pulumi-lang-java="`restrictSchedule`" pulumi-lang-hcl="`restrict_schedule`">`restrictSchedule`</span>.
 	OnlyMatchingSchedule *bool `pulumi:"onlyMatchingSchedule"`
-	// IDs of periodic snapshot tasks that feed this replication task.
+	// IDs of periodic snapshot tasks that feed this replication task. Order does not matter (the server sorts them).
 	PeriodicSnapshotTasks []int `pulumi:"periodicSnapshotTasks"`
 	// Include dataset properties in the replication stream.
 	Properties *bool `pulumi:"properties"`
-	// Dataset property names to exclude from replication.
+	// Dataset property names to exclude from replication. Order does not matter.
 	PropertiesExcludes []string `pulumi:"propertiesExcludes"`
-	// ZFS properties to force to specific values on the target datasets (property name > value).
+	// ZFS properties to force to specific values on the target datasets (property name > value). Omit it (rather than {}) for none.
 	PropertiesOverride map[string]string `pulumi:"propertiesOverride"`
 	// SET, REQUIRE, or IGNORE.
 	Readonly *string `pulumi:"readonly"`
@@ -249,9 +253,9 @@ type replicationTaskState struct {
 	RetentionPolicy *string `pulumi:"retentionPolicy"`
 	// Number of retries on failure.
 	Retries *int `pulumi:"retries"`
-	// Cron schedule for automatic replication runs.
+	// Cron schedule for automatic replication runs. Removing it clears the schedule on the server (required when auto = false).
 	Schedule *ReplicationTaskSchedule `pulumi:"schedule"`
-	// Source dataset paths to replicate.
+	// Source dataset paths to replicate. Order does not matter.
 	SourceDatasets []string `pulumi:"sourceDatasets"`
 	// Limits the speed of the SSH stream, in bytes per second. Available only for transport = "SSH"; must be unset for transport = "LOCAL".
 	SpeedLimit *int `pulumi:"speedLimit"`
@@ -261,14 +265,14 @@ type replicationTaskState struct {
 	Sudo *bool `pulumi:"sudo"`
 	// Target dataset path.
 	TargetDataset *string `pulumi:"targetDataset"`
-	// LOCAL (default) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
+	// LOCAL (the default, or SSH when only<span pulumi-lang-nodejs=" sshCredentials " pulumi-lang-dotnet=" SshCredentials " pulumi-lang-go=" sshCredentials " pulumi-lang-python=" ssh_credentials " pulumi-lang-yaml=" sshCredentials " pulumi-lang-java=" sshCredentials " pulumi-lang-hcl=" ssh_credentials "> sshCredentials </span>is set) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
 	Transport *string `pulumi:"transport"`
 }
 
 type ReplicationTaskState struct {
 	// Destroy all snapshots on the target and replicate everything from scratch if the incremental base is missing.
 	AllowFromScratch pulumi.BoolPtrInput
-	// Additional naming schemas to include. Mutually exclusive with name_regex.
+	// Additional naming schemas to include. Mutually exclusive with name_regex. Order does not matter.
 	AlsoIncludeNamingSchemas pulumi.StringArrayInput
 	// Run this replication task automatically on a schedule.
 	Auto pulumi.BoolPtrInput
@@ -287,23 +291,25 @@ type ReplicationTaskState struct {
 	// Inherit encryption from the target's parent dataset instead of supplying a key.
 	EncryptionInherit pulumi.BoolPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back; to change it, also bump encryption_key_wo_version. Requires Terraform >= 1.11.
 	EncryptionKey pulumi.StringPtrInput
 	// Format of encryption_key: HEX or PASSPHRASE.
 	EncryptionKeyFormat pulumi.StringPtrInput
 	// Path on the target system where the encryption key is stored ($TrueNAS-managed location if omitted).
 	EncryptionKeyLocation pulumi.StringPtrInput
-	// Dataset paths to exclude from a recursive replication.
+	// Version trigger for encryption_key. It is write-only, so changing it alone is not a change Terraform can see; bump this to send the new key. The key is sent on create and, after that, only when this integer changes or encryption with its own key (not inherited) is turned on; other updates leave the stored key alone.
+	EncryptionKeyWoVersion pulumi.IntPtrInput
+	// Dataset paths to exclude from a recursive replication. Order does not matter.
 	Excludes pulumi.StringArrayInput
 	// Prevent source snapshots from being deleted by retention while a replication is pending.
 	HoldPendingSnapshots pulumi.BoolPtrInput
 	// Enable large-block ZFS send streams (zfs send -L).
 	LargeBlock pulumi.BoolPtrInput
-	// HOUR, DAY, WEEK, MONTH, or YEAR. Unset ("") when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// HOUR, DAY, WEEK, MONTH, or YEAR. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeUnit pulumi.StringPtrInput
-	// Retention lifetime value. Unset (0) when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// Retention lifetime value. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeValue pulumi.IntPtrInput
-	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units.
+	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units. Omit it (rather than []) for none.
 	Lifetimes ReplicationTaskLifetimeArrayInput
 	// Log verbosity for task execution, e.g. DEBUG, INFO, WARNING, ERROR. Null uses the system default.
 	LoggingLevel pulumi.StringPtrInput
@@ -311,7 +317,7 @@ type ReplicationTaskState struct {
 	Name pulumi.StringPtrInput
 	// Regular expression matching snapshot names to replicate. Mutually exclusive with naming_schema/also_include_naming_schema.
 	NameRegex pulumi.StringPtrInput
-	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex.
+	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex. Order does not matter.
 	NamingSchemas pulumi.StringArrayInput
 	// For transport = "SSH+NETCAT", which side actively opens the netcat data connection: LOCAL or REMOTE. Required for SSH+NETCAT; must be unset for other transports.
 	NetcatActiveSide pulumi.StringPtrInput
@@ -325,13 +331,13 @@ type ReplicationTaskState struct {
 	NetcatPassiveSideConnectAddress pulumi.StringPtrInput
 	// Only replicate snapshots that match <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> or <span pulumi-lang-nodejs="`restrictSchedule`" pulumi-lang-dotnet="`RestrictSchedule`" pulumi-lang-go="`restrictSchedule`" pulumi-lang-python="`restrict_schedule`" pulumi-lang-yaml="`restrictSchedule`" pulumi-lang-java="`restrictSchedule`" pulumi-lang-hcl="`restrict_schedule`">`restrictSchedule`</span>.
 	OnlyMatchingSchedule pulumi.BoolPtrInput
-	// IDs of periodic snapshot tasks that feed this replication task.
+	// IDs of periodic snapshot tasks that feed this replication task. Order does not matter (the server sorts them).
 	PeriodicSnapshotTasks pulumi.IntArrayInput
 	// Include dataset properties in the replication stream.
 	Properties pulumi.BoolPtrInput
-	// Dataset property names to exclude from replication.
+	// Dataset property names to exclude from replication. Order does not matter.
 	PropertiesExcludes pulumi.StringArrayInput
-	// ZFS properties to force to specific values on the target datasets (property name > value).
+	// ZFS properties to force to specific values on the target datasets (property name > value). Omit it (rather than {}) for none.
 	PropertiesOverride pulumi.StringMapInput
 	// SET, REQUIRE, or IGNORE.
 	Readonly pulumi.StringPtrInput
@@ -345,9 +351,9 @@ type ReplicationTaskState struct {
 	RetentionPolicy pulumi.StringPtrInput
 	// Number of retries on failure.
 	Retries pulumi.IntPtrInput
-	// Cron schedule for automatic replication runs.
+	// Cron schedule for automatic replication runs. Removing it clears the schedule on the server (required when auto = false).
 	Schedule ReplicationTaskSchedulePtrInput
-	// Source dataset paths to replicate.
+	// Source dataset paths to replicate. Order does not matter.
 	SourceDatasets pulumi.StringArrayInput
 	// Limits the speed of the SSH stream, in bytes per second. Available only for transport = "SSH"; must be unset for transport = "LOCAL".
 	SpeedLimit pulumi.IntPtrInput
@@ -357,7 +363,7 @@ type ReplicationTaskState struct {
 	Sudo pulumi.BoolPtrInput
 	// Target dataset path.
 	TargetDataset pulumi.StringPtrInput
-	// LOCAL (default) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
+	// LOCAL (the default, or SSH when only<span pulumi-lang-nodejs=" sshCredentials " pulumi-lang-dotnet=" SshCredentials " pulumi-lang-go=" sshCredentials " pulumi-lang-python=" ssh_credentials " pulumi-lang-yaml=" sshCredentials " pulumi-lang-java=" sshCredentials " pulumi-lang-hcl=" ssh_credentials "> sshCredentials </span>is set) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
 	Transport pulumi.StringPtrInput
 }
 
@@ -374,7 +380,7 @@ func ReplicationTaskExists(ctx *pulumi.Context,
 type replicationTaskArgs struct {
 	// Destroy all snapshots on the target and replicate everything from scratch if the incremental base is missing.
 	AllowFromScratch *bool `pulumi:"allowFromScratch"`
-	// Additional naming schemas to include. Mutually exclusive with name_regex.
+	// Additional naming schemas to include. Mutually exclusive with name_regex. Order does not matter.
 	AlsoIncludeNamingSchemas []string `pulumi:"alsoIncludeNamingSchemas"`
 	// Run this replication task automatically on a schedule.
 	Auto bool `pulumi:"auto"`
@@ -395,23 +401,25 @@ type replicationTaskArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back; to change it, also bump encryption_key_wo_version. Requires Terraform >= 1.11.
 	EncryptionKey *string `pulumi:"encryptionKey"`
 	// Format of encryption_key: HEX or PASSPHRASE.
 	EncryptionKeyFormat *string `pulumi:"encryptionKeyFormat"`
 	// Path on the target system where the encryption key is stored ($TrueNAS-managed location if omitted).
 	EncryptionKeyLocation *string `pulumi:"encryptionKeyLocation"`
-	// Dataset paths to exclude from a recursive replication.
+	// Version trigger for encryption_key. It is write-only, so changing it alone is not a change Terraform can see; bump this to send the new key. The key is sent on create and, after that, only when this integer changes or encryption with its own key (not inherited) is turned on; other updates leave the stored key alone.
+	EncryptionKeyWoVersion *int `pulumi:"encryptionKeyWoVersion"`
+	// Dataset paths to exclude from a recursive replication. Order does not matter.
 	Excludes []string `pulumi:"excludes"`
 	// Prevent source snapshots from being deleted by retention while a replication is pending.
 	HoldPendingSnapshots *bool `pulumi:"holdPendingSnapshots"`
 	// Enable large-block ZFS send streams (zfs send -L).
 	LargeBlock *bool `pulumi:"largeBlock"`
-	// HOUR, DAY, WEEK, MONTH, or YEAR. Unset ("") when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// HOUR, DAY, WEEK, MONTH, or YEAR. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeUnit *string `pulumi:"lifetimeUnit"`
-	// Retention lifetime value. Unset (0) when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// Retention lifetime value. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeValue *int `pulumi:"lifetimeValue"`
-	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units.
+	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units. Omit it (rather than []) for none.
 	Lifetimes []ReplicationTaskLifetime `pulumi:"lifetimes"`
 	// Log verbosity for task execution, e.g. DEBUG, INFO, WARNING, ERROR. Null uses the system default.
 	LoggingLevel *string `pulumi:"loggingLevel"`
@@ -419,7 +427,7 @@ type replicationTaskArgs struct {
 	Name string `pulumi:"name"`
 	// Regular expression matching snapshot names to replicate. Mutually exclusive with naming_schema/also_include_naming_schema.
 	NameRegex *string `pulumi:"nameRegex"`
-	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex.
+	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex. Order does not matter.
 	NamingSchemas []string `pulumi:"namingSchemas"`
 	// For transport = "SSH+NETCAT", which side actively opens the netcat data connection: LOCAL or REMOTE. Required for SSH+NETCAT; must be unset for other transports.
 	NetcatActiveSide *string `pulumi:"netcatActiveSide"`
@@ -433,13 +441,13 @@ type replicationTaskArgs struct {
 	NetcatPassiveSideConnectAddress *string `pulumi:"netcatPassiveSideConnectAddress"`
 	// Only replicate snapshots that match <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> or <span pulumi-lang-nodejs="`restrictSchedule`" pulumi-lang-dotnet="`RestrictSchedule`" pulumi-lang-go="`restrictSchedule`" pulumi-lang-python="`restrict_schedule`" pulumi-lang-yaml="`restrictSchedule`" pulumi-lang-java="`restrictSchedule`" pulumi-lang-hcl="`restrict_schedule`">`restrictSchedule`</span>.
 	OnlyMatchingSchedule *bool `pulumi:"onlyMatchingSchedule"`
-	// IDs of periodic snapshot tasks that feed this replication task.
+	// IDs of periodic snapshot tasks that feed this replication task. Order does not matter (the server sorts them).
 	PeriodicSnapshotTasks []int `pulumi:"periodicSnapshotTasks"`
 	// Include dataset properties in the replication stream.
 	Properties *bool `pulumi:"properties"`
-	// Dataset property names to exclude from replication.
+	// Dataset property names to exclude from replication. Order does not matter.
 	PropertiesExcludes []string `pulumi:"propertiesExcludes"`
-	// ZFS properties to force to specific values on the target datasets (property name > value).
+	// ZFS properties to force to specific values on the target datasets (property name > value). Omit it (rather than {}) for none.
 	PropertiesOverride map[string]string `pulumi:"propertiesOverride"`
 	// SET, REQUIRE, or IGNORE.
 	Readonly *string `pulumi:"readonly"`
@@ -453,9 +461,9 @@ type replicationTaskArgs struct {
 	RetentionPolicy string `pulumi:"retentionPolicy"`
 	// Number of retries on failure.
 	Retries *int `pulumi:"retries"`
-	// Cron schedule for automatic replication runs.
+	// Cron schedule for automatic replication runs. Removing it clears the schedule on the server (required when auto = false).
 	Schedule *ReplicationTaskSchedule `pulumi:"schedule"`
-	// Source dataset paths to replicate.
+	// Source dataset paths to replicate. Order does not matter.
 	SourceDatasets []string `pulumi:"sourceDatasets"`
 	// Limits the speed of the SSH stream, in bytes per second. Available only for transport = "SSH"; must be unset for transport = "LOCAL".
 	SpeedLimit *int `pulumi:"speedLimit"`
@@ -465,7 +473,7 @@ type replicationTaskArgs struct {
 	Sudo *bool `pulumi:"sudo"`
 	// Target dataset path.
 	TargetDataset string `pulumi:"targetDataset"`
-	// LOCAL (default) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
+	// LOCAL (the default, or SSH when only<span pulumi-lang-nodejs=" sshCredentials " pulumi-lang-dotnet=" SshCredentials " pulumi-lang-go=" sshCredentials " pulumi-lang-python=" ssh_credentials " pulumi-lang-yaml=" sshCredentials " pulumi-lang-java=" sshCredentials " pulumi-lang-hcl=" ssh_credentials "> sshCredentials </span>is set) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
 	Transport *string `pulumi:"transport"`
 }
 
@@ -473,7 +481,7 @@ type replicationTaskArgs struct {
 type ReplicationTaskArgs struct {
 	// Destroy all snapshots on the target and replicate everything from scratch if the incremental base is missing.
 	AllowFromScratch pulumi.BoolPtrInput
-	// Additional naming schemas to include. Mutually exclusive with name_regex.
+	// Additional naming schemas to include. Mutually exclusive with name_regex. Order does not matter.
 	AlsoIncludeNamingSchemas pulumi.StringArrayInput
 	// Run this replication task automatically on a schedule.
 	Auto pulumi.BoolInput
@@ -494,23 +502,25 @@ type ReplicationTaskArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back; to change it, also bump encryption_key_wo_version. Requires Terraform >= 1.11.
 	EncryptionKey pulumi.StringPtrInput
 	// Format of encryption_key: HEX or PASSPHRASE.
 	EncryptionKeyFormat pulumi.StringPtrInput
 	// Path on the target system where the encryption key is stored ($TrueNAS-managed location if omitted).
 	EncryptionKeyLocation pulumi.StringPtrInput
-	// Dataset paths to exclude from a recursive replication.
+	// Version trigger for encryption_key. It is write-only, so changing it alone is not a change Terraform can see; bump this to send the new key. The key is sent on create and, after that, only when this integer changes or encryption with its own key (not inherited) is turned on; other updates leave the stored key alone.
+	EncryptionKeyWoVersion pulumi.IntPtrInput
+	// Dataset paths to exclude from a recursive replication. Order does not matter.
 	Excludes pulumi.StringArrayInput
 	// Prevent source snapshots from being deleted by retention while a replication is pending.
 	HoldPendingSnapshots pulumi.BoolPtrInput
 	// Enable large-block ZFS send streams (zfs send -L).
 	LargeBlock pulumi.BoolPtrInput
-	// HOUR, DAY, WEEK, MONTH, or YEAR. Unset ("") when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// HOUR, DAY, WEEK, MONTH, or YEAR. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeUnit pulumi.StringPtrInput
-	// Retention lifetime value. Unset (0) when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
+	// Retention lifetime value. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
 	LifetimeValue pulumi.IntPtrInput
-	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units.
+	// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units. Omit it (rather than []) for none.
 	Lifetimes ReplicationTaskLifetimeArrayInput
 	// Log verbosity for task execution, e.g. DEBUG, INFO, WARNING, ERROR. Null uses the system default.
 	LoggingLevel pulumi.StringPtrInput
@@ -518,7 +528,7 @@ type ReplicationTaskArgs struct {
 	Name pulumi.StringInput
 	// Regular expression matching snapshot names to replicate. Mutually exclusive with naming_schema/also_include_naming_schema.
 	NameRegex pulumi.StringPtrInput
-	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex.
+	// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex. Order does not matter.
 	NamingSchemas pulumi.StringArrayInput
 	// For transport = "SSH+NETCAT", which side actively opens the netcat data connection: LOCAL or REMOTE. Required for SSH+NETCAT; must be unset for other transports.
 	NetcatActiveSide pulumi.StringPtrInput
@@ -532,13 +542,13 @@ type ReplicationTaskArgs struct {
 	NetcatPassiveSideConnectAddress pulumi.StringPtrInput
 	// Only replicate snapshots that match <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> or <span pulumi-lang-nodejs="`restrictSchedule`" pulumi-lang-dotnet="`RestrictSchedule`" pulumi-lang-go="`restrictSchedule`" pulumi-lang-python="`restrict_schedule`" pulumi-lang-yaml="`restrictSchedule`" pulumi-lang-java="`restrictSchedule`" pulumi-lang-hcl="`restrict_schedule`">`restrictSchedule`</span>.
 	OnlyMatchingSchedule pulumi.BoolPtrInput
-	// IDs of periodic snapshot tasks that feed this replication task.
+	// IDs of periodic snapshot tasks that feed this replication task. Order does not matter (the server sorts them).
 	PeriodicSnapshotTasks pulumi.IntArrayInput
 	// Include dataset properties in the replication stream.
 	Properties pulumi.BoolPtrInput
-	// Dataset property names to exclude from replication.
+	// Dataset property names to exclude from replication. Order does not matter.
 	PropertiesExcludes pulumi.StringArrayInput
-	// ZFS properties to force to specific values on the target datasets (property name > value).
+	// ZFS properties to force to specific values on the target datasets (property name > value). Omit it (rather than {}) for none.
 	PropertiesOverride pulumi.StringMapInput
 	// SET, REQUIRE, or IGNORE.
 	Readonly pulumi.StringPtrInput
@@ -552,9 +562,9 @@ type ReplicationTaskArgs struct {
 	RetentionPolicy pulumi.StringInput
 	// Number of retries on failure.
 	Retries pulumi.IntPtrInput
-	// Cron schedule for automatic replication runs.
+	// Cron schedule for automatic replication runs. Removing it clears the schedule on the server (required when auto = false).
 	Schedule ReplicationTaskSchedulePtrInput
-	// Source dataset paths to replicate.
+	// Source dataset paths to replicate. Order does not matter.
 	SourceDatasets pulumi.StringArrayInput
 	// Limits the speed of the SSH stream, in bytes per second. Available only for transport = "SSH"; must be unset for transport = "LOCAL".
 	SpeedLimit pulumi.IntPtrInput
@@ -564,7 +574,7 @@ type ReplicationTaskArgs struct {
 	Sudo pulumi.BoolPtrInput
 	// Target dataset path.
 	TargetDataset pulumi.StringInput
-	// LOCAL (default) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
+	// LOCAL (the default, or SSH when only<span pulumi-lang-nodejs=" sshCredentials " pulumi-lang-dotnet=" SshCredentials " pulumi-lang-go=" sshCredentials " pulumi-lang-python=" ssh_credentials " pulumi-lang-yaml=" sshCredentials " pulumi-lang-java=" sshCredentials " pulumi-lang-hcl=" ssh_credentials "> sshCredentials </span>is set) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
 	Transport pulumi.StringPtrInput
 }
 
@@ -660,7 +670,7 @@ func (o ReplicationTaskOutput) AllowFromScratch() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.BoolOutput { return v.AllowFromScratch }).(pulumi.BoolOutput)
 }
 
-// Additional naming schemas to include. Mutually exclusive with name_regex.
+// Additional naming schemas to include. Mutually exclusive with name_regex. Order does not matter.
 func (o ReplicationTaskOutput) AlsoIncludeNamingSchemas() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringArrayOutput { return v.AlsoIncludeNamingSchemas }).(pulumi.StringArrayOutput)
 }
@@ -708,7 +718,7 @@ func (o ReplicationTaskOutput) EncryptionInherit() pulumi.BoolOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+// Encryption key (hex string, or passphrase per encryption_key_format). Write-only: never stored in Terraform state or read back; to change it, also bump encryption_key_wo_version. Requires Terraform >= 1.11.
 func (o ReplicationTaskOutput) EncryptionKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringPtrOutput { return v.EncryptionKey }).(pulumi.StringPtrOutput)
 }
@@ -723,7 +733,12 @@ func (o ReplicationTaskOutput) EncryptionKeyLocation() pulumi.StringOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringOutput { return v.EncryptionKeyLocation }).(pulumi.StringOutput)
 }
 
-// Dataset paths to exclude from a recursive replication.
+// Version trigger for encryption_key. It is write-only, so changing it alone is not a change Terraform can see; bump this to send the new key. The key is sent on create and, after that, only when this integer changes or encryption with its own key (not inherited) is turned on; other updates leave the stored key alone.
+func (o ReplicationTaskOutput) EncryptionKeyWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *ReplicationTask) pulumi.IntPtrOutput { return v.EncryptionKeyWoVersion }).(pulumi.IntPtrOutput)
+}
+
+// Dataset paths to exclude from a recursive replication. Order does not matter.
 func (o ReplicationTaskOutput) Excludes() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringArrayOutput { return v.Excludes }).(pulumi.StringArrayOutput)
 }
@@ -738,17 +753,17 @@ func (o ReplicationTaskOutput) LargeBlock() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.BoolOutput { return v.LargeBlock }).(pulumi.BoolOutput)
 }
 
-// HOUR, DAY, WEEK, MONTH, or YEAR. Unset ("") when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
-func (o ReplicationTaskOutput) LifetimeUnit() pulumi.StringOutput {
-	return o.ApplyT(func(v *ReplicationTask) pulumi.StringOutput { return v.LifetimeUnit }).(pulumi.StringOutput)
+// HOUR, DAY, WEEK, MONTH, or YEAR. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
+func (o ReplicationTaskOutput) LifetimeUnit() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ReplicationTask) pulumi.StringPtrOutput { return v.LifetimeUnit }).(pulumi.StringPtrOutput)
 }
 
-// Retention lifetime value. Unset (0) when<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>is not CUSTOM.
-func (o ReplicationTaskOutput) LifetimeValue() pulumi.IntOutput {
-	return o.ApplyT(func(v *ReplicationTask) pulumi.IntOutput { return v.LifetimeValue }).(pulumi.IntOutput)
+// Retention lifetime value. Only valid with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM; null otherwise.
+func (o ReplicationTaskOutput) LifetimeValue() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *ReplicationTask) pulumi.IntPtrOutput { return v.LifetimeValue }).(pulumi.IntPtrOutput)
 }
 
-// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units.
+// Per-schedule snapshot retention rules on the target (used with<span pulumi-lang-nodejs=" retentionPolicy " pulumi-lang-dotnet=" RetentionPolicy " pulumi-lang-go=" retentionPolicy " pulumi-lang-python=" retention_policy " pulumi-lang-yaml=" retentionPolicy " pulumi-lang-java=" retentionPolicy " pulumi-lang-hcl=" retention_policy "> retentionPolicy </span>= CUSTOM). Each rule keeps snapshots matching its schedule for<span pulumi-lang-nodejs=" lifetimeValue " pulumi-lang-dotnet=" LifetimeValue " pulumi-lang-go=" lifetimeValue " pulumi-lang-python=" lifetime_value " pulumi-lang-yaml=" lifetimeValue " pulumi-lang-java=" lifetimeValue " pulumi-lang-hcl=" lifetime_value "> lifetimeValue </span>lifetime_units. Omit it (rather than []) for none.
 func (o ReplicationTaskOutput) Lifetimes() ReplicationTaskLifetimeArrayOutput {
 	return o.ApplyT(func(v *ReplicationTask) ReplicationTaskLifetimeArrayOutput { return v.Lifetimes }).(ReplicationTaskLifetimeArrayOutput)
 }
@@ -768,7 +783,7 @@ func (o ReplicationTaskOutput) NameRegex() pulumi.StringOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringOutput { return v.NameRegex }).(pulumi.StringOutput)
 }
 
-// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex.
+// Naming schemas of snapshots to replicate. Mutually exclusive with name_regex. Order does not matter.
 func (o ReplicationTaskOutput) NamingSchemas() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringArrayOutput { return v.NamingSchemas }).(pulumi.StringArrayOutput)
 }
@@ -803,7 +818,7 @@ func (o ReplicationTaskOutput) OnlyMatchingSchedule() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.BoolOutput { return v.OnlyMatchingSchedule }).(pulumi.BoolOutput)
 }
 
-// IDs of periodic snapshot tasks that feed this replication task.
+// IDs of periodic snapshot tasks that feed this replication task. Order does not matter (the server sorts them).
 func (o ReplicationTaskOutput) PeriodicSnapshotTasks() pulumi.IntArrayOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.IntArrayOutput { return v.PeriodicSnapshotTasks }).(pulumi.IntArrayOutput)
 }
@@ -813,12 +828,12 @@ func (o ReplicationTaskOutput) Properties() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.BoolOutput { return v.Properties }).(pulumi.BoolOutput)
 }
 
-// Dataset property names to exclude from replication.
+// Dataset property names to exclude from replication. Order does not matter.
 func (o ReplicationTaskOutput) PropertiesExcludes() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringArrayOutput { return v.PropertiesExcludes }).(pulumi.StringArrayOutput)
 }
 
-// ZFS properties to force to specific values on the target datasets (property name > value).
+// ZFS properties to force to specific values on the target datasets (property name > value). Omit it (rather than {}) for none.
 func (o ReplicationTaskOutput) PropertiesOverride() pulumi.StringMapOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringMapOutput { return v.PropertiesOverride }).(pulumi.StringMapOutput)
 }
@@ -853,12 +868,12 @@ func (o ReplicationTaskOutput) Retries() pulumi.IntOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.IntOutput { return v.Retries }).(pulumi.IntOutput)
 }
 
-// Cron schedule for automatic replication runs.
+// Cron schedule for automatic replication runs. Removing it clears the schedule on the server (required when auto = false).
 func (o ReplicationTaskOutput) Schedule() ReplicationTaskSchedulePtrOutput {
 	return o.ApplyT(func(v *ReplicationTask) ReplicationTaskSchedulePtrOutput { return v.Schedule }).(ReplicationTaskSchedulePtrOutput)
 }
 
-// Source dataset paths to replicate.
+// Source dataset paths to replicate. Order does not matter.
 func (o ReplicationTaskOutput) SourceDatasets() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringArrayOutput { return v.SourceDatasets }).(pulumi.StringArrayOutput)
 }
@@ -883,7 +898,7 @@ func (o ReplicationTaskOutput) TargetDataset() pulumi.StringOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringOutput { return v.TargetDataset }).(pulumi.StringOutput)
 }
 
-// LOCAL (default) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
+// LOCAL (the default, or SSH when only<span pulumi-lang-nodejs=" sshCredentials " pulumi-lang-dotnet=" SshCredentials " pulumi-lang-go=" sshCredentials " pulumi-lang-python=" ssh_credentials " pulumi-lang-yaml=" sshCredentials " pulumi-lang-java=" sshCredentials " pulumi-lang-hcl=" ssh_credentials "> sshCredentials </span>is set) replicates within the same system; SSH replicates to/from a remote system over a<span pulumi-lang-nodejs=" truenas.KeychainSshConnection " pulumi-lang-dotnet=" truenas.KeychainSshConnection " pulumi-lang-go=" KeychainSshConnection " pulumi-lang-python=" KeychainSshConnection " pulumi-lang-yaml=" truenas.KeychainSshConnection " pulumi-lang-java=" truenas.KeychainSshConnection " pulumi-lang-hcl=" truenas_keychain_ssh_connection "> truenas.KeychainSshConnection </span>credential (<span pulumi-lang-nodejs=""sshCredentials"" pulumi-lang-dotnet=""SshCredentials"" pulumi-lang-go=""sshCredentials"" pulumi-lang-python=""ssh_credentials"" pulumi-lang-yaml=""sshCredentials"" pulumi-lang-java=""sshCredentials"" pulumi-lang-hcl=""ssh_credentials"">"sshCredentials"</span>); SSH+NETCAT authenticates over SSH but transfers data over an unencrypted netcat connection for higher throughput on trusted networks (configure the netcat_* attributes). Changing this forces a new resource.
 func (o ReplicationTaskOutput) Transport() pulumi.StringOutput {
 	return o.ApplyT(func(v *ReplicationTask) pulumi.StringOutput { return v.Transport }).(pulumi.StringOutput)
 }

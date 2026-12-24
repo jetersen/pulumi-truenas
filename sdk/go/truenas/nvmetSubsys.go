@@ -19,9 +19,9 @@ type NvmetSubsys struct {
 	AllowAnyHost pulumi.BoolOutput `pulumi:"allowAnyHost"`
 	// Enable Asymmetric Namespace Access (ANA) for this subsystem.
 	Ana pulumi.BoolOutput `pulumi:"ana"`
-	// IEEE Organizationally Unique Identifier used when generating namespace identifiers.
+	// IEEE Organizationally Unique Identifier used when generating namespace identifiers, as hex with a <span pulumi-lang-nodejs="`0x`" pulumi-lang-dotnet="`0x`" pulumi-lang-go="`0x`" pulumi-lang-python="`0x`" pulumi-lang-yaml="`0x`" pulumi-lang-java="`0x`" pulumi-lang-hcl="`0x`">`0x`</span> prefix (for example <span pulumi-lang-nodejs="`0x005056`" pulumi-lang-dotnet="`0x005056`" pulumi-lang-go="`0x005056`" pulumi-lang-python="`0x005056`" pulumi-lang-yaml="`0x005056`" pulumi-lang-java="`0x005056`" pulumi-lang-hcl="`0x005056`">`0x005056`</span>). Set to `""` to clear.
 	IeeeOui pulumi.StringOutput `pulumi:"ieeeOui"`
-	// Name of the NVMe-oF subsystem.
+	// Name of the NVMe-oF subsystem. Renamed in place: the subsystem keeps its serial, subnqn, namespaces and host/port mappings.
 	Name pulumi.StringOutput `pulumi:"name"`
 	// Enable end-to-end data protection (PI) for this subsystem.
 	PiEnable pulumi.BoolOutput `pulumi:"piEnable"`
@@ -29,7 +29,7 @@ type NvmetSubsys struct {
 	QidMax pulumi.IntOutput `pulumi:"qidMax"`
 	// Serial number assigned by TrueNAS.
 	Serial pulumi.StringOutput `pulumi:"serial"`
-	// NVMe Qualified Name (NQN) for the subsystem. Derived by TrueNAS when unset.
+	// NVMe Qualified Name (NQN) for the subsystem. Left unset, TrueNAS derives `<basenqn>:<name>` at create time and keeps it afterwards (a rename does not change it). "" is rejected: the server never stores an empty NQN, it derives one instead.
 	Subnqn pulumi.StringOutput `pulumi:"subnqn"`
 }
 
@@ -70,9 +70,9 @@ type nvmetSubsysState struct {
 	AllowAnyHost *bool `pulumi:"allowAnyHost"`
 	// Enable Asymmetric Namespace Access (ANA) for this subsystem.
 	Ana *bool `pulumi:"ana"`
-	// IEEE Organizationally Unique Identifier used when generating namespace identifiers.
+	// IEEE Organizationally Unique Identifier used when generating namespace identifiers, as hex with a <span pulumi-lang-nodejs="`0x`" pulumi-lang-dotnet="`0x`" pulumi-lang-go="`0x`" pulumi-lang-python="`0x`" pulumi-lang-yaml="`0x`" pulumi-lang-java="`0x`" pulumi-lang-hcl="`0x`">`0x`</span> prefix (for example <span pulumi-lang-nodejs="`0x005056`" pulumi-lang-dotnet="`0x005056`" pulumi-lang-go="`0x005056`" pulumi-lang-python="`0x005056`" pulumi-lang-yaml="`0x005056`" pulumi-lang-java="`0x005056`" pulumi-lang-hcl="`0x005056`">`0x005056`</span>). Set to `""` to clear.
 	IeeeOui *string `pulumi:"ieeeOui"`
-	// Name of the NVMe-oF subsystem.
+	// Name of the NVMe-oF subsystem. Renamed in place: the subsystem keeps its serial, subnqn, namespaces and host/port mappings.
 	Name *string `pulumi:"name"`
 	// Enable end-to-end data protection (PI) for this subsystem.
 	PiEnable *bool `pulumi:"piEnable"`
@@ -80,7 +80,7 @@ type nvmetSubsysState struct {
 	QidMax *int `pulumi:"qidMax"`
 	// Serial number assigned by TrueNAS.
 	Serial *string `pulumi:"serial"`
-	// NVMe Qualified Name (NQN) for the subsystem. Derived by TrueNAS when unset.
+	// NVMe Qualified Name (NQN) for the subsystem. Left unset, TrueNAS derives `<basenqn>:<name>` at create time and keeps it afterwards (a rename does not change it). "" is rejected: the server never stores an empty NQN, it derives one instead.
 	Subnqn *string `pulumi:"subnqn"`
 }
 
@@ -89,9 +89,9 @@ type NvmetSubsysState struct {
 	AllowAnyHost pulumi.BoolPtrInput
 	// Enable Asymmetric Namespace Access (ANA) for this subsystem.
 	Ana pulumi.BoolPtrInput
-	// IEEE Organizationally Unique Identifier used when generating namespace identifiers.
+	// IEEE Organizationally Unique Identifier used when generating namespace identifiers, as hex with a <span pulumi-lang-nodejs="`0x`" pulumi-lang-dotnet="`0x`" pulumi-lang-go="`0x`" pulumi-lang-python="`0x`" pulumi-lang-yaml="`0x`" pulumi-lang-java="`0x`" pulumi-lang-hcl="`0x`">`0x`</span> prefix (for example <span pulumi-lang-nodejs="`0x005056`" pulumi-lang-dotnet="`0x005056`" pulumi-lang-go="`0x005056`" pulumi-lang-python="`0x005056`" pulumi-lang-yaml="`0x005056`" pulumi-lang-java="`0x005056`" pulumi-lang-hcl="`0x005056`">`0x005056`</span>). Set to `""` to clear.
 	IeeeOui pulumi.StringPtrInput
-	// Name of the NVMe-oF subsystem.
+	// Name of the NVMe-oF subsystem. Renamed in place: the subsystem keeps its serial, subnqn, namespaces and host/port mappings.
 	Name pulumi.StringPtrInput
 	// Enable end-to-end data protection (PI) for this subsystem.
 	PiEnable pulumi.BoolPtrInput
@@ -99,7 +99,7 @@ type NvmetSubsysState struct {
 	QidMax pulumi.IntPtrInput
 	// Serial number assigned by TrueNAS.
 	Serial pulumi.StringPtrInput
-	// NVMe Qualified Name (NQN) for the subsystem. Derived by TrueNAS when unset.
+	// NVMe Qualified Name (NQN) for the subsystem. Left unset, TrueNAS derives `<basenqn>:<name>` at create time and keeps it afterwards (a rename does not change it). "" is rejected: the server never stores an empty NQN, it derives one instead.
 	Subnqn pulumi.StringPtrInput
 }
 
@@ -118,15 +118,15 @@ type nvmetSubsysArgs struct {
 	AllowAnyHost *bool `pulumi:"allowAnyHost"`
 	// Enable Asymmetric Namespace Access (ANA) for this subsystem.
 	Ana *bool `pulumi:"ana"`
-	// IEEE Organizationally Unique Identifier used when generating namespace identifiers.
+	// IEEE Organizationally Unique Identifier used when generating namespace identifiers, as hex with a <span pulumi-lang-nodejs="`0x`" pulumi-lang-dotnet="`0x`" pulumi-lang-go="`0x`" pulumi-lang-python="`0x`" pulumi-lang-yaml="`0x`" pulumi-lang-java="`0x`" pulumi-lang-hcl="`0x`">`0x`</span> prefix (for example <span pulumi-lang-nodejs="`0x005056`" pulumi-lang-dotnet="`0x005056`" pulumi-lang-go="`0x005056`" pulumi-lang-python="`0x005056`" pulumi-lang-yaml="`0x005056`" pulumi-lang-java="`0x005056`" pulumi-lang-hcl="`0x005056`">`0x005056`</span>). Set to `""` to clear.
 	IeeeOui *string `pulumi:"ieeeOui"`
-	// Name of the NVMe-oF subsystem.
+	// Name of the NVMe-oF subsystem. Renamed in place: the subsystem keeps its serial, subnqn, namespaces and host/port mappings.
 	Name string `pulumi:"name"`
 	// Enable end-to-end data protection (PI) for this subsystem.
 	PiEnable *bool `pulumi:"piEnable"`
 	// Maximum number of queues supported by this subsystem.
 	QidMax *int `pulumi:"qidMax"`
-	// NVMe Qualified Name (NQN) for the subsystem. Derived by TrueNAS when unset.
+	// NVMe Qualified Name (NQN) for the subsystem. Left unset, TrueNAS derives `<basenqn>:<name>` at create time and keeps it afterwards (a rename does not change it). "" is rejected: the server never stores an empty NQN, it derives one instead.
 	Subnqn *string `pulumi:"subnqn"`
 }
 
@@ -136,15 +136,15 @@ type NvmetSubsysArgs struct {
 	AllowAnyHost pulumi.BoolPtrInput
 	// Enable Asymmetric Namespace Access (ANA) for this subsystem.
 	Ana pulumi.BoolPtrInput
-	// IEEE Organizationally Unique Identifier used when generating namespace identifiers.
+	// IEEE Organizationally Unique Identifier used when generating namespace identifiers, as hex with a <span pulumi-lang-nodejs="`0x`" pulumi-lang-dotnet="`0x`" pulumi-lang-go="`0x`" pulumi-lang-python="`0x`" pulumi-lang-yaml="`0x`" pulumi-lang-java="`0x`" pulumi-lang-hcl="`0x`">`0x`</span> prefix (for example <span pulumi-lang-nodejs="`0x005056`" pulumi-lang-dotnet="`0x005056`" pulumi-lang-go="`0x005056`" pulumi-lang-python="`0x005056`" pulumi-lang-yaml="`0x005056`" pulumi-lang-java="`0x005056`" pulumi-lang-hcl="`0x005056`">`0x005056`</span>). Set to `""` to clear.
 	IeeeOui pulumi.StringPtrInput
-	// Name of the NVMe-oF subsystem.
+	// Name of the NVMe-oF subsystem. Renamed in place: the subsystem keeps its serial, subnqn, namespaces and host/port mappings.
 	Name pulumi.StringInput
 	// Enable end-to-end data protection (PI) for this subsystem.
 	PiEnable pulumi.BoolPtrInput
 	// Maximum number of queues supported by this subsystem.
 	QidMax pulumi.IntPtrInput
-	// NVMe Qualified Name (NQN) for the subsystem. Derived by TrueNAS when unset.
+	// NVMe Qualified Name (NQN) for the subsystem. Left unset, TrueNAS derives `<basenqn>:<name>` at create time and keeps it afterwards (a rename does not change it). "" is rejected: the server never stores an empty NQN, it derives one instead.
 	Subnqn pulumi.StringPtrInput
 }
 
@@ -245,12 +245,12 @@ func (o NvmetSubsysOutput) Ana() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NvmetSubsys) pulumi.BoolOutput { return v.Ana }).(pulumi.BoolOutput)
 }
 
-// IEEE Organizationally Unique Identifier used when generating namespace identifiers.
+// IEEE Organizationally Unique Identifier used when generating namespace identifiers, as hex with a <span pulumi-lang-nodejs="`0x`" pulumi-lang-dotnet="`0x`" pulumi-lang-go="`0x`" pulumi-lang-python="`0x`" pulumi-lang-yaml="`0x`" pulumi-lang-java="`0x`" pulumi-lang-hcl="`0x`">`0x`</span> prefix (for example <span pulumi-lang-nodejs="`0x005056`" pulumi-lang-dotnet="`0x005056`" pulumi-lang-go="`0x005056`" pulumi-lang-python="`0x005056`" pulumi-lang-yaml="`0x005056`" pulumi-lang-java="`0x005056`" pulumi-lang-hcl="`0x005056`">`0x005056`</span>). Set to `""` to clear.
 func (o NvmetSubsysOutput) IeeeOui() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetSubsys) pulumi.StringOutput { return v.IeeeOui }).(pulumi.StringOutput)
 }
 
-// Name of the NVMe-oF subsystem.
+// Name of the NVMe-oF subsystem. Renamed in place: the subsystem keeps its serial, subnqn, namespaces and host/port mappings.
 func (o NvmetSubsysOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetSubsys) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
@@ -270,7 +270,7 @@ func (o NvmetSubsysOutput) Serial() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetSubsys) pulumi.StringOutput { return v.Serial }).(pulumi.StringOutput)
 }
 
-// NVMe Qualified Name (NQN) for the subsystem. Derived by TrueNAS when unset.
+// NVMe Qualified Name (NQN) for the subsystem. Left unset, TrueNAS derives `<basenqn>:<name>` at create time and keeps it afterwards (a rename does not change it). "" is rejected: the server never stores an empty NQN, it derives one instead.
 func (o NvmetSubsysOutput) Subnqn() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetSubsys) pulumi.StringOutput { return v.Subnqn }).(pulumi.StringOutput)
 }

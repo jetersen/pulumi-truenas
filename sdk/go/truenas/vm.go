@@ -15,7 +15,7 @@ import (
 type Vm struct {
 	pulumi.CustomResourceState
 
-	// Guest CPU architecture. Empty/unset uses the host architecture.
+	// Guest CPU architecture; cleared means the host architecture. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	ArchType pulumi.StringOutput `pulumi:"archType"`
 	// Start this VM automatically at boot.
 	Autostart pulumi.BoolOutput `pulumi:"autostart"`
@@ -23,15 +23,15 @@ type Vm struct {
 	Bootloader pulumi.StringOutput `pulumi:"bootloader"`
 	// OVMF firmware image to use (UEFI bootloader). Empty/unset uses the default. Create-only: changing it recreates the VM.
 	BootloaderOvmf pulumi.StringOutput `pulumi:"bootloaderOvmf"`
-	// Extra command-line arguments passed to the VM process.
+	// Extra command-line arguments passed to the VM process. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CommandLineArgs pulumi.StringOutput `pulumi:"commandLineArgs"`
 	// Number of cores per virtual CPU.
 	Cores pulumi.IntOutput `pulumi:"cores"`
 	// CPU mode: CUSTOM, HOST-MODEL, HOST-PASSTHROUGH.
 	CpuMode pulumi.StringOutput `pulumi:"cpuMode"`
-	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM ("" = unset).
+	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CpuModel pulumi.StringOutput `pulumi:"cpuModel"`
-	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning.
+	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Cpuset pulumi.StringOutput `pulumi:"cpuset"`
 	// Optional VM description.
 	Description pulumi.StringOutput `pulumi:"description"`
@@ -43,19 +43,21 @@ type Vm struct {
 	HideFromMsr pulumi.BoolOutput `pulumi:"hideFromMsr"`
 	// Enable Hyper-V enlightenments for Windows guests.
 	HypervEnlightenments pulumi.BoolOutput `pulumi:"hypervEnlightenments"`
-	// QEMU machine type, e.g. "q35" or "i440fx". Empty/unset uses the TrueNAS default.
+	// QEMU machine type, e.g. "q35" or "i440fx"; cleared means the hypervisor default. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	MachineType pulumi.StringOutput `pulumi:"machineType"`
-	// Memory allocated to the VM, in bytes.
+	// Memory allocated to the VM, in MiB (mebibytes): 4096 is 4 GiB.
 	Memory pulumi.IntOutput `pulumi:"memory"`
-	// Minimum memory for ballooning, in bytes (0 = unset).
+	// Minimum memory for ballooning, in MiB (mebibytes). Set to 0 to clear it (no ballooning); removing the attribute leaves the current value unchanged.
 	MinMemory pulumi.IntOutput `pulumi:"minMemory"`
 	// VM name.
 	Name pulumi.StringOutput `pulumi:"name"`
-	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1".
+	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1". Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Nodeset pulumi.StringOutput `pulumi:"nodeset"`
 	// Pin the VM's vCPUs to the physical CPUs given in cpuset.
 	PinVcpus pulumi.BoolOutput `pulumi:"pinVcpus"`
-	// Whether the VM is currently running. Set to true to start, false to stop.
+	// When true, a change to the VM's settings (memory, CPUs, cpu_mode, devices are not covered) restarts a running VM (vm.restart) so the change takes effect now; TrueNAS otherwise applies it at the guest's next start. Default false: the VM keeps running on its old settings. Never sent to the API.
+	RestartOnUpdate pulumi.BoolPtrOutput `pulumi:"restartOnUpdate"`
+	// Whether the VM is currently running. Set to true to start, false to stop. Left unset, the provider does not manage the power state: use that with truenas_vm_power, which can be ordered after the VM's<span pulumi-lang-nodejs=" truenas.VmDevice " pulumi-lang-dotnet=" truenas.VmDevice " pulumi-lang-go=" VmDevice " pulumi-lang-python=" VmDevice " pulumi-lang-yaml=" truenas.VmDevice " pulumi-lang-java=" truenas.VmDevice " pulumi-lang-hcl=" truenas_vm_device "> truenas.VmDevice </span>resources so a new VM boots with its disks and NICs attached.
 	Running pulumi.BoolOutput `pulumi:"running"`
 	// Seconds to wait for a graceful shutdown before forcing it.
 	ShutdownTimeout pulumi.IntOutput `pulumi:"shutdownTimeout"`
@@ -109,7 +111,7 @@ func GetVm(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering Vm resources.
 type vmState struct {
-	// Guest CPU architecture. Empty/unset uses the host architecture.
+	// Guest CPU architecture; cleared means the host architecture. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	ArchType *string `pulumi:"archType"`
 	// Start this VM automatically at boot.
 	Autostart *bool `pulumi:"autostart"`
@@ -117,15 +119,15 @@ type vmState struct {
 	Bootloader *string `pulumi:"bootloader"`
 	// OVMF firmware image to use (UEFI bootloader). Empty/unset uses the default. Create-only: changing it recreates the VM.
 	BootloaderOvmf *string `pulumi:"bootloaderOvmf"`
-	// Extra command-line arguments passed to the VM process.
+	// Extra command-line arguments passed to the VM process. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CommandLineArgs *string `pulumi:"commandLineArgs"`
 	// Number of cores per virtual CPU.
 	Cores *int `pulumi:"cores"`
 	// CPU mode: CUSTOM, HOST-MODEL, HOST-PASSTHROUGH.
 	CpuMode *string `pulumi:"cpuMode"`
-	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM ("" = unset).
+	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CpuModel *string `pulumi:"cpuModel"`
-	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning.
+	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Cpuset *string `pulumi:"cpuset"`
 	// Optional VM description.
 	Description *string `pulumi:"description"`
@@ -137,19 +139,21 @@ type vmState struct {
 	HideFromMsr *bool `pulumi:"hideFromMsr"`
 	// Enable Hyper-V enlightenments for Windows guests.
 	HypervEnlightenments *bool `pulumi:"hypervEnlightenments"`
-	// QEMU machine type, e.g. "q35" or "i440fx". Empty/unset uses the TrueNAS default.
+	// QEMU machine type, e.g. "q35" or "i440fx"; cleared means the hypervisor default. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	MachineType *string `pulumi:"machineType"`
-	// Memory allocated to the VM, in bytes.
+	// Memory allocated to the VM, in MiB (mebibytes): 4096 is 4 GiB.
 	Memory *int `pulumi:"memory"`
-	// Minimum memory for ballooning, in bytes (0 = unset).
+	// Minimum memory for ballooning, in MiB (mebibytes). Set to 0 to clear it (no ballooning); removing the attribute leaves the current value unchanged.
 	MinMemory *int `pulumi:"minMemory"`
 	// VM name.
 	Name *string `pulumi:"name"`
-	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1".
+	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1". Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Nodeset *string `pulumi:"nodeset"`
 	// Pin the VM's vCPUs to the physical CPUs given in cpuset.
 	PinVcpus *bool `pulumi:"pinVcpus"`
-	// Whether the VM is currently running. Set to true to start, false to stop.
+	// When true, a change to the VM's settings (memory, CPUs, cpu_mode, devices are not covered) restarts a running VM (vm.restart) so the change takes effect now; TrueNAS otherwise applies it at the guest's next start. Default false: the VM keeps running on its old settings. Never sent to the API.
+	RestartOnUpdate *bool `pulumi:"restartOnUpdate"`
+	// Whether the VM is currently running. Set to true to start, false to stop. Left unset, the provider does not manage the power state: use that with truenas_vm_power, which can be ordered after the VM's<span pulumi-lang-nodejs=" truenas.VmDevice " pulumi-lang-dotnet=" truenas.VmDevice " pulumi-lang-go=" VmDevice " pulumi-lang-python=" VmDevice " pulumi-lang-yaml=" truenas.VmDevice " pulumi-lang-java=" truenas.VmDevice " pulumi-lang-hcl=" truenas_vm_device "> truenas.VmDevice </span>resources so a new VM boots with its disks and NICs attached.
 	Running *bool `pulumi:"running"`
 	// Seconds to wait for a graceful shutdown before forcing it.
 	ShutdownTimeout *int `pulumi:"shutdownTimeout"`
@@ -168,7 +172,7 @@ type vmState struct {
 }
 
 type VmState struct {
-	// Guest CPU architecture. Empty/unset uses the host architecture.
+	// Guest CPU architecture; cleared means the host architecture. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	ArchType pulumi.StringPtrInput
 	// Start this VM automatically at boot.
 	Autostart pulumi.BoolPtrInput
@@ -176,15 +180,15 @@ type VmState struct {
 	Bootloader pulumi.StringPtrInput
 	// OVMF firmware image to use (UEFI bootloader). Empty/unset uses the default. Create-only: changing it recreates the VM.
 	BootloaderOvmf pulumi.StringPtrInput
-	// Extra command-line arguments passed to the VM process.
+	// Extra command-line arguments passed to the VM process. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CommandLineArgs pulumi.StringPtrInput
 	// Number of cores per virtual CPU.
 	Cores pulumi.IntPtrInput
 	// CPU mode: CUSTOM, HOST-MODEL, HOST-PASSTHROUGH.
 	CpuMode pulumi.StringPtrInput
-	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM ("" = unset).
+	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CpuModel pulumi.StringPtrInput
-	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning.
+	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Cpuset pulumi.StringPtrInput
 	// Optional VM description.
 	Description pulumi.StringPtrInput
@@ -196,19 +200,21 @@ type VmState struct {
 	HideFromMsr pulumi.BoolPtrInput
 	// Enable Hyper-V enlightenments for Windows guests.
 	HypervEnlightenments pulumi.BoolPtrInput
-	// QEMU machine type, e.g. "q35" or "i440fx". Empty/unset uses the TrueNAS default.
+	// QEMU machine type, e.g. "q35" or "i440fx"; cleared means the hypervisor default. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	MachineType pulumi.StringPtrInput
-	// Memory allocated to the VM, in bytes.
+	// Memory allocated to the VM, in MiB (mebibytes): 4096 is 4 GiB.
 	Memory pulumi.IntPtrInput
-	// Minimum memory for ballooning, in bytes (0 = unset).
+	// Minimum memory for ballooning, in MiB (mebibytes). Set to 0 to clear it (no ballooning); removing the attribute leaves the current value unchanged.
 	MinMemory pulumi.IntPtrInput
 	// VM name.
 	Name pulumi.StringPtrInput
-	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1".
+	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1". Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Nodeset pulumi.StringPtrInput
 	// Pin the VM's vCPUs to the physical CPUs given in cpuset.
 	PinVcpus pulumi.BoolPtrInput
-	// Whether the VM is currently running. Set to true to start, false to stop.
+	// When true, a change to the VM's settings (memory, CPUs, cpu_mode, devices are not covered) restarts a running VM (vm.restart) so the change takes effect now; TrueNAS otherwise applies it at the guest's next start. Default false: the VM keeps running on its old settings. Never sent to the API.
+	RestartOnUpdate pulumi.BoolPtrInput
+	// Whether the VM is currently running. Set to true to start, false to stop. Left unset, the provider does not manage the power state: use that with truenas_vm_power, which can be ordered after the VM's<span pulumi-lang-nodejs=" truenas.VmDevice " pulumi-lang-dotnet=" truenas.VmDevice " pulumi-lang-go=" VmDevice " pulumi-lang-python=" VmDevice " pulumi-lang-yaml=" truenas.VmDevice " pulumi-lang-java=" truenas.VmDevice " pulumi-lang-hcl=" truenas_vm_device "> truenas.VmDevice </span>resources so a new VM boots with its disks and NICs attached.
 	Running pulumi.BoolPtrInput
 	// Seconds to wait for a graceful shutdown before forcing it.
 	ShutdownTimeout pulumi.IntPtrInput
@@ -237,7 +243,7 @@ func VmExists(ctx *pulumi.Context,
 }
 
 type vmArgs struct {
-	// Guest CPU architecture. Empty/unset uses the host architecture.
+	// Guest CPU architecture; cleared means the host architecture. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	ArchType *string `pulumi:"archType"`
 	// Start this VM automatically at boot.
 	Autostart *bool `pulumi:"autostart"`
@@ -245,15 +251,15 @@ type vmArgs struct {
 	Bootloader *string `pulumi:"bootloader"`
 	// OVMF firmware image to use (UEFI bootloader). Empty/unset uses the default. Create-only: changing it recreates the VM.
 	BootloaderOvmf *string `pulumi:"bootloaderOvmf"`
-	// Extra command-line arguments passed to the VM process.
+	// Extra command-line arguments passed to the VM process. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CommandLineArgs *string `pulumi:"commandLineArgs"`
 	// Number of cores per virtual CPU.
 	Cores *int `pulumi:"cores"`
 	// CPU mode: CUSTOM, HOST-MODEL, HOST-PASSTHROUGH.
 	CpuMode *string `pulumi:"cpuMode"`
-	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM ("" = unset).
+	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CpuModel *string `pulumi:"cpuModel"`
-	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning.
+	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Cpuset *string `pulumi:"cpuset"`
 	// Optional VM description.
 	Description *string `pulumi:"description"`
@@ -265,19 +271,21 @@ type vmArgs struct {
 	HideFromMsr *bool `pulumi:"hideFromMsr"`
 	// Enable Hyper-V enlightenments for Windows guests.
 	HypervEnlightenments *bool `pulumi:"hypervEnlightenments"`
-	// QEMU machine type, e.g. "q35" or "i440fx". Empty/unset uses the TrueNAS default.
+	// QEMU machine type, e.g. "q35" or "i440fx"; cleared means the hypervisor default. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	MachineType *string `pulumi:"machineType"`
-	// Memory allocated to the VM, in bytes.
+	// Memory allocated to the VM, in MiB (mebibytes): 4096 is 4 GiB.
 	Memory int `pulumi:"memory"`
-	// Minimum memory for ballooning, in bytes (0 = unset).
+	// Minimum memory for ballooning, in MiB (mebibytes). Set to 0 to clear it (no ballooning); removing the attribute leaves the current value unchanged.
 	MinMemory *int `pulumi:"minMemory"`
 	// VM name.
 	Name string `pulumi:"name"`
-	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1".
+	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1". Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Nodeset *string `pulumi:"nodeset"`
 	// Pin the VM's vCPUs to the physical CPUs given in cpuset.
 	PinVcpus *bool `pulumi:"pinVcpus"`
-	// Whether the VM is currently running. Set to true to start, false to stop.
+	// When true, a change to the VM's settings (memory, CPUs, cpu_mode, devices are not covered) restarts a running VM (vm.restart) so the change takes effect now; TrueNAS otherwise applies it at the guest's next start. Default false: the VM keeps running on its old settings. Never sent to the API.
+	RestartOnUpdate *bool `pulumi:"restartOnUpdate"`
+	// Whether the VM is currently running. Set to true to start, false to stop. Left unset, the provider does not manage the power state: use that with truenas_vm_power, which can be ordered after the VM's<span pulumi-lang-nodejs=" truenas.VmDevice " pulumi-lang-dotnet=" truenas.VmDevice " pulumi-lang-go=" VmDevice " pulumi-lang-python=" VmDevice " pulumi-lang-yaml=" truenas.VmDevice " pulumi-lang-java=" truenas.VmDevice " pulumi-lang-hcl=" truenas_vm_device "> truenas.VmDevice </span>resources so a new VM boots with its disks and NICs attached.
 	Running *bool `pulumi:"running"`
 	// Seconds to wait for a graceful shutdown before forcing it.
 	ShutdownTimeout *int `pulumi:"shutdownTimeout"`
@@ -295,7 +303,7 @@ type vmArgs struct {
 
 // The set of arguments for constructing a Vm resource.
 type VmArgs struct {
-	// Guest CPU architecture. Empty/unset uses the host architecture.
+	// Guest CPU architecture; cleared means the host architecture. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	ArchType pulumi.StringPtrInput
 	// Start this VM automatically at boot.
 	Autostart pulumi.BoolPtrInput
@@ -303,15 +311,15 @@ type VmArgs struct {
 	Bootloader pulumi.StringPtrInput
 	// OVMF firmware image to use (UEFI bootloader). Empty/unset uses the default. Create-only: changing it recreates the VM.
 	BootloaderOvmf pulumi.StringPtrInput
-	// Extra command-line arguments passed to the VM process.
+	// Extra command-line arguments passed to the VM process. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CommandLineArgs pulumi.StringPtrInput
 	// Number of cores per virtual CPU.
 	Cores pulumi.IntPtrInput
 	// CPU mode: CUSTOM, HOST-MODEL, HOST-PASSTHROUGH.
 	CpuMode pulumi.StringPtrInput
-	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM ("" = unset).
+	// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	CpuModel pulumi.StringPtrInput
-	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning.
+	// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Cpuset pulumi.StringPtrInput
 	// Optional VM description.
 	Description pulumi.StringPtrInput
@@ -323,19 +331,21 @@ type VmArgs struct {
 	HideFromMsr pulumi.BoolPtrInput
 	// Enable Hyper-V enlightenments for Windows guests.
 	HypervEnlightenments pulumi.BoolPtrInput
-	// QEMU machine type, e.g. "q35" or "i440fx". Empty/unset uses the TrueNAS default.
+	// QEMU machine type, e.g. "q35" or "i440fx"; cleared means the hypervisor default. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	MachineType pulumi.StringPtrInput
-	// Memory allocated to the VM, in bytes.
+	// Memory allocated to the VM, in MiB (mebibytes): 4096 is 4 GiB.
 	Memory pulumi.IntInput
-	// Minimum memory for ballooning, in bytes (0 = unset).
+	// Minimum memory for ballooning, in MiB (mebibytes). Set to 0 to clear it (no ballooning); removing the attribute leaves the current value unchanged.
 	MinMemory pulumi.IntPtrInput
 	// VM name.
 	Name pulumi.StringInput
-	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1".
+	// Host NUMA nodes to pin the VM's memory to, e.g. "0-1". Set to "" to clear it; removing the attribute leaves the current value unchanged.
 	Nodeset pulumi.StringPtrInput
 	// Pin the VM's vCPUs to the physical CPUs given in cpuset.
 	PinVcpus pulumi.BoolPtrInput
-	// Whether the VM is currently running. Set to true to start, false to stop.
+	// When true, a change to the VM's settings (memory, CPUs, cpu_mode, devices are not covered) restarts a running VM (vm.restart) so the change takes effect now; TrueNAS otherwise applies it at the guest's next start. Default false: the VM keeps running on its old settings. Never sent to the API.
+	RestartOnUpdate pulumi.BoolPtrInput
+	// Whether the VM is currently running. Set to true to start, false to stop. Left unset, the provider does not manage the power state: use that with truenas_vm_power, which can be ordered after the VM's<span pulumi-lang-nodejs=" truenas.VmDevice " pulumi-lang-dotnet=" truenas.VmDevice " pulumi-lang-go=" VmDevice " pulumi-lang-python=" VmDevice " pulumi-lang-yaml=" truenas.VmDevice " pulumi-lang-java=" truenas.VmDevice " pulumi-lang-hcl=" truenas_vm_device "> truenas.VmDevice </span>resources so a new VM boots with its disks and NICs attached.
 	Running pulumi.BoolPtrInput
 	// Seconds to wait for a graceful shutdown before forcing it.
 	ShutdownTimeout pulumi.IntPtrInput
@@ -438,7 +448,7 @@ func (o VmOutput) ToVmOutputWithContext(ctx context.Context) VmOutput {
 	return o
 }
 
-// Guest CPU architecture. Empty/unset uses the host architecture.
+// Guest CPU architecture; cleared means the host architecture. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 func (o VmOutput) ArchType() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.ArchType }).(pulumi.StringOutput)
 }
@@ -458,7 +468,7 @@ func (o VmOutput) BootloaderOvmf() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.BootloaderOvmf }).(pulumi.StringOutput)
 }
 
-// Extra command-line arguments passed to the VM process.
+// Extra command-line arguments passed to the VM process. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 func (o VmOutput) CommandLineArgs() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.CommandLineArgs }).(pulumi.StringOutput)
 }
@@ -473,12 +483,12 @@ func (o VmOutput) CpuMode() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.CpuMode }).(pulumi.StringOutput)
 }
 
-// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM ("" = unset).
+// Custom CPU model, applicable when<span pulumi-lang-nodejs=" cpuMode " pulumi-lang-dotnet=" CpuMode " pulumi-lang-go=" cpuMode " pulumi-lang-python=" cpu_mode " pulumi-lang-yaml=" cpuMode " pulumi-lang-java=" cpuMode " pulumi-lang-hcl=" cpu_mode "> cpuMode </span>is CUSTOM. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 func (o VmOutput) CpuModel() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.CpuModel }).(pulumi.StringOutput)
 }
 
-// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning.
+// Physical host CPUs to pin the VM to, e.g. "0-3" or "0,2,4". Requires<span pulumi-lang-nodejs=" pinVcpus " pulumi-lang-dotnet=" PinVcpus " pulumi-lang-go=" pinVcpus " pulumi-lang-python=" pin_vcpus " pulumi-lang-yaml=" pinVcpus " pulumi-lang-java=" pinVcpus " pulumi-lang-hcl=" pin_vcpus "> pinVcpus </span>for vCPU pinning. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 func (o VmOutput) Cpuset() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.Cpuset }).(pulumi.StringOutput)
 }
@@ -508,17 +518,17 @@ func (o VmOutput) HypervEnlightenments() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Vm) pulumi.BoolOutput { return v.HypervEnlightenments }).(pulumi.BoolOutput)
 }
 
-// QEMU machine type, e.g. "q35" or "i440fx". Empty/unset uses the TrueNAS default.
+// QEMU machine type, e.g. "q35" or "i440fx"; cleared means the hypervisor default. Set to "" to clear it; removing the attribute leaves the current value unchanged.
 func (o VmOutput) MachineType() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.MachineType }).(pulumi.StringOutput)
 }
 
-// Memory allocated to the VM, in bytes.
+// Memory allocated to the VM, in MiB (mebibytes): 4096 is 4 GiB.
 func (o VmOutput) Memory() pulumi.IntOutput {
 	return o.ApplyT(func(v *Vm) pulumi.IntOutput { return v.Memory }).(pulumi.IntOutput)
 }
 
-// Minimum memory for ballooning, in bytes (0 = unset).
+// Minimum memory for ballooning, in MiB (mebibytes). Set to 0 to clear it (no ballooning); removing the attribute leaves the current value unchanged.
 func (o VmOutput) MinMemory() pulumi.IntOutput {
 	return o.ApplyT(func(v *Vm) pulumi.IntOutput { return v.MinMemory }).(pulumi.IntOutput)
 }
@@ -528,7 +538,7 @@ func (o VmOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
 
-// Host NUMA nodes to pin the VM's memory to, e.g. "0-1".
+// Host NUMA nodes to pin the VM's memory to, e.g. "0-1". Set to "" to clear it; removing the attribute leaves the current value unchanged.
 func (o VmOutput) Nodeset() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vm) pulumi.StringOutput { return v.Nodeset }).(pulumi.StringOutput)
 }
@@ -538,7 +548,12 @@ func (o VmOutput) PinVcpus() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Vm) pulumi.BoolOutput { return v.PinVcpus }).(pulumi.BoolOutput)
 }
 
-// Whether the VM is currently running. Set to true to start, false to stop.
+// When true, a change to the VM's settings (memory, CPUs, cpu_mode, devices are not covered) restarts a running VM (vm.restart) so the change takes effect now; TrueNAS otherwise applies it at the guest's next start. Default false: the VM keeps running on its old settings. Never sent to the API.
+func (o VmOutput) RestartOnUpdate() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Vm) pulumi.BoolPtrOutput { return v.RestartOnUpdate }).(pulumi.BoolPtrOutput)
+}
+
+// Whether the VM is currently running. Set to true to start, false to stop. Left unset, the provider does not manage the power state: use that with truenas_vm_power, which can be ordered after the VM's<span pulumi-lang-nodejs=" truenas.VmDevice " pulumi-lang-dotnet=" truenas.VmDevice " pulumi-lang-go=" VmDevice " pulumi-lang-python=" VmDevice " pulumi-lang-yaml=" truenas.VmDevice " pulumi-lang-java=" truenas.VmDevice " pulumi-lang-hcl=" truenas_vm_device "> truenas.VmDevice </span>resources so a new VM boots with its disks and NICs attached.
 func (o VmOutput) Running() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Vm) pulumi.BoolOutput { return v.Running }).(pulumi.BoolOutput)
 }

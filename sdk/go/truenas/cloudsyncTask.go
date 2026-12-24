@@ -33,14 +33,16 @@ type CloudsyncTask struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password for client-side encryption. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Password for client-side encryption. Write-only: never stored in Terraform state or read back; to change it, also bump encryption_wo_version. Requires Terraform >= 1.11.
 	EncryptionPassword pulumi.StringPtrOutput `pulumi:"encryptionPassword"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Salt for client-side encryption key derivation. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
-	EncryptionSalt pulumi.StringPtrOutput   `pulumi:"encryptionSalt"`
-	Excludes       pulumi.StringArrayOutput `pulumi:"excludes"`
+	EncryptionSalt pulumi.StringPtrOutput `pulumi:"encryptionSalt"`
+	// Version trigger for<span pulumi-lang-nodejs=" encryptionPassword " pulumi-lang-dotnet=" EncryptionPassword " pulumi-lang-go=" encryptionPassword " pulumi-lang-python=" encryption_password " pulumi-lang-yaml=" encryptionPassword " pulumi-lang-java=" encryptionPassword " pulumi-lang-hcl=" encryption_password "> encryptionPassword </span>and encryption_salt. They are write-only, so changing them alone is not a change Terraform can see; bump this to send the new values. They are sent on create and, after that, only when this integer changes or <span pulumi-lang-nodejs="`encryption`" pulumi-lang-dotnet="`Encryption`" pulumi-lang-go="`encryption`" pulumi-lang-python="`encryption`" pulumi-lang-yaml="`encryption`" pulumi-lang-java="`encryption`" pulumi-lang-hcl="`encryption`">`encryption`</span> is turned on; other updates leave the stored values alone.
+	EncryptionWoVersion pulumi.IntPtrOutput      `pulumi:"encryptionWoVersion"`
+	Excludes            pulumi.StringArrayOutput `pulumi:"excludes"`
 	// Also encrypt file and directory names (only meaningful when encryption is enabled).
 	FilenameEncryption pulumi.BoolOutput `pulumi:"filenameEncryption"`
 	// Follow symbolic links and sync the files they point to.
@@ -136,12 +138,14 @@ type cloudsyncTaskState struct {
 	// Encrypt file contents before uploading (rclone crypt). Requires encryption_password.
 	Encryption *bool `pulumi:"encryption"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password for client-side encryption. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Password for client-side encryption. Write-only: never stored in Terraform state or read back; to change it, also bump encryption_wo_version. Requires Terraform >= 1.11.
 	EncryptionPassword *string `pulumi:"encryptionPassword"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Salt for client-side encryption key derivation. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
-	EncryptionSalt *string  `pulumi:"encryptionSalt"`
-	Excludes       []string `pulumi:"excludes"`
+	EncryptionSalt *string `pulumi:"encryptionSalt"`
+	// Version trigger for<span pulumi-lang-nodejs=" encryptionPassword " pulumi-lang-dotnet=" EncryptionPassword " pulumi-lang-go=" encryptionPassword " pulumi-lang-python=" encryption_password " pulumi-lang-yaml=" encryptionPassword " pulumi-lang-java=" encryptionPassword " pulumi-lang-hcl=" encryption_password "> encryptionPassword </span>and encryption_salt. They are write-only, so changing them alone is not a change Terraform can see; bump this to send the new values. They are sent on create and, after that, only when this integer changes or <span pulumi-lang-nodejs="`encryption`" pulumi-lang-dotnet="`Encryption`" pulumi-lang-go="`encryption`" pulumi-lang-python="`encryption`" pulumi-lang-yaml="`encryption`" pulumi-lang-java="`encryption`" pulumi-lang-hcl="`encryption`">`encryption`</span> is turned on; other updates leave the stored values alone.
+	EncryptionWoVersion *int     `pulumi:"encryptionWoVersion"`
+	Excludes            []string `pulumi:"excludes"`
 	// Also encrypt file and directory names (only meaningful when encryption is enabled).
 	FilenameEncryption *bool `pulumi:"filenameEncryption"`
 	// Follow symbolic links and sync the files they point to.
@@ -176,12 +180,14 @@ type CloudsyncTaskState struct {
 	// Encrypt file contents before uploading (rclone crypt). Requires encryption_password.
 	Encryption pulumi.BoolPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password for client-side encryption. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Password for client-side encryption. Write-only: never stored in Terraform state or read back; to change it, also bump encryption_wo_version. Requires Terraform >= 1.11.
 	EncryptionPassword pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Salt for client-side encryption key derivation. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
 	EncryptionSalt pulumi.StringPtrInput
-	Excludes       pulumi.StringArrayInput
+	// Version trigger for<span pulumi-lang-nodejs=" encryptionPassword " pulumi-lang-dotnet=" EncryptionPassword " pulumi-lang-go=" encryptionPassword " pulumi-lang-python=" encryption_password " pulumi-lang-yaml=" encryptionPassword " pulumi-lang-java=" encryptionPassword " pulumi-lang-hcl=" encryption_password "> encryptionPassword </span>and encryption_salt. They are write-only, so changing them alone is not a change Terraform can see; bump this to send the new values. They are sent on create and, after that, only when this integer changes or <span pulumi-lang-nodejs="`encryption`" pulumi-lang-dotnet="`Encryption`" pulumi-lang-go="`encryption`" pulumi-lang-python="`encryption`" pulumi-lang-yaml="`encryption`" pulumi-lang-java="`encryption`" pulumi-lang-hcl="`encryption`">`encryption`</span> is turned on; other updates leave the stored values alone.
+	EncryptionWoVersion pulumi.IntPtrInput
+	Excludes            pulumi.StringArrayInput
 	// Also encrypt file and directory names (only meaningful when encryption is enabled).
 	FilenameEncryption pulumi.BoolPtrInput
 	// Follow symbolic links and sync the files they point to.
@@ -228,14 +234,16 @@ type cloudsyncTaskArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password for client-side encryption. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Password for client-side encryption. Write-only: never stored in Terraform state or read back; to change it, also bump encryption_wo_version. Requires Terraform >= 1.11.
 	EncryptionPassword *string `pulumi:"encryptionPassword"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Salt for client-side encryption key derivation. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
-	EncryptionSalt *string  `pulumi:"encryptionSalt"`
-	Excludes       []string `pulumi:"excludes"`
+	EncryptionSalt *string `pulumi:"encryptionSalt"`
+	// Version trigger for<span pulumi-lang-nodejs=" encryptionPassword " pulumi-lang-dotnet=" EncryptionPassword " pulumi-lang-go=" encryptionPassword " pulumi-lang-python=" encryption_password " pulumi-lang-yaml=" encryptionPassword " pulumi-lang-java=" encryptionPassword " pulumi-lang-hcl=" encryption_password "> encryptionPassword </span>and encryption_salt. They are write-only, so changing them alone is not a change Terraform can see; bump this to send the new values. They are sent on create and, after that, only when this integer changes or <span pulumi-lang-nodejs="`encryption`" pulumi-lang-dotnet="`Encryption`" pulumi-lang-go="`encryption`" pulumi-lang-python="`encryption`" pulumi-lang-yaml="`encryption`" pulumi-lang-java="`encryption`" pulumi-lang-hcl="`encryption`">`encryption`</span> is turned on; other updates leave the stored values alone.
+	EncryptionWoVersion *int     `pulumi:"encryptionWoVersion"`
+	Excludes            []string `pulumi:"excludes"`
 	// Also encrypt file and directory names (only meaningful when encryption is enabled).
 	FilenameEncryption *bool `pulumi:"filenameEncryption"`
 	// Follow symbolic links and sync the files they point to.
@@ -273,14 +281,16 @@ type CloudsyncTaskArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// Password for client-side encryption. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+	// Password for client-side encryption. Write-only: never stored in Terraform state or read back; to change it, also bump encryption_wo_version. Requires Terraform >= 1.11.
 	EncryptionPassword pulumi.StringPtrInput
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Salt for client-side encryption key derivation. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
 	EncryptionSalt pulumi.StringPtrInput
-	Excludes       pulumi.StringArrayInput
+	// Version trigger for<span pulumi-lang-nodejs=" encryptionPassword " pulumi-lang-dotnet=" EncryptionPassword " pulumi-lang-go=" encryptionPassword " pulumi-lang-python=" encryption_password " pulumi-lang-yaml=" encryptionPassword " pulumi-lang-java=" encryptionPassword " pulumi-lang-hcl=" encryption_password "> encryptionPassword </span>and encryption_salt. They are write-only, so changing them alone is not a change Terraform can see; bump this to send the new values. They are sent on create and, after that, only when this integer changes or <span pulumi-lang-nodejs="`encryption`" pulumi-lang-dotnet="`Encryption`" pulumi-lang-go="`encryption`" pulumi-lang-python="`encryption`" pulumi-lang-yaml="`encryption`" pulumi-lang-java="`encryption`" pulumi-lang-hcl="`encryption`">`encryption`</span> is turned on; other updates leave the stored values alone.
+	EncryptionWoVersion pulumi.IntPtrInput
+	Excludes            pulumi.StringArrayInput
 	// Also encrypt file and directory names (only meaningful when encryption is enabled).
 	FilenameEncryption pulumi.BoolPtrInput
 	// Follow symbolic links and sync the files they point to.
@@ -427,7 +437,7 @@ func (o CloudsyncTaskOutput) Encryption() pulumi.BoolOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// Password for client-side encryption. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
+// Password for client-side encryption. Write-only: never stored in Terraform state or read back; to change it, also bump encryption_wo_version. Requires Terraform >= 1.11.
 func (o CloudsyncTaskOutput) EncryptionPassword() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *CloudsyncTask) pulumi.StringPtrOutput { return v.EncryptionPassword }).(pulumi.StringPtrOutput)
 }
@@ -438,6 +448,11 @@ func (o CloudsyncTaskOutput) EncryptionPassword() pulumi.StringPtrOutput {
 // Salt for client-side encryption key derivation. Write-only: never stored in Terraform state or read back. Requires Terraform >= 1.11.
 func (o CloudsyncTaskOutput) EncryptionSalt() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *CloudsyncTask) pulumi.StringPtrOutput { return v.EncryptionSalt }).(pulumi.StringPtrOutput)
+}
+
+// Version trigger for<span pulumi-lang-nodejs=" encryptionPassword " pulumi-lang-dotnet=" EncryptionPassword " pulumi-lang-go=" encryptionPassword " pulumi-lang-python=" encryption_password " pulumi-lang-yaml=" encryptionPassword " pulumi-lang-java=" encryptionPassword " pulumi-lang-hcl=" encryption_password "> encryptionPassword </span>and encryption_salt. They are write-only, so changing them alone is not a change Terraform can see; bump this to send the new values. They are sent on create and, after that, only when this integer changes or <span pulumi-lang-nodejs="`encryption`" pulumi-lang-dotnet="`Encryption`" pulumi-lang-go="`encryption`" pulumi-lang-python="`encryption`" pulumi-lang-yaml="`encryption`" pulumi-lang-java="`encryption`" pulumi-lang-hcl="`encryption`">`encryption`</span> is turned on; other updates leave the stored values alone.
+func (o CloudsyncTaskOutput) EncryptionWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *CloudsyncTask) pulumi.IntPtrOutput { return v.EncryptionWoVersion }).(pulumi.IntPtrOutput)
 }
 
 func (o CloudsyncTaskOutput) Excludes() pulumi.StringArrayOutput {
