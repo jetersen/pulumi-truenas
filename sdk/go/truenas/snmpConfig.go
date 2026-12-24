@@ -179,6 +179,12 @@ func (SnmpConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*snmpConfigState)(nil)).Elem()
 }
 
+// SnmpConfigExists checks whether an existing SnmpConfig resource with the given ID exists.
+func SnmpConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SnmpConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/snmpConfig:SnmpConfig", id, state, "", opts...)
+}
+
 type snmpConfigArgs struct {
 	// SNMP community string. Stored in state (read back unmasked from TrueNAS). Use<span pulumi-lang-nodejs=" communityWo " pulumi-lang-dotnet=" CommunityWo " pulumi-lang-go=" communityWo " pulumi-lang-python=" community_wo " pulumi-lang-yaml=" communityWo " pulumi-lang-java=" communityWo " pulumi-lang-hcl=" community_wo "> communityWo </span>to keep it out of state.
 	Community *string `pulumi:"community"`

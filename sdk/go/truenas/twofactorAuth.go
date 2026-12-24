@@ -73,6 +73,12 @@ func (TwofactorAuthState) ElementType() reflect.Type {
 	return reflect.TypeOf((*twofactorAuthState)(nil)).Elem()
 }
 
+// TwofactorAuthExists checks whether an existing TwofactorAuth resource with the given ID exists.
+func TwofactorAuthExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *TwofactorAuthState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/twofactorAuth:TwofactorAuth", id, state, "", opts...)
+}
+
 type twofactorAuthArgs struct {
 	// Whether two-factor authentication is enabled system-wide. Does not affect API-key authentication (verified live: a fresh API-key connection continues to authenticate normally with this enabled).
 	Enabled *bool `pulumi:"enabled"`

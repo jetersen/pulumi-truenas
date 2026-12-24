@@ -194,6 +194,12 @@ func (SmbShareState) ElementType() reflect.Type {
 	return reflect.TypeOf((*smbShareState)(nil)).Elem()
 }
 
+// SmbShareExists checks whether an existing SmbShare resource with the given ID exists.
+func SmbShareExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SmbShareState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/smbShare:SmbShare", id, state, "", opts...)
+}
+
 type smbShareArgs struct {
 	// Enable Access-Based Enumeration. Sent to TrueNAS 26.0 as the top-level <span pulumi-lang-nodejs="`accessBasedShareEnumeration`" pulumi-lang-dotnet="`AccessBasedShareEnumeration`" pulumi-lang-go="`accessBasedShareEnumeration`" pulumi-lang-python="`access_based_share_enumeration`" pulumi-lang-yaml="`accessBasedShareEnumeration`" pulumi-lang-java="`accessBasedShareEnumeration`" pulumi-lang-hcl="`access_based_share_enumeration`">`accessBasedShareEnumeration`</span> field (renamed from <span pulumi-lang-nodejs="`abe`" pulumi-lang-dotnet="`Abe`" pulumi-lang-go="`abe`" pulumi-lang-python="`abe`" pulumi-lang-yaml="`abe`" pulumi-lang-java="`abe`" pulumi-lang-hcl="`abe`">`abe`</span> on the wire; the Terraform attribute name is unchanged for backward compatibility).
 	Abe *bool `pulumi:"abe"`

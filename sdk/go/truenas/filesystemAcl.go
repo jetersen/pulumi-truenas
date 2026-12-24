@@ -104,6 +104,12 @@ func (FilesystemAclState) ElementType() reflect.Type {
 	return reflect.TypeOf((*filesystemAclState)(nil)).Elem()
 }
 
+// FilesystemAclExists checks whether an existing FilesystemAcl resource with the given ID exists.
+func FilesystemAclExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *FilesystemAclState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/filesystemAcl:FilesystemAcl", id, state, "", opts...)
+}
+
 type filesystemAclArgs struct {
 	// JSON array of Access Control Entries, in the exact shape filesystem.setacl's "dacl" parameter accepts (probed live via core.get_methods + a real getacl/setacl round trip; identical union shape to truenas_acl_template's "acl" field). For acltype "NFS4", each entry is {"tag": "owner@"|"group@"|"everyone@"|"USER"|"GROUP", "type": "ALLOW"|"DENY", "perms": {"BASIC": "FULL_CONTROL"|"MODIFY"|"READ"|"TRAVERSE"} or an object of individual boolean permission flags (READ_DATA, WRITE_DATA, ..., SYNCHRONIZE), "flags": {"BASIC": "INHERIT"|"NOINHERIT"} or an object of individual boolean inheritance flags (FILE_INHERIT, DIRECTORY_INHERIT, NO_PROPAGATE_INHERIT, INHERIT_ONLY, INHERITED), plus optional "id" (uid/gid, required when tag is USER/GROUP) and "who" (username/group name, alternative to id). For acltype "POSIX1E", each entry is {"tag": "USER_OBJ"|"GROUP_OBJ"|"OTHER"|"MASK"|"USER"|"GROUP", "perms": {"READ": bool, "WRITE": bool, "EXECUTE": bool}, "default": bool (whether this ACE applies to newly created child objects), plus optional "id"/"who" - probed live and decisive: a POSIX1E ACL containing any named USER or GROUP entry MUST also include exactly one MASK entry, or filesystem.setacl rejects the whole ACL with EINVAL. On read, an "id" of -1 or null (both observed live for entries where tag isn't USER/GROUP - a real uid/gid is never -1) is normalized away rather than causing perpetual drift; the exact JSON text is otherwise preserved as configured (write-what-you-said) unless the server-side content genuinely changes. TrueNAS may reorder ACL entries server-side on write (observed live with POSIX1E ACLs, e.g. USER_OBJ, USER, GROUP_OBJ, MASK, OTHER ordering); if the configured entry order differs from the server's canonical order, the provider reports drift — write POSIX1E entries in the server's canonical order. NFS4 ACLs were not observed to reorder.
 	Entries string `pulumi:"entries"`

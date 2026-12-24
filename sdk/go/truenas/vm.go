@@ -230,6 +230,12 @@ func (VmState) ElementType() reflect.Type {
 	return reflect.TypeOf((*vmState)(nil)).Elem()
 }
 
+// VmExists checks whether an existing Vm resource with the given ID exists.
+func VmExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *VmState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/vm:Vm", id, state, "", opts...)
+}
+
 type vmArgs struct {
 	// Guest CPU architecture. Empty/unset uses the host architecture.
 	ArchType *string `pulumi:"archType"`

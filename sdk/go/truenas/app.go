@@ -163,6 +163,12 @@ func (AppState) ElementType() reflect.Type {
 	return reflect.TypeOf((*appState)(nil)).Elem()
 }
 
+// AppExists checks whether an existing App resource with the given ID exists.
+func AppExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AppState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/app:App", id, state, "", opts...)
+}
+
 type appArgs struct {
 	// Catalog app to install (e.g. "plex"). Omit for custom apps.
 	CatalogApp *string `pulumi:"catalogApp"`

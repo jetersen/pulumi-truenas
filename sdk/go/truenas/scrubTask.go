@@ -95,6 +95,12 @@ func (ScrubTaskState) ElementType() reflect.Type {
 	return reflect.TypeOf((*scrubTaskState)(nil)).Elem()
 }
 
+// ScrubTaskExists checks whether an existing ScrubTask resource with the given ID exists.
+func ScrubTaskExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ScrubTaskState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/scrubTask:ScrubTask", id, state, "", opts...)
+}
+
 type scrubTaskArgs struct {
 	// Description or notes for this scrub schedule.
 	Description *string `pulumi:"description"`

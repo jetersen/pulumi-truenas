@@ -116,6 +116,12 @@ func (NvmetNamespaceState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nvmetNamespaceState)(nil)).Elem()
 }
 
+// NvmetNamespaceExists checks whether an existing NvmetNamespace resource with the given ID exists.
+func NvmetNamespaceExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NvmetNamespaceState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nvmetNamespace:NvmetNamespace", id, state, "", opts...)
+}
+
 type nvmetNamespaceArgs struct {
 	// Path of the backing device, e.g. "zvol/tank/vms/vm1".
 	DevicePath string `pulumi:"devicePath"`

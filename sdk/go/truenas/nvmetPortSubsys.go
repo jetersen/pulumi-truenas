@@ -74,6 +74,12 @@ func (NvmetPortSubsysState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nvmetPortSubsysState)(nil)).Elem()
 }
 
+// NvmetPortSubsysExists checks whether an existing NvmetPortSubsys resource with the given ID exists.
+func NvmetPortSubsysExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NvmetPortSubsysState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nvmetPortSubsys:NvmetPortSubsys", id, state, "", opts...)
+}
+
 type nvmetPortSubsysArgs struct {
 	// ID of the NVMe-oF port to associate.
 	PortId int `pulumi:"portId"`

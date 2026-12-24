@@ -157,6 +157,12 @@ func (SystemGeneralState) ElementType() reflect.Type {
 	return reflect.TypeOf((*systemGeneralState)(nil)).Elem()
 }
 
+// SystemGeneralExists checks whether an existing SystemGeneral resource with the given ID exists.
+func SystemGeneralExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SystemGeneralState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/systemGeneral:SystemGeneral", id, state, "", opts...)
+}
+
 type systemGeneralArgs struct {
 	// Whether directory service credentials may be used to log in to the web UI.
 	DsAuth *bool `pulumi:"dsAuth"`

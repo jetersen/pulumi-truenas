@@ -61,6 +61,12 @@ func (ReplicationConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*replicationConfigState)(nil)).Elem()
 }
 
+// ReplicationConfigExists checks whether an existing ReplicationConfig resource with the given ID exists.
+func ReplicationConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ReplicationConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/replicationConfig:ReplicationConfig", id, state, "", opts...)
+}
+
 type replicationConfigArgs struct {
 	// Maximum number of replication tasks that may run in parallel. A value of 0 clears the limit (unlimited, null on the wire).
 	MaxParallelReplicationTasks *int `pulumi:"maxParallelReplicationTasks"`

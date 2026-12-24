@@ -107,6 +107,12 @@ func (NvmetSubsysState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nvmetSubsysState)(nil)).Elem()
 }
 
+// NvmetSubsysExists checks whether an existing NvmetSubsys resource with the given ID exists.
+func NvmetSubsysExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NvmetSubsysState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nvmetSubsys:NvmetSubsys", id, state, "", opts...)
+}
+
 type nvmetSubsysArgs struct {
 	// Allow any host to connect to this subsystem without an explicit host mapping.
 	AllowAnyHost *bool `pulumi:"allowAnyHost"`

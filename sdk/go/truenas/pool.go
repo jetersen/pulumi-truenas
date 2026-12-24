@@ -104,6 +104,12 @@ func (PoolState) ElementType() reflect.Type {
 	return reflect.TypeOf((*poolState)(nil)).Elem()
 }
 
+// PoolExists checks whether an existing Pool resource with the given ID exists.
+func PoolExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *PoolState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/pool:Pool", id, state, "", opts...)
+}
+
 type poolArgs struct {
 	Autotrim *bool `pulumi:"autotrim"`
 	// Checksum algorithm on the pool's root dataset: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Reads back null when inherited/default.

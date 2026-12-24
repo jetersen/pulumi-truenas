@@ -102,6 +102,12 @@ func (CloudsyncCredentialsState) ElementType() reflect.Type {
 	return reflect.TypeOf((*cloudsyncCredentialsState)(nil)).Elem()
 }
 
+// CloudsyncCredentialsExists checks whether an existing CloudsyncCredentials resource with the given ID exists.
+func CloudsyncCredentialsExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *CloudsyncCredentialsState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/cloudsyncCredentials:CloudsyncCredentials", id, state, "", opts...)
+}
+
 type cloudsyncCredentialsArgs struct {
 	// Name of the cloud sync credentials.
 	Name string `pulumi:"name"`

@@ -79,6 +79,12 @@ func (WebshareConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*webshareConfigState)(nil)).Elem()
 }
 
+// WebshareConfigExists checks whether an existing WebshareConfig resource with the given ID exists.
+func WebshareConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *WebshareConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/webshareConfig:WebshareConfig", id, state, "", opts...)
+}
+
 type webshareConfigArgs struct {
 	// List of IP addresses the Webshare HTTP server binds to. An empty list means it binds to all addresses. See the webshare.bindip_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 	Bindips []string `pulumi:"bindips"`

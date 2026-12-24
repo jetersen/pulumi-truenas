@@ -259,6 +259,12 @@ func (CertificateState) ElementType() reflect.Type {
 	return reflect.TypeOf((*certificateState)(nil)).Elem()
 }
 
+// CertificateExists checks whether an existing Certificate resource with the given ID exists.
+func CertificateExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *CertificateState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/certificate:Certificate", id, state, "", opts...)
+}
+
 type certificateArgs struct {
 	// ACME directory URI. Required when<span pulumi-lang-nodejs=" createType " pulumi-lang-dotnet=" CreateType " pulumi-lang-go=" createType " pulumi-lang-python=" create_type " pulumi-lang-yaml=" createType " pulumi-lang-java=" createType " pulumi-lang-hcl=" create_type "> createType </span>is CERTIFICATE_CREATE_ACME. Live end-to-end issuance against this URI is exercised by the provider's ACME acceptance test (see the resource-level description). Immutable.
 	AcmeDirectoryUri *string `pulumi:"acmeDirectoryUri"`

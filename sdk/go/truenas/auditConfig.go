@@ -103,6 +103,12 @@ func (AuditConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*auditConfigState)(nil)).Elem()
 }
 
+// AuditConfigExists checks whether an existing AuditConfig resource with the given ID exists.
+func AuditConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AuditConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/auditConfig:AuditConfig", id, state, "", opts...)
+}
+
 type auditConfigArgs struct {
 	// Size in GiB of the maximum amount of space that may be consumed by the dataset where the audit databases are stored. Range 0-100.
 	Quota *int `pulumi:"quota"`

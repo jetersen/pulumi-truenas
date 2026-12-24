@@ -104,6 +104,12 @@ func (WebshareState) ElementType() reflect.Type {
 	return reflect.TypeOf((*webshareState)(nil)).Elem()
 }
 
+// WebshareExists checks whether an existing Webshare resource with the given ID exists.
+func WebshareExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *WebshareState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/webshare:Webshare", id, state, "", opts...)
+}
+
 type webshareArgs struct {
 	// Whether the share is available. Defaults to true (matches the API's own default).
 	Enabled *bool `pulumi:"enabled"`

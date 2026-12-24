@@ -230,6 +230,12 @@ func (SystemAdvancedState) ElementType() reflect.Type {
 	return reflect.TypeOf((*systemAdvancedState)(nil)).Elem()
 }
 
+// SystemAdvancedExists checks whether an existing SystemAdvanced resource with the given ID exists.
+func SystemAdvancedExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SystemAdvancedState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/systemAdvanced:SystemAdvanced", id, state, "", opts...)
+}
+
 type systemAdvancedArgs struct {
 	// Whether advanced mode is shown in the web UI.
 	Advancedmode *bool `pulumi:"advancedmode"`

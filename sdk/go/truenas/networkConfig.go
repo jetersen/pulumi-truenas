@@ -121,6 +121,12 @@ func (NetworkConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*networkConfigState)(nil)).Elem()
 }
 
+// NetworkConfigExists checks whether an existing NetworkConfig resource with the given ID exists.
+func NetworkConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NetworkConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/networkConfig:NetworkConfig", id, state, "", opts...)
+}
+
 type networkConfigArgs struct {
 	// Primary DNS domain name.
 	Domain *string `pulumi:"domain"`

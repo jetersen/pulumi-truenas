@@ -115,6 +115,12 @@ func (MailState) ElementType() reflect.Type {
 	return reflect.TypeOf((*mailState)(nil)).Elem()
 }
 
+// MailExists checks whether an existing Mail resource with the given ID exists.
+func MailExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *MailState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/mail:Mail", id, state, "", opts...)
+}
+
 type mailArgs struct {
 	// "From" address used on outgoing mail.
 	Fromemail *string `pulumi:"fromemail"`

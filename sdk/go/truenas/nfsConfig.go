@@ -151,6 +151,12 @@ func (NfsConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nfsConfigState)(nil)).Elem()
 }
 
+// NfsConfigExists checks whether an existing NfsConfig resource with the given ID exists.
+func NfsConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NfsConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nfsConfig:NfsConfig", id, state, "", opts...)
+}
+
 type nfsConfigArgs struct {
 	// Whether NFS client mount requests from unprivileged (non-root) ports are allowed.
 	AllowNonroot *bool `pulumi:"allowNonroot"`

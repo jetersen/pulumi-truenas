@@ -98,6 +98,12 @@ func (PrivilegeState) ElementType() reflect.Type {
 	return reflect.TypeOf((*privilegeState)(nil)).Elem()
 }
 
+// PrivilegeExists checks whether an existing Privilege resource with the given ID exists.
+func PrivilegeExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *PrivilegeState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/privilege:Privilege", id, state, "", opts...)
+}
+
 type privilegeArgs struct {
 	// GIDs of directory-service groups whose members gain this privilege. Defaults to an empty list.
 	DsGroups []int `pulumi:"dsGroups"`

@@ -95,6 +95,12 @@ func (FilesystemPermissionsState) ElementType() reflect.Type {
 	return reflect.TypeOf((*filesystemPermissionsState)(nil)).Elem()
 }
 
+// FilesystemPermissionsExists checks whether an existing FilesystemPermissions resource with the given ID exists.
+func FilesystemPermissionsExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *FilesystemPermissionsState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/filesystemPermissions:FilesystemPermissions", id, state, "", opts...)
+}
+
 type filesystemPermissionsArgs struct {
 	// Numeric group ID to set as group owner. Read back from filesystem.stat's "gid" field. Omit to leave the path's existing group owner unchanged.
 	Gid *int `pulumi:"gid"`

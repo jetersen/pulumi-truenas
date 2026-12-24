@@ -85,6 +85,12 @@ func (NvmetGlobalState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nvmetGlobalState)(nil)).Elem()
 }
 
+// NvmetGlobalExists checks whether an existing NvmetGlobal resource with the given ID exists.
+func NvmetGlobalExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NvmetGlobalState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nvmetGlobal:NvmetGlobal", id, state, "", opts...)
+}
+
 type nvmetGlobalArgs struct {
 	// Whether Asymmetric Namespace Access (ANA) is enabled.
 	Ana *bool `pulumi:"ana"`

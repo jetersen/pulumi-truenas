@@ -125,6 +125,12 @@ func (NfsShareState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nfsShareState)(nil)).Elem()
 }
 
+// NfsShareExists checks whether an existing NfsShare resource with the given ID exists.
+func NfsShareExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NfsShareState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nfsShare:NfsShare", id, state, "", opts...)
+}
+
 type nfsShareArgs struct {
 	Comment *string `pulumi:"comment"`
 	Enabled *bool   `pulumi:"enabled"`

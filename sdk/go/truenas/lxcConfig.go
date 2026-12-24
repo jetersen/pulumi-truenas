@@ -79,6 +79,12 @@ func (LxcConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*lxcConfigState)(nil)).Elem()
 }
 
+// LxcConfigExists checks whether an existing LxcConfig resource with the given ID exists.
+func LxcConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *LxcConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/lxcConfig:LxcConfig", id, state, "", opts...)
+}
+
 type lxcConfigArgs struct {
 	// Network bridge interface used for LXC instance networking, or null if not configured (managed/created automatically). See the lxc.bridge_choices API method on the target box for the set of valid values; this schema does not validate them at plan time.
 	Bridge *string `pulumi:"bridge"`

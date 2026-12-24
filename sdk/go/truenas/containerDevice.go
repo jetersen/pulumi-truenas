@@ -74,6 +74,12 @@ func (ContainerDeviceState) ElementType() reflect.Type {
 	return reflect.TypeOf((*containerDeviceState)(nil)).Elem()
 }
 
+// ContainerDeviceExists checks whether an existing ContainerDevice resource with the given ID exists.
+func ContainerDeviceExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ContainerDeviceState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/containerDevice:ContainerDevice", id, state, "", opts...)
+}
+
 type containerDeviceArgs struct {
 	// JSON document of device attributes. Must include "dtype": FILESYSTEM, NIC, or USB. See the resource description above for probed field shapes.
 	Attributes string `pulumi:"attributes"`

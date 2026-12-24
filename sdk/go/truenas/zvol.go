@@ -227,6 +227,12 @@ func (ZvolState) ElementType() reflect.Type {
 	return reflect.TypeOf((*zvolState)(nil)).Elem()
 }
 
+// ZvolExists checks whether an existing Zvol resource with the given ID exists.
+func ZvolExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ZvolState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/zvol:Zvol", id, state, "", opts...)
+}
+
 type zvolArgs struct {
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
 	Checksum *string `pulumi:"checksum"`

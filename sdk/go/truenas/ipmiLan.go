@@ -152,6 +152,12 @@ func (IpmiLanState) ElementType() reflect.Type {
 	return reflect.TypeOf((*ipmiLanState)(nil)).Elem()
 }
 
+// IpmiLanExists checks whether an existing IpmiLan resource with the given ID exists.
+func IpmiLanExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IpmiLanState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/ipmiLan:IpmiLan", id, state, "", opts...)
+}
+
 type ipmiLanArgs struct {
 	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key) and is never sent unless explicitly configured.
 	//

@@ -121,6 +121,12 @@ func (SshConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*sshConfigState)(nil)).Elem()
 }
 
+// SshConfigExists checks whether an existing SshConfig resource with the given ID exists.
+func SshConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SshConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/sshConfig:SshConfig", id, state, "", opts...)
+}
+
 type sshConfigArgs struct {
 	// Interfaces to bind the SSH service to. Empty list binds to all interfaces.
 	Bindifaces []string `pulumi:"bindifaces"`

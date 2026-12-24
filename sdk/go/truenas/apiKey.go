@@ -108,6 +108,12 @@ func (ApiKeyState) ElementType() reflect.Type {
 	return reflect.TypeOf((*apiKeyState)(nil)).Elem()
 }
 
+// ApiKeyExists checks whether an existing ApiKey resource with the given ID exists.
+func ApiKeyExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ApiKeyState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/apiKey:ApiKey", id, state, "", opts...)
+}
+
 type apiKeyArgs struct {
 	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires. The provider always reads this back as a UTC, 'Z'-suffixed RFC3339 string, so configure it that way to avoid a permanent diff against a differently-formatted (but equivalent) input.
 	ExpiresAt *string `pulumi:"expiresAt"`

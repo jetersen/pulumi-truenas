@@ -99,6 +99,12 @@ func (KerberosKeytabState) ElementType() reflect.Type {
 	return reflect.TypeOf((*kerberosKeytabState)(nil)).Elem()
 }
 
+// KerberosKeytabExists checks whether an existing KerberosKeytab resource with the given ID exists.
+func KerberosKeytabExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *KerberosKeytabState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/kerberosKeytab:KerberosKeytab", id, state, "", opts...)
+}
+
 type kerberosKeytabArgs struct {
 	// Base64-encoded Kerberos keytab data to merge into the system keytab. Passed through as-is — do not base64-encode it again. Marked Sensitive (kept out of plan/apply output), but — unlike<span pulumi-lang-nodejs=" fileWo " pulumi-lang-dotnet=" FileWo " pulumi-lang-go=" fileWo " pulumi-lang-python=" file_wo " pulumi-lang-yaml=" fileWo " pulumi-lang-java=" fileWo " pulumi-lang-hcl=" file_wo "> fileWo </span>— it IS stored in state and read back on refresh (the API returns it unmasked). Use<span pulumi-lang-nodejs=" fileWo " pulumi-lang-dotnet=" FileWo " pulumi-lang-go=" fileWo " pulumi-lang-python=" file_wo " pulumi-lang-yaml=" fileWo " pulumi-lang-java=" fileWo " pulumi-lang-hcl=" file_wo "> fileWo </span>to keep the keytab out of state. Exactly one of file or<span pulumi-lang-nodejs=" fileWo " pulumi-lang-dotnet=" FileWo " pulumi-lang-go=" fileWo " pulumi-lang-python=" file_wo " pulumi-lang-yaml=" fileWo " pulumi-lang-java=" fileWo " pulumi-lang-hcl=" file_wo "> fileWo </span>must be set.
 	File *string `pulumi:"file"`

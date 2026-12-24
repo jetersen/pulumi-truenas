@@ -198,6 +198,12 @@ func (CloudBackupState) ElementType() reflect.Type {
 	return reflect.TypeOf((*cloudBackupState)(nil)).Elem()
 }
 
+// CloudBackupExists checks whether an existing CloudBackup resource with the given ID exists.
+func CloudBackupExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *CloudBackupState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/cloudBackup:CloudBackup", id, state, "", opts...)
+}
+
 type cloudBackupArgs struct {
 	// Preserve absolute paths in each backup (cannot be true when snapshot is true). Defaults to false. Immutable: excluded from cloud_backup.update's accepted fields (probed against core.get_methods), so changing this forces a new resource.
 	AbsolutePaths *bool `pulumi:"absolutePaths"`

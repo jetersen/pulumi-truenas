@@ -101,6 +101,12 @@ func (IscsiTargetState) ElementType() reflect.Type {
 	return reflect.TypeOf((*iscsiTargetState)(nil)).Elem()
 }
 
+// IscsiTargetExists checks whether an existing IscsiTarget resource with the given ID exists.
+func IscsiTargetExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IscsiTargetState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/iscsiTarget:IscsiTarget", id, state, "", opts...)
+}
+
 type iscsiTargetArgs struct {
 	// Optional human-readable alias for the target.
 	Alias *string `pulumi:"alias"`

@@ -89,6 +89,12 @@ func (KerberosRealmState) ElementType() reflect.Type {
 	return reflect.TypeOf((*kerberosRealmState)(nil)).Elem()
 }
 
+// KerberosRealmExists checks whether an existing KerberosRealm resource with the given ID exists.
+func KerberosRealmExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *KerberosRealmState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/kerberosRealm:KerberosRealm", id, state, "", opts...)
+}
+
 type kerberosRealmArgs struct {
 	// List of Kerberos admin servers for this realm. If empty (the default), the Kerberos libraries use DNS to look them up.
 	AdminServers []string `pulumi:"adminServers"`

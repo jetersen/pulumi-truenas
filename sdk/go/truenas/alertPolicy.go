@@ -65,6 +65,12 @@ func (AlertPolicyState) ElementType() reflect.Type {
 	return reflect.TypeOf((*alertPolicyState)(nil)).Elem()
 }
 
+// AlertPolicyExists checks whether an existing AlertPolicy resource with the given ID exists.
+func AlertPolicyExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AlertPolicyState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/alertPolicy:AlertPolicy", id, state, "", opts...)
+}
+
 type alertPolicyArgs struct {
 	// JSON object mapping alert class names to their notification overrides, e.g. {"UPSBatteryLow": {"level": "CRITICAL", "policy": "IMMEDIATELY"}}. May be "{}" to leave every class at its TrueNAS default. This attribute represents the FULL set of class overrides: any class omitted from the JSON reverts to its default the next time this resource is applied. Per-class fields: level is one of INFO, NOTICE, WARNING, ERROR, CRITICAL, ALERT, EMERGENCY; policy is one of IMMEDIATELY, HOURLY, DAILY, NEVER.
 	Classes string `pulumi:"classes"`

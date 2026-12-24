@@ -116,6 +116,12 @@ func (NvmetPortState) ElementType() reflect.Type {
 	return reflect.TypeOf((*nvmetPortState)(nil)).Elem()
 }
 
+// NvmetPortExists checks whether an existing NvmetPort resource with the given ID exists.
+func NvmetPortExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *NvmetPortState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/nvmetPort:NvmetPort", id, state, "", opts...)
+}
+
 type nvmetPortArgs struct {
 	// Transport address (IP address) the port listens on.
 	AddrTraddr string `pulumi:"addrTraddr"`

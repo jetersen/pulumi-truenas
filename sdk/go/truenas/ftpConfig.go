@@ -289,6 +289,12 @@ func (FtpConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*ftpConfigState)(nil)).Elem()
 }
 
+// FtpConfigExists checks whether an existing FtpConfig resource with the given ID exists.
+func FtpConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *FtpConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/ftpConfig:FtpConfig", id, state, "", opts...)
+}
+
 type ftpConfigArgs struct {
 	// Path exposed to anonymous FTP users. "" (or omitted) means unset (API null).
 	Anonpath *string `pulumi:"anonpath"`

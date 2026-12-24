@@ -176,6 +176,12 @@ func (IscsiExtentState) ElementType() reflect.Type {
 	return reflect.TypeOf((*iscsiExtentState)(nil)).Elem()
 }
 
+// IscsiExtentExists checks whether an existing IscsiExtent resource with the given ID exists.
+func IscsiExtentExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *IscsiExtentState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/iscsiExtent:IscsiExtent", id, state, "", opts...)
+}
+
 type iscsiExtentArgs struct {
 	// Availability threshold percentage (0 = unset).
 	AvailThreshold *int `pulumi:"availThreshold"`

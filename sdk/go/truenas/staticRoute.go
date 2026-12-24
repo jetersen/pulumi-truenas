@@ -80,6 +80,12 @@ func (StaticRouteState) ElementType() reflect.Type {
 	return reflect.TypeOf((*staticRouteState)(nil)).Elem()
 }
 
+// StaticRouteExists checks whether an existing StaticRoute resource with the given ID exists.
+func StaticRouteExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *StaticRouteState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/staticRoute:StaticRoute", id, state, "", opts...)
+}
+
 type staticRouteArgs struct {
 	// Optional description for this static route.
 	Description *string `pulumi:"description"`

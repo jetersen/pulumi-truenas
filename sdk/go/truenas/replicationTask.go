@@ -365,6 +365,12 @@ func (ReplicationTaskState) ElementType() reflect.Type {
 	return reflect.TypeOf((*replicationTaskState)(nil)).Elem()
 }
 
+// ReplicationTaskExists checks whether an existing ReplicationTask resource with the given ID exists.
+func ReplicationTaskExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ReplicationTaskState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/replicationTask:ReplicationTask", id, state, "", opts...)
+}
+
 type replicationTaskArgs struct {
 	// Destroy all snapshots on the target and replicate everything from scratch if the incremental base is missing.
 	AllowFromScratch *bool `pulumi:"allowFromScratch"`

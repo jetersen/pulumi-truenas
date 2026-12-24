@@ -119,6 +119,12 @@ func (DirectoryservicesState) ElementType() reflect.Type {
 	return reflect.TypeOf((*directoryservicesState)(nil)).Elem()
 }
 
+// DirectoryservicesExists checks whether an existing Directoryservices resource with the given ID exists.
+func DirectoryservicesExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *DirectoryservicesState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/directoryservices:Directoryservices", id, state, "", opts...)
+}
+
 type directoryservicesArgs struct {
 	// Active Directory join configuration. REQUIRED whenever "enable" is true and<span pulumi-lang-nodejs=" serviceType " pulumi-lang-dotnet=" ServiceType " pulumi-lang-go=" serviceType " pulumi-lang-python=" service_type " pulumi-lang-yaml=" serviceType " pulumi-lang-java=" serviceType " pulumi-lang-hcl=" service_type "> serviceType </span>is "ACTIVEDIRECTORY" — see "credential" for why this must be supplied on every apply for as long as enable stays true, not only the first time. <span pulumi-lang-nodejs=""trustedDomains"" pulumi-lang-dotnet=""TrustedDomains"" pulumi-lang-go=""trustedDomains"" pulumi-lang-python=""trusted_domains"" pulumi-lang-yaml=""trustedDomains"" pulumi-lang-java=""trustedDomains"" pulumi-lang-hcl=""trusted_domains"">"trustedDomains"</span> is not exposed by this provider version — TrueNAS applies its standard default (no trusted domains) on first join, and this provider preserves whatever value TrueNAS has already assigned on every subsequent update.
 	ConfigurationActivedirectory *DirectoryservicesConfigurationActivedirectory `pulumi:"configurationActivedirectory"`

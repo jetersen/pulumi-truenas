@@ -104,6 +104,12 @@ func (CronjobState) ElementType() reflect.Type {
 	return reflect.TypeOf((*cronjobState)(nil)).Elem()
 }
 
+// CronjobExists checks whether an existing Cronjob resource with the given ID exists.
+func CronjobExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *CronjobState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/cronjob:Cronjob", id, state, "", opts...)
+}
+
 type cronjobArgs struct {
 	// Shell command or script to execute.
 	Command string `pulumi:"command"`

@@ -104,6 +104,12 @@ func (BootEnvironmentState) ElementType() reflect.Type {
 	return reflect.TypeOf((*bootEnvironmentState)(nil)).Elem()
 }
 
+// BootEnvironmentExists checks whether an existing BootEnvironment resource with the given ID exists.
+func BootEnvironmentExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *BootEnvironmentState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/bootEnvironment:BootEnvironment", id, state, "", opts...)
+}
+
 type bootEnvironmentArgs struct {
 	// Whether this boot environment is activated (will be booted next). Setting this to true activates the boot environment. Setting it back to false is not supported by the API; activate a different boot environment instead.
 	Activated *bool `pulumi:"activated"`

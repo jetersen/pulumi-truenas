@@ -67,6 +67,12 @@ func (KerberosConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*kerberosConfigState)(nil)).Elem()
 }
 
+// KerberosConfigExists checks whether an existing KerberosConfig resource with the given ID exists.
+func KerberosConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *KerberosConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/kerberosConfig:KerberosConfig", id, state, "", opts...)
+}
+
 type kerberosConfigArgs struct {
 	// Advanced field for manually setting additional parameters inside the appdefaults section of krb5.conf. Generally not required — the necessary krb5.conf settings are automatically detected and set for the environment. See the MIT krb5.conf manpage.
 	AppdefaultsAux *string `pulumi:"appdefaultsAux"`

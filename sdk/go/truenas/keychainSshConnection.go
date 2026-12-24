@@ -110,6 +110,12 @@ func (KeychainSshConnectionState) ElementType() reflect.Type {
 	return reflect.TypeOf((*keychainSshConnectionState)(nil)).Elem()
 }
 
+// KeychainSshConnectionExists checks whether an existing KeychainSshConnection resource with the given ID exists.
+func KeychainSshConnectionExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *KeychainSshConnectionState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/keychainSshConnection:KeychainSshConnection", id, state, "", opts...)
+}
+
 type keychainSshConnectionArgs struct {
 	// Connection timeout in seconds for SSH connections. Defaults to 10. Updatable in place.
 	ConnectTimeout *int `pulumi:"connectTimeout"`

@@ -74,6 +74,12 @@ func (SmbShareAclState) ElementType() reflect.Type {
 	return reflect.TypeOf((*smbShareAclState)(nil)).Elem()
 }
 
+// SmbShareAclExists checks whether an existing SmbShareAcl resource with the given ID exists.
+func SmbShareAclExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SmbShareAclState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/smbShareAcl:SmbShareAcl", id, state, "", opts...)
+}
+
 type smbShareAclArgs struct {
 	// Ordered list of share ACL entries. Order is significant (DENIED entries are typically listed before ALLOWED ones). At least one entry is required.
 	ShareAcls []SmbShareAclShareAcl `pulumi:"shareAcls"`

@@ -97,6 +97,12 @@ func (DockerConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*dockerConfigState)(nil)).Elem()
 }
 
+// DockerConfigExists checks whether an existing DockerConfig resource with the given ID exists.
+func DockerConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *DockerConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/dockerConfig:DockerConfig", id, state, "", opts...)
+}
+
 type dockerConfigArgs struct {
 	// Network address pools Docker allocates per-container-network subnets from.
 	AddressPools []DockerConfigAddressPool `pulumi:"addressPools"`
