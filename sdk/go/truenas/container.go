@@ -21,8 +21,8 @@ type Container struct {
 	CapabilitiesPolicy pulumi.StringOutput `pulumi:"capabilitiesPolicy"`
 	// Per-capability overrides on top of capabilities_policy. Defaults to an empty map.
 	CapabilitiesState pulumi.BoolMapOutput `pulumi:"capabilitiesState"`
-	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"), or null for no pinning.
-	Cpuset pulumi.StringOutput `pulumi:"cpuset"`
+	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"). Unset means no pinning: removing it from the configuration clears it.
+	Cpuset pulumi.StringPtrOutput `pulumi:"cpuset"`
 	// ZFS dataset backing the container's root filesystem.
 	Dataset pulumi.StringOutput `pulumi:"dataset"`
 	// Default network bridge used when no NIC devices are explicitly attached, or null when explicit NIC devices are configured.
@@ -31,18 +31,18 @@ type Container struct {
 	Description pulumi.StringOutput `pulumi:"description"`
 	// Idmap configuration as a JSON-encoded string, passed through opaquely: either jsonencode({type = "DEFAULT"}) (the server default — offsets container UIDs starting from root at host UID 2147000001) or jsonencode({type = "ISOLATED", slice = N}) (same offset scheme plus a unique slice number per container, or slice = null to let the server pick one). Immutable: container.update does not accept "idmap" (probed live), so changing it replaces the container.
 	Idmap pulumi.StringOutput `pulumi:"idmap"`
-	// LXC registry image to create the container from. Immutable: container.update does not accept "image" (probed live), so changing it replaces the container. Use the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource to look up a current version rather than hardcoding one — the upstream image registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned).
+	// LXC registry image to create the container from. Used only at create: container.update does not accept "image" on 26.0 or 28.0 (probed live), so changing the name or the version replaces the container, destroying its root filesystem. The upstream registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned), so look up a current version with the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource — but if you reference its latest_version, add lifecycle {<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>= [image] } to the container, or every new registry build (roughly daily) replaces it. Remove the<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>when you do want to rebuild the container from a newer image.
 	Image ContainerImageOutput `pulumi:"image"`
 	// "init" process command line. Defaults to "/sbin/init".
 	Init pulumi.StringOutput `pulumi:"init"`
-	// "init" process working directory, or null for the image default.
-	Initdir pulumi.StringOutput `pulumi:"initdir"`
+	// "init" process working directory. Unset means the image default: removing it from the configuration clears it.
+	Initdir pulumi.StringPtrOutput `pulumi:"initdir"`
 	// "init" process environment variables. Defaults to an empty map.
 	Initenv pulumi.StringMapOutput `pulumi:"initenv"`
-	// "init" process group, or null for the image default.
-	Initgroup pulumi.StringOutput `pulumi:"initgroup"`
-	// "init" process username, or null for the image default.
-	Inituser pulumi.StringOutput `pulumi:"inituser"`
+	// "init" process group. Unset means the image default: removing it from the configuration clears it.
+	Initgroup pulumi.StringPtrOutput `pulumi:"initgroup"`
+	// "init" process username. Unset means the image default: removing it from the configuration clears it.
+	Inituser pulumi.StringPtrOutput `pulumi:"inituser"`
 	// Container name. Mutable: container.update accepts and applies a rename (probed live).
 	Name pulumi.StringOutput `pulumi:"name"`
 	// ZFS pool the container's root dataset is created on. Immutable: container.update rejects "pool" with a clean EINVAL (probed live), so changing it replaces the container.
@@ -104,7 +104,7 @@ type containerState struct {
 	CapabilitiesPolicy *string `pulumi:"capabilitiesPolicy"`
 	// Per-capability overrides on top of capabilities_policy. Defaults to an empty map.
 	CapabilitiesState map[string]bool `pulumi:"capabilitiesState"`
-	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"), or null for no pinning.
+	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"). Unset means no pinning: removing it from the configuration clears it.
 	Cpuset *string `pulumi:"cpuset"`
 	// ZFS dataset backing the container's root filesystem.
 	Dataset *string `pulumi:"dataset"`
@@ -114,17 +114,17 @@ type containerState struct {
 	Description *string `pulumi:"description"`
 	// Idmap configuration as a JSON-encoded string, passed through opaquely: either jsonencode({type = "DEFAULT"}) (the server default — offsets container UIDs starting from root at host UID 2147000001) or jsonencode({type = "ISOLATED", slice = N}) (same offset scheme plus a unique slice number per container, or slice = null to let the server pick one). Immutable: container.update does not accept "idmap" (probed live), so changing it replaces the container.
 	Idmap *string `pulumi:"idmap"`
-	// LXC registry image to create the container from. Immutable: container.update does not accept "image" (probed live), so changing it replaces the container. Use the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource to look up a current version rather than hardcoding one — the upstream image registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned).
+	// LXC registry image to create the container from. Used only at create: container.update does not accept "image" on 26.0 or 28.0 (probed live), so changing the name or the version replaces the container, destroying its root filesystem. The upstream registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned), so look up a current version with the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource — but if you reference its latest_version, add lifecycle {<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>= [image] } to the container, or every new registry build (roughly daily) replaces it. Remove the<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>when you do want to rebuild the container from a newer image.
 	Image *ContainerImage `pulumi:"image"`
 	// "init" process command line. Defaults to "/sbin/init".
 	Init *string `pulumi:"init"`
-	// "init" process working directory, or null for the image default.
+	// "init" process working directory. Unset means the image default: removing it from the configuration clears it.
 	Initdir *string `pulumi:"initdir"`
 	// "init" process environment variables. Defaults to an empty map.
 	Initenv map[string]string `pulumi:"initenv"`
-	// "init" process group, or null for the image default.
+	// "init" process group. Unset means the image default: removing it from the configuration clears it.
 	Initgroup *string `pulumi:"initgroup"`
-	// "init" process username, or null for the image default.
+	// "init" process username. Unset means the image default: removing it from the configuration clears it.
 	Inituser *string `pulumi:"inituser"`
 	// Container name. Mutable: container.update accepts and applies a rename (probed live).
 	Name *string `pulumi:"name"`
@@ -149,7 +149,7 @@ type ContainerState struct {
 	CapabilitiesPolicy pulumi.StringPtrInput
 	// Per-capability overrides on top of capabilities_policy. Defaults to an empty map.
 	CapabilitiesState pulumi.BoolMapInput
-	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"), or null for no pinning.
+	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"). Unset means no pinning: removing it from the configuration clears it.
 	Cpuset pulumi.StringPtrInput
 	// ZFS dataset backing the container's root filesystem.
 	Dataset pulumi.StringPtrInput
@@ -159,17 +159,17 @@ type ContainerState struct {
 	Description pulumi.StringPtrInput
 	// Idmap configuration as a JSON-encoded string, passed through opaquely: either jsonencode({type = "DEFAULT"}) (the server default — offsets container UIDs starting from root at host UID 2147000001) or jsonencode({type = "ISOLATED", slice = N}) (same offset scheme plus a unique slice number per container, or slice = null to let the server pick one). Immutable: container.update does not accept "idmap" (probed live), so changing it replaces the container.
 	Idmap pulumi.StringPtrInput
-	// LXC registry image to create the container from. Immutable: container.update does not accept "image" (probed live), so changing it replaces the container. Use the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource to look up a current version rather than hardcoding one — the upstream image registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned).
+	// LXC registry image to create the container from. Used only at create: container.update does not accept "image" on 26.0 or 28.0 (probed live), so changing the name or the version replaces the container, destroying its root filesystem. The upstream registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned), so look up a current version with the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource — but if you reference its latest_version, add lifecycle {<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>= [image] } to the container, or every new registry build (roughly daily) replaces it. Remove the<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>when you do want to rebuild the container from a newer image.
 	Image ContainerImagePtrInput
 	// "init" process command line. Defaults to "/sbin/init".
 	Init pulumi.StringPtrInput
-	// "init" process working directory, or null for the image default.
+	// "init" process working directory. Unset means the image default: removing it from the configuration clears it.
 	Initdir pulumi.StringPtrInput
 	// "init" process environment variables. Defaults to an empty map.
 	Initenv pulumi.StringMapInput
-	// "init" process group, or null for the image default.
+	// "init" process group. Unset means the image default: removing it from the configuration clears it.
 	Initgroup pulumi.StringPtrInput
-	// "init" process username, or null for the image default.
+	// "init" process username. Unset means the image default: removing it from the configuration clears it.
 	Inituser pulumi.StringPtrInput
 	// Container name. Mutable: container.update accepts and applies a rename (probed live).
 	Name pulumi.StringPtrInput
@@ -204,23 +204,23 @@ type containerArgs struct {
 	CapabilitiesPolicy *string `pulumi:"capabilitiesPolicy"`
 	// Per-capability overrides on top of capabilities_policy. Defaults to an empty map.
 	CapabilitiesState map[string]bool `pulumi:"capabilitiesState"`
-	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"), or null for no pinning.
+	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"). Unset means no pinning: removing it from the configuration clears it.
 	Cpuset *string `pulumi:"cpuset"`
 	// Container description. Defaults to an empty string.
 	Description *string `pulumi:"description"`
 	// Idmap configuration as a JSON-encoded string, passed through opaquely: either jsonencode({type = "DEFAULT"}) (the server default — offsets container UIDs starting from root at host UID 2147000001) or jsonencode({type = "ISOLATED", slice = N}) (same offset scheme plus a unique slice number per container, or slice = null to let the server pick one). Immutable: container.update does not accept "idmap" (probed live), so changing it replaces the container.
 	Idmap *string `pulumi:"idmap"`
-	// LXC registry image to create the container from. Immutable: container.update does not accept "image" (probed live), so changing it replaces the container. Use the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource to look up a current version rather than hardcoding one — the upstream image registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned).
+	// LXC registry image to create the container from. Used only at create: container.update does not accept "image" on 26.0 or 28.0 (probed live), so changing the name or the version replaces the container, destroying its root filesystem. The upstream registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned), so look up a current version with the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource — but if you reference its latest_version, add lifecycle {<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>= [image] } to the container, or every new registry build (roughly daily) replaces it. Remove the<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>when you do want to rebuild the container from a newer image.
 	Image ContainerImage `pulumi:"image"`
 	// "init" process command line. Defaults to "/sbin/init".
 	Init *string `pulumi:"init"`
-	// "init" process working directory, or null for the image default.
+	// "init" process working directory. Unset means the image default: removing it from the configuration clears it.
 	Initdir *string `pulumi:"initdir"`
 	// "init" process environment variables. Defaults to an empty map.
 	Initenv map[string]string `pulumi:"initenv"`
-	// "init" process group, or null for the image default.
+	// "init" process group. Unset means the image default: removing it from the configuration clears it.
 	Initgroup *string `pulumi:"initgroup"`
-	// "init" process username, or null for the image default.
+	// "init" process username. Unset means the image default: removing it from the configuration clears it.
 	Inituser *string `pulumi:"inituser"`
 	// Container name. Mutable: container.update accepts and applies a rename (probed live).
 	Name string `pulumi:"name"`
@@ -242,23 +242,23 @@ type ContainerArgs struct {
 	CapabilitiesPolicy pulumi.StringPtrInput
 	// Per-capability overrides on top of capabilities_policy. Defaults to an empty map.
 	CapabilitiesState pulumi.BoolMapInput
-	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"), or null for no pinning.
+	// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"). Unset means no pinning: removing it from the configuration clears it.
 	Cpuset pulumi.StringPtrInput
 	// Container description. Defaults to an empty string.
 	Description pulumi.StringPtrInput
 	// Idmap configuration as a JSON-encoded string, passed through opaquely: either jsonencode({type = "DEFAULT"}) (the server default — offsets container UIDs starting from root at host UID 2147000001) or jsonencode({type = "ISOLATED", slice = N}) (same offset scheme plus a unique slice number per container, or slice = null to let the server pick one). Immutable: container.update does not accept "idmap" (probed live), so changing it replaces the container.
 	Idmap pulumi.StringPtrInput
-	// LXC registry image to create the container from. Immutable: container.update does not accept "image" (probed live), so changing it replaces the container. Use the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource to look up a current version rather than hardcoding one — the upstream image registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned).
+	// LXC registry image to create the container from. Used only at create: container.update does not accept "image" on 26.0 or 28.0 (probed live), so changing the name or the version replaces the container, destroying its root filesystem. The upstream registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned), so look up a current version with the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource — but if you reference its latest_version, add lifecycle {<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>= [image] } to the container, or every new registry build (roughly daily) replaces it. Remove the<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>when you do want to rebuild the container from a newer image.
 	Image ContainerImageInput
 	// "init" process command line. Defaults to "/sbin/init".
 	Init pulumi.StringPtrInput
-	// "init" process working directory, or null for the image default.
+	// "init" process working directory. Unset means the image default: removing it from the configuration clears it.
 	Initdir pulumi.StringPtrInput
 	// "init" process environment variables. Defaults to an empty map.
 	Initenv pulumi.StringMapInput
-	// "init" process group, or null for the image default.
+	// "init" process group. Unset means the image default: removing it from the configuration clears it.
 	Initgroup pulumi.StringPtrInput
-	// "init" process username, or null for the image default.
+	// "init" process username. Unset means the image default: removing it from the configuration clears it.
 	Inituser pulumi.StringPtrInput
 	// Container name. Mutable: container.update accepts and applies a rename (probed live).
 	Name pulumi.StringInput
@@ -374,9 +374,9 @@ func (o ContainerOutput) CapabilitiesState() pulumi.BoolMapOutput {
 	return o.ApplyT(func(v *Container) pulumi.BoolMapOutput { return v.CapabilitiesState }).(pulumi.BoolMapOutput)
 }
 
-// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"), or null for no pinning.
-func (o ContainerOutput) Cpuset() pulumi.StringOutput {
-	return o.ApplyT(func(v *Container) pulumi.StringOutput { return v.Cpuset }).(pulumi.StringOutput)
+// Physical CPU numbers the container's domain process and virtual CPUs may be pinned to (e.g. "0-3"). Unset means no pinning: removing it from the configuration clears it.
+func (o ContainerOutput) Cpuset() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Container) pulumi.StringPtrOutput { return v.Cpuset }).(pulumi.StringPtrOutput)
 }
 
 // ZFS dataset backing the container's root filesystem.
@@ -399,7 +399,7 @@ func (o ContainerOutput) Idmap() pulumi.StringOutput {
 	return o.ApplyT(func(v *Container) pulumi.StringOutput { return v.Idmap }).(pulumi.StringOutput)
 }
 
-// LXC registry image to create the container from. Immutable: container.update does not accept "image" (probed live), so changing it replaces the container. Use the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource to look up a current version rather than hardcoding one — the upstream image registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned).
+// LXC registry image to create the container from. Used only at create: container.update does not accept "image" on 26.0 or 28.0 (probed live), so changing the name or the version replaces the container, destroying its root filesystem. The upstream registry prunes old builds (observed live: a version the registry still listed 404'd on download once pruned), so look up a current version with the<span pulumi-lang-nodejs=" truenas.getContainerImage " pulumi-lang-dotnet=" truenas.getContainerImage " pulumi-lang-go=" getContainerImage " pulumi-lang-python=" get_container_image " pulumi-lang-yaml=" truenas.getContainerImage " pulumi-lang-java=" truenas.getContainerImage " pulumi-lang-hcl=" data.truenas_container_image "> truenas.getContainerImage </span>datasource — but if you reference its latest_version, add lifecycle {<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>= [image] } to the container, or every new registry build (roughly daily) replaces it. Remove the<span pulumi-lang-nodejs=" ignoreChanges " pulumi-lang-dotnet=" IgnoreChanges " pulumi-lang-go=" ignoreChanges " pulumi-lang-python=" ignore_changes " pulumi-lang-yaml=" ignoreChanges " pulumi-lang-java=" ignoreChanges " pulumi-lang-hcl=" ignore_changes "> ignoreChanges </span>when you do want to rebuild the container from a newer image.
 func (o ContainerOutput) Image() ContainerImageOutput {
 	return o.ApplyT(func(v *Container) ContainerImageOutput { return v.Image }).(ContainerImageOutput)
 }
@@ -409,9 +409,9 @@ func (o ContainerOutput) Init() pulumi.StringOutput {
 	return o.ApplyT(func(v *Container) pulumi.StringOutput { return v.Init }).(pulumi.StringOutput)
 }
 
-// "init" process working directory, or null for the image default.
-func (o ContainerOutput) Initdir() pulumi.StringOutput {
-	return o.ApplyT(func(v *Container) pulumi.StringOutput { return v.Initdir }).(pulumi.StringOutput)
+// "init" process working directory. Unset means the image default: removing it from the configuration clears it.
+func (o ContainerOutput) Initdir() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Container) pulumi.StringPtrOutput { return v.Initdir }).(pulumi.StringPtrOutput)
 }
 
 // "init" process environment variables. Defaults to an empty map.
@@ -419,14 +419,14 @@ func (o ContainerOutput) Initenv() pulumi.StringMapOutput {
 	return o.ApplyT(func(v *Container) pulumi.StringMapOutput { return v.Initenv }).(pulumi.StringMapOutput)
 }
 
-// "init" process group, or null for the image default.
-func (o ContainerOutput) Initgroup() pulumi.StringOutput {
-	return o.ApplyT(func(v *Container) pulumi.StringOutput { return v.Initgroup }).(pulumi.StringOutput)
+// "init" process group. Unset means the image default: removing it from the configuration clears it.
+func (o ContainerOutput) Initgroup() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Container) pulumi.StringPtrOutput { return v.Initgroup }).(pulumi.StringPtrOutput)
 }
 
-// "init" process username, or null for the image default.
-func (o ContainerOutput) Inituser() pulumi.StringOutput {
-	return o.ApplyT(func(v *Container) pulumi.StringOutput { return v.Inituser }).(pulumi.StringOutput)
+// "init" process username. Unset means the image default: removing it from the configuration clears it.
+func (o ContainerOutput) Inituser() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Container) pulumi.StringPtrOutput { return v.Inituser }).(pulumi.StringPtrOutput)
 }
 
 // Container name. Mutable: container.update accepts and applies a rename (probed live).

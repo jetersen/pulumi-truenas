@@ -39,11 +39,13 @@ type LookupZvolResult struct {
 	EncryptionGenerateKey bool    `pulumi:"encryptionGenerateKey"`
 	EncryptionKey         string  `pulumi:"encryptionKey"`
 	EncryptionPassphrase  string  `pulumi:"encryptionPassphrase"`
+	Guid                  string  `pulumi:"guid"`
 	Id                    string  `pulumi:"id"`
 	InheritEncryption     bool    `pulumi:"inheritEncryption"`
 	KeyFormat             string  `pulumi:"keyFormat"`
 	Locked                bool    `pulumi:"locked"`
 	Name                  string  `pulumi:"name"`
+	Origin                string  `pulumi:"origin"`
 	Pool                  string  `pulumi:"pool"`
 	Readonly              string  `pulumi:"readonly"`
 	Refreservation        float64 `pulumi:"refreservation"`
@@ -128,6 +130,10 @@ func (o LookupZvolResultOutput) EncryptionPassphrase() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupZvolResult) string { return v.EncryptionPassphrase }).(pulumi.StringOutput)
 }
 
+func (o LookupZvolResultOutput) Guid() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupZvolResult) string { return v.Guid }).(pulumi.StringOutput)
+}
+
 func (o LookupZvolResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupZvolResult) string { return v.Id }).(pulumi.StringOutput)
 }
@@ -146,6 +152,10 @@ func (o LookupZvolResultOutput) Locked() pulumi.BoolOutput {
 
 func (o LookupZvolResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupZvolResult) string { return v.Name }).(pulumi.StringOutput)
+}
+
+func (o LookupZvolResultOutput) Origin() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupZvolResult) string { return v.Origin }).(pulumi.StringOutput)
 }
 
 func (o LookupZvolResultOutput) Pool() pulumi.StringOutput {

@@ -17,9 +17,9 @@ type NvmetNamespace struct {
 
 	// NVMe Globally Unique Identifier for the namespace's backing device.
 	DeviceNguid pulumi.StringOutput `pulumi:"deviceNguid"`
-	// Path of the backing device, e.g. "zvol/tank/vms/vm1".
+	// Path of the backing device, e.g. "zvol/tank/vms/vm1" or a file path on a dataset. Changing it (or device_type) on an enabled namespace briefly disables the namespace while the device is switched, because TrueNAS refuses the change on an active namespace;<span pulumi-lang-nodejs=" deviceUuid " pulumi-lang-dotnet=" DeviceUuid " pulumi-lang-go=" deviceUuid " pulumi-lang-python=" device_uuid " pulumi-lang-yaml=" deviceUuid " pulumi-lang-java=" deviceUuid " pulumi-lang-hcl=" device_uuid "> deviceUuid </span>and<span pulumi-lang-nodejs=" deviceNguid " pulumi-lang-dotnet=" DeviceNguid " pulumi-lang-go=" deviceNguid " pulumi-lang-python=" device_nguid " pulumi-lang-yaml=" deviceNguid " pulumi-lang-java=" deviceNguid " pulumi-lang-hcl=" device_nguid "> deviceNguid </span>are kept.
 	DevicePath pulumi.StringOutput `pulumi:"devicePath"`
-	// Backing device type: ZVOL or FILE.
+	// Backing device type: ZVOL or FILE. The API requires it; when omitted it is derived from<span pulumi-lang-nodejs=" devicePath " pulumi-lang-dotnet=" DevicePath " pulumi-lang-go=" devicePath " pulumi-lang-python=" device_path " pulumi-lang-yaml=" devicePath " pulumi-lang-java=" devicePath " pulumi-lang-hcl=" device_path "> devicePath </span>(ZVOL for a `zvol/` path, FILE otherwise).
 	DeviceType pulumi.StringOutput `pulumi:"deviceType"`
 	// UUID for the namespace's backing device.
 	DeviceUuid pulumi.StringOutput `pulumi:"deviceUuid"`
@@ -73,9 +73,9 @@ func GetNvmetNamespace(ctx *pulumi.Context,
 type nvmetNamespaceState struct {
 	// NVMe Globally Unique Identifier for the namespace's backing device.
 	DeviceNguid *string `pulumi:"deviceNguid"`
-	// Path of the backing device, e.g. "zvol/tank/vms/vm1".
+	// Path of the backing device, e.g. "zvol/tank/vms/vm1" or a file path on a dataset. Changing it (or device_type) on an enabled namespace briefly disables the namespace while the device is switched, because TrueNAS refuses the change on an active namespace;<span pulumi-lang-nodejs=" deviceUuid " pulumi-lang-dotnet=" DeviceUuid " pulumi-lang-go=" deviceUuid " pulumi-lang-python=" device_uuid " pulumi-lang-yaml=" deviceUuid " pulumi-lang-java=" deviceUuid " pulumi-lang-hcl=" device_uuid "> deviceUuid </span>and<span pulumi-lang-nodejs=" deviceNguid " pulumi-lang-dotnet=" DeviceNguid " pulumi-lang-go=" deviceNguid " pulumi-lang-python=" device_nguid " pulumi-lang-yaml=" deviceNguid " pulumi-lang-java=" deviceNguid " pulumi-lang-hcl=" device_nguid "> deviceNguid </span>are kept.
 	DevicePath *string `pulumi:"devicePath"`
-	// Backing device type: ZVOL or FILE.
+	// Backing device type: ZVOL or FILE. The API requires it; when omitted it is derived from<span pulumi-lang-nodejs=" devicePath " pulumi-lang-dotnet=" DevicePath " pulumi-lang-go=" devicePath " pulumi-lang-python=" device_path " pulumi-lang-yaml=" devicePath " pulumi-lang-java=" devicePath " pulumi-lang-hcl=" device_path "> devicePath </span>(ZVOL for a `zvol/` path, FILE otherwise).
 	DeviceType *string `pulumi:"deviceType"`
 	// UUID for the namespace's backing device.
 	DeviceUuid *string `pulumi:"deviceUuid"`
@@ -94,9 +94,9 @@ type nvmetNamespaceState struct {
 type NvmetNamespaceState struct {
 	// NVMe Globally Unique Identifier for the namespace's backing device.
 	DeviceNguid pulumi.StringPtrInput
-	// Path of the backing device, e.g. "zvol/tank/vms/vm1".
+	// Path of the backing device, e.g. "zvol/tank/vms/vm1" or a file path on a dataset. Changing it (or device_type) on an enabled namespace briefly disables the namespace while the device is switched, because TrueNAS refuses the change on an active namespace;<span pulumi-lang-nodejs=" deviceUuid " pulumi-lang-dotnet=" DeviceUuid " pulumi-lang-go=" deviceUuid " pulumi-lang-python=" device_uuid " pulumi-lang-yaml=" deviceUuid " pulumi-lang-java=" deviceUuid " pulumi-lang-hcl=" device_uuid "> deviceUuid </span>and<span pulumi-lang-nodejs=" deviceNguid " pulumi-lang-dotnet=" DeviceNguid " pulumi-lang-go=" deviceNguid " pulumi-lang-python=" device_nguid " pulumi-lang-yaml=" deviceNguid " pulumi-lang-java=" deviceNguid " pulumi-lang-hcl=" device_nguid "> deviceNguid </span>are kept.
 	DevicePath pulumi.StringPtrInput
-	// Backing device type: ZVOL or FILE.
+	// Backing device type: ZVOL or FILE. The API requires it; when omitted it is derived from<span pulumi-lang-nodejs=" devicePath " pulumi-lang-dotnet=" DevicePath " pulumi-lang-go=" devicePath " pulumi-lang-python=" device_path " pulumi-lang-yaml=" devicePath " pulumi-lang-java=" devicePath " pulumi-lang-hcl=" device_path "> devicePath </span>(ZVOL for a `zvol/` path, FILE otherwise).
 	DeviceType pulumi.StringPtrInput
 	// UUID for the namespace's backing device.
 	DeviceUuid pulumi.StringPtrInput
@@ -123,9 +123,9 @@ func NvmetNamespaceExists(ctx *pulumi.Context,
 }
 
 type nvmetNamespaceArgs struct {
-	// Path of the backing device, e.g. "zvol/tank/vms/vm1".
+	// Path of the backing device, e.g. "zvol/tank/vms/vm1" or a file path on a dataset. Changing it (or device_type) on an enabled namespace briefly disables the namespace while the device is switched, because TrueNAS refuses the change on an active namespace;<span pulumi-lang-nodejs=" deviceUuid " pulumi-lang-dotnet=" DeviceUuid " pulumi-lang-go=" deviceUuid " pulumi-lang-python=" device_uuid " pulumi-lang-yaml=" deviceUuid " pulumi-lang-java=" deviceUuid " pulumi-lang-hcl=" device_uuid "> deviceUuid </span>and<span pulumi-lang-nodejs=" deviceNguid " pulumi-lang-dotnet=" DeviceNguid " pulumi-lang-go=" deviceNguid " pulumi-lang-python=" device_nguid " pulumi-lang-yaml=" deviceNguid " pulumi-lang-java=" deviceNguid " pulumi-lang-hcl=" device_nguid "> deviceNguid </span>are kept.
 	DevicePath string `pulumi:"devicePath"`
-	// Backing device type: ZVOL or FILE.
+	// Backing device type: ZVOL or FILE. The API requires it; when omitted it is derived from<span pulumi-lang-nodejs=" devicePath " pulumi-lang-dotnet=" DevicePath " pulumi-lang-go=" devicePath " pulumi-lang-python=" device_path " pulumi-lang-yaml=" devicePath " pulumi-lang-java=" devicePath " pulumi-lang-hcl=" device_path "> devicePath </span>(ZVOL for a `zvol/` path, FILE otherwise).
 	DeviceType *string `pulumi:"deviceType"`
 	// Whether the namespace is enabled.
 	Enabled *bool `pulumi:"enabled"`
@@ -139,9 +139,9 @@ type nvmetNamespaceArgs struct {
 
 // The set of arguments for constructing a NvmetNamespace resource.
 type NvmetNamespaceArgs struct {
-	// Path of the backing device, e.g. "zvol/tank/vms/vm1".
+	// Path of the backing device, e.g. "zvol/tank/vms/vm1" or a file path on a dataset. Changing it (or device_type) on an enabled namespace briefly disables the namespace while the device is switched, because TrueNAS refuses the change on an active namespace;<span pulumi-lang-nodejs=" deviceUuid " pulumi-lang-dotnet=" DeviceUuid " pulumi-lang-go=" deviceUuid " pulumi-lang-python=" device_uuid " pulumi-lang-yaml=" deviceUuid " pulumi-lang-java=" deviceUuid " pulumi-lang-hcl=" device_uuid "> deviceUuid </span>and<span pulumi-lang-nodejs=" deviceNguid " pulumi-lang-dotnet=" DeviceNguid " pulumi-lang-go=" deviceNguid " pulumi-lang-python=" device_nguid " pulumi-lang-yaml=" deviceNguid " pulumi-lang-java=" deviceNguid " pulumi-lang-hcl=" device_nguid "> deviceNguid </span>are kept.
 	DevicePath pulumi.StringInput
-	// Backing device type: ZVOL or FILE.
+	// Backing device type: ZVOL or FILE. The API requires it; when omitted it is derived from<span pulumi-lang-nodejs=" devicePath " pulumi-lang-dotnet=" DevicePath " pulumi-lang-go=" devicePath " pulumi-lang-python=" device_path " pulumi-lang-yaml=" devicePath " pulumi-lang-java=" devicePath " pulumi-lang-hcl=" device_path "> devicePath </span>(ZVOL for a `zvol/` path, FILE otherwise).
 	DeviceType pulumi.StringPtrInput
 	// Whether the namespace is enabled.
 	Enabled pulumi.BoolPtrInput
@@ -245,12 +245,12 @@ func (o NvmetNamespaceOutput) DeviceNguid() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetNamespace) pulumi.StringOutput { return v.DeviceNguid }).(pulumi.StringOutput)
 }
 
-// Path of the backing device, e.g. "zvol/tank/vms/vm1".
+// Path of the backing device, e.g. "zvol/tank/vms/vm1" or a file path on a dataset. Changing it (or device_type) on an enabled namespace briefly disables the namespace while the device is switched, because TrueNAS refuses the change on an active namespace;<span pulumi-lang-nodejs=" deviceUuid " pulumi-lang-dotnet=" DeviceUuid " pulumi-lang-go=" deviceUuid " pulumi-lang-python=" device_uuid " pulumi-lang-yaml=" deviceUuid " pulumi-lang-java=" deviceUuid " pulumi-lang-hcl=" device_uuid "> deviceUuid </span>and<span pulumi-lang-nodejs=" deviceNguid " pulumi-lang-dotnet=" DeviceNguid " pulumi-lang-go=" deviceNguid " pulumi-lang-python=" device_nguid " pulumi-lang-yaml=" deviceNguid " pulumi-lang-java=" deviceNguid " pulumi-lang-hcl=" device_nguid "> deviceNguid </span>are kept.
 func (o NvmetNamespaceOutput) DevicePath() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetNamespace) pulumi.StringOutput { return v.DevicePath }).(pulumi.StringOutput)
 }
 
-// Backing device type: ZVOL or FILE.
+// Backing device type: ZVOL or FILE. The API requires it; when omitted it is derived from<span pulumi-lang-nodejs=" devicePath " pulumi-lang-dotnet=" DevicePath " pulumi-lang-go=" devicePath " pulumi-lang-python=" device_path " pulumi-lang-yaml=" devicePath " pulumi-lang-java=" devicePath " pulumi-lang-hcl=" device_path "> devicePath </span>(ZVOL for a `zvol/` path, FILE otherwise).
 func (o NvmetNamespaceOutput) DeviceType() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetNamespace) pulumi.StringOutput { return v.DeviceType }).(pulumi.StringOutput)
 }

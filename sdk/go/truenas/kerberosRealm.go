@@ -21,8 +21,8 @@ type KerberosRealm struct {
 	Kdcs pulumi.StringArrayOutput `pulumi:"kdcs"`
 	// List of Kerberos kpasswd servers for this realm. If empty (the default), DNS is used to look them up if needed.
 	KpasswdServers pulumi.StringArrayOutput `pulumi:"kpasswdServers"`
-	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset.
-	PrimaryKdc pulumi.StringOutput `pulumi:"primaryKdc"`
+	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset; removing it from configuration clears it.
+	PrimaryKdc pulumi.StringPtrOutput `pulumi:"primaryKdc"`
 	// Kerberos realm name. External to TrueNAS and case-sensitive; convention is upper-case (e.g. "EXAMPLE.COM"). Updatable in place.
 	Realm pulumi.StringOutput `pulumi:"realm"`
 }
@@ -66,7 +66,7 @@ type kerberosRealmState struct {
 	Kdcs []string `pulumi:"kdcs"`
 	// List of Kerberos kpasswd servers for this realm. If empty (the default), DNS is used to look them up if needed.
 	KpasswdServers []string `pulumi:"kpasswdServers"`
-	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset.
+	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset; removing it from configuration clears it.
 	PrimaryKdc *string `pulumi:"primaryKdc"`
 	// Kerberos realm name. External to TrueNAS and case-sensitive; convention is upper-case (e.g. "EXAMPLE.COM"). Updatable in place.
 	Realm *string `pulumi:"realm"`
@@ -79,7 +79,7 @@ type KerberosRealmState struct {
 	Kdcs pulumi.StringArrayInput
 	// List of Kerberos kpasswd servers for this realm. If empty (the default), DNS is used to look them up if needed.
 	KpasswdServers pulumi.StringArrayInput
-	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset.
+	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset; removing it from configuration clears it.
 	PrimaryKdc pulumi.StringPtrInput
 	// Kerberos realm name. External to TrueNAS and case-sensitive; convention is upper-case (e.g. "EXAMPLE.COM"). Updatable in place.
 	Realm pulumi.StringPtrInput
@@ -102,7 +102,7 @@ type kerberosRealmArgs struct {
 	Kdcs []string `pulumi:"kdcs"`
 	// List of Kerberos kpasswd servers for this realm. If empty (the default), DNS is used to look them up if needed.
 	KpasswdServers []string `pulumi:"kpasswdServers"`
-	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset.
+	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset; removing it from configuration clears it.
 	PrimaryKdc *string `pulumi:"primaryKdc"`
 	// Kerberos realm name. External to TrueNAS and case-sensitive; convention is upper-case (e.g. "EXAMPLE.COM"). Updatable in place.
 	Realm string `pulumi:"realm"`
@@ -116,7 +116,7 @@ type KerberosRealmArgs struct {
 	Kdcs pulumi.StringArrayInput
 	// List of Kerberos kpasswd servers for this realm. If empty (the default), DNS is used to look them up if needed.
 	KpasswdServers pulumi.StringArrayInput
-	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset.
+	// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset; removing it from configuration clears it.
 	PrimaryKdc pulumi.StringPtrInput
 	// Kerberos realm name. External to TrueNAS and case-sensitive; convention is upper-case (e.g. "EXAMPLE.COM"). Updatable in place.
 	Realm pulumi.StringInput
@@ -224,9 +224,9 @@ func (o KerberosRealmOutput) KpasswdServers() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *KerberosRealm) pulumi.StringArrayOutput { return v.KpasswdServers }).(pulumi.StringArrayOutput)
 }
 
-// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset.
-func (o KerberosRealmOutput) PrimaryKdc() pulumi.StringOutput {
-	return o.ApplyT(func(v *KerberosRealm) pulumi.StringOutput { return v.PrimaryKdc }).(pulumi.StringOutput)
+// The master Kerberos domain controller for this realm, used as a fallback when TrueNAS cannot get credentials because of an invalid password (helpful in hub-and-spoke topologies). Null (the default) if unset; removing it from configuration clears it.
+func (o KerberosRealmOutput) PrimaryKdc() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *KerberosRealm) pulumi.StringPtrOutput { return v.PrimaryKdc }).(pulumi.StringPtrOutput)
 }
 
 // Kerberos realm name. External to TrueNAS and case-sensitive; convention is upper-case (e.g. "EXAMPLE.COM"). Updatable in place.

@@ -32,19 +32,21 @@ type App struct {
 	CustomComposeConfigStringWo pulumi.StringPtrOutput `pulumi:"customComposeConfigStringWo"`
 	// Version trigger for custom_compose_config_string_wo; bump to re-send a rotated overlay (write-only values are absent from state so a change cannot be detected otherwise). Required when<span pulumi-lang-nodejs=" customComposeConfigStringWo " pulumi-lang-dotnet=" CustomComposeConfigStringWo " pulumi-lang-go=" customComposeConfigStringWo " pulumi-lang-python=" custom_compose_config_string_wo " pulumi-lang-yaml=" customComposeConfigStringWo " pulumi-lang-java=" customComposeConfigStringWo " pulumi-lang-hcl=" custom_compose_config_string_wo "> customComposeConfigStringWo </span>is set.
 	CustomComposeConfigStringWoVersion pulumi.IntPtrOutput `pulumi:"customComposeConfigStringWoVersion"`
-	HumanVersion                       pulumi.StringOutput `pulumi:"humanVersion"`
+	// Installed app version as shown in the UI (app version and catalog version).
+	HumanVersion pulumi.StringOutput `pulumi:"humanVersion"`
 	// Application name (unique per system).
 	Name pulumi.StringOutput `pulumi:"name"`
-	// Whether the app should be running. Set false to stop.
+	// Whether the app should be running. Set false to stop. A NEW app runs once whatever this is set to: app.create installs and starts it (docker compose up is its last step, and TrueNAS has no option to create an app stopped), and the provider stops it right after when running = false. A container that initialises its data on first start therefore does so before anything else can be put in place; put the data in place before the first apply that creates the app.
 	Running pulumi.BoolOutput `pulumi:"running"`
 	// Current app state (RUNNING, STOPPED, DEPLOYING, ...).
 	State pulumi.StringOutput `pulumi:"state"`
 	// Catalog train: stable, community, enterprise.
-	Train            pulumi.StringOutput `pulumi:"train"`
-	UpgradeAvailable pulumi.BoolOutput   `pulumi:"upgradeAvailable"`
+	Train pulumi.StringOutput `pulumi:"train"`
+	// Whether a newer catalog version is available.
+	UpgradeAvailable pulumi.BoolOutput `pulumi:"upgradeAvailable"`
 	// JSON document of app configuration values. On read it is reconciled from the live app config, projected onto the keys you set, so configuration drift in those keys (e.g. a change made in the UI) is detected. Chart defaults you did not set and server-managed ix_* keys are not reported as drift.
 	Values pulumi.StringPtrOutput `pulumi:"values"`
-	// App version to install (default "latest").
+	// App version to install (default "latest"). Changing it to a specific version upgrades the app. "latest" installs the newest catalog version at create time and is kept as written in state (it does not upgrade the app later; the installed version is in human_version).
 	Version pulumi.StringOutput `pulumi:"version"`
 }
 
@@ -110,20 +112,22 @@ type appState struct {
 	// Write-only overlay (JSON or YAML) deep-merged into<span pulumi-lang-nodejs=" customComposeConfigString " pulumi-lang-dotnet=" CustomComposeConfigString " pulumi-lang-go=" customComposeConfigString " pulumi-lang-python=" custom_compose_config_string " pulumi-lang-yaml=" customComposeConfigString " pulumi-lang-java=" customComposeConfigString " pulumi-lang-hcl=" custom_compose_config_string "> customComposeConfigString </span>when sending, for secret parts of the Compose (e.g. nested service environment values). Read from configuration and never stored in state; on refresh the live Compose is projected onto only the keys in custom_compose_config_string, so these secret keys are not read back. Requires custom_compose_config_string_wo_version.
 	CustomComposeConfigStringWo *string `pulumi:"customComposeConfigStringWo"`
 	// Version trigger for custom_compose_config_string_wo; bump to re-send a rotated overlay (write-only values are absent from state so a change cannot be detected otherwise). Required when<span pulumi-lang-nodejs=" customComposeConfigStringWo " pulumi-lang-dotnet=" CustomComposeConfigStringWo " pulumi-lang-go=" customComposeConfigStringWo " pulumi-lang-python=" custom_compose_config_string_wo " pulumi-lang-yaml=" customComposeConfigStringWo " pulumi-lang-java=" customComposeConfigStringWo " pulumi-lang-hcl=" custom_compose_config_string_wo "> customComposeConfigStringWo </span>is set.
-	CustomComposeConfigStringWoVersion *int    `pulumi:"customComposeConfigStringWoVersion"`
-	HumanVersion                       *string `pulumi:"humanVersion"`
+	CustomComposeConfigStringWoVersion *int `pulumi:"customComposeConfigStringWoVersion"`
+	// Installed app version as shown in the UI (app version and catalog version).
+	HumanVersion *string `pulumi:"humanVersion"`
 	// Application name (unique per system).
 	Name *string `pulumi:"name"`
-	// Whether the app should be running. Set false to stop.
+	// Whether the app should be running. Set false to stop. A NEW app runs once whatever this is set to: app.create installs and starts it (docker compose up is its last step, and TrueNAS has no option to create an app stopped), and the provider stops it right after when running = false. A container that initialises its data on first start therefore does so before anything else can be put in place; put the data in place before the first apply that creates the app.
 	Running *bool `pulumi:"running"`
 	// Current app state (RUNNING, STOPPED, DEPLOYING, ...).
 	State *string `pulumi:"state"`
 	// Catalog train: stable, community, enterprise.
-	Train            *string `pulumi:"train"`
-	UpgradeAvailable *bool   `pulumi:"upgradeAvailable"`
+	Train *string `pulumi:"train"`
+	// Whether a newer catalog version is available.
+	UpgradeAvailable *bool `pulumi:"upgradeAvailable"`
 	// JSON document of app configuration values. On read it is reconciled from the live app config, projected onto the keys you set, so configuration drift in those keys (e.g. a change made in the UI) is detected. Chart defaults you did not set and server-managed ix_* keys are not reported as drift.
 	Values *string `pulumi:"values"`
-	// App version to install (default "latest").
+	// App version to install (default "latest"). Changing it to a specific version upgrades the app. "latest" installs the newest catalog version at create time and is kept as written in state (it does not upgrade the app later; the installed version is in human_version).
 	Version *string `pulumi:"version"`
 }
 
@@ -143,19 +147,21 @@ type AppState struct {
 	CustomComposeConfigStringWo pulumi.StringPtrInput
 	// Version trigger for custom_compose_config_string_wo; bump to re-send a rotated overlay (write-only values are absent from state so a change cannot be detected otherwise). Required when<span pulumi-lang-nodejs=" customComposeConfigStringWo " pulumi-lang-dotnet=" CustomComposeConfigStringWo " pulumi-lang-go=" customComposeConfigStringWo " pulumi-lang-python=" custom_compose_config_string_wo " pulumi-lang-yaml=" customComposeConfigStringWo " pulumi-lang-java=" customComposeConfigStringWo " pulumi-lang-hcl=" custom_compose_config_string_wo "> customComposeConfigStringWo </span>is set.
 	CustomComposeConfigStringWoVersion pulumi.IntPtrInput
-	HumanVersion                       pulumi.StringPtrInput
+	// Installed app version as shown in the UI (app version and catalog version).
+	HumanVersion pulumi.StringPtrInput
 	// Application name (unique per system).
 	Name pulumi.StringPtrInput
-	// Whether the app should be running. Set false to stop.
+	// Whether the app should be running. Set false to stop. A NEW app runs once whatever this is set to: app.create installs and starts it (docker compose up is its last step, and TrueNAS has no option to create an app stopped), and the provider stops it right after when running = false. A container that initialises its data on first start therefore does so before anything else can be put in place; put the data in place before the first apply that creates the app.
 	Running pulumi.BoolPtrInput
 	// Current app state (RUNNING, STOPPED, DEPLOYING, ...).
 	State pulumi.StringPtrInput
 	// Catalog train: stable, community, enterprise.
-	Train            pulumi.StringPtrInput
+	Train pulumi.StringPtrInput
+	// Whether a newer catalog version is available.
 	UpgradeAvailable pulumi.BoolPtrInput
 	// JSON document of app configuration values. On read it is reconciled from the live app config, projected onto the keys you set, so configuration drift in those keys (e.g. a change made in the UI) is detected. Chart defaults you did not set and server-managed ix_* keys are not reported as drift.
 	Values pulumi.StringPtrInput
-	// App version to install (default "latest").
+	// App version to install (default "latest"). Changing it to a specific version upgrades the app. "latest" installs the newest catalog version at create time and is kept as written in state (it does not upgrade the app later; the installed version is in human_version).
 	Version pulumi.StringPtrInput
 }
 
@@ -189,13 +195,13 @@ type appArgs struct {
 	CustomComposeConfigStringWoVersion *int `pulumi:"customComposeConfigStringWoVersion"`
 	// Application name (unique per system).
 	Name string `pulumi:"name"`
-	// Whether the app should be running. Set false to stop.
+	// Whether the app should be running. Set false to stop. A NEW app runs once whatever this is set to: app.create installs and starts it (docker compose up is its last step, and TrueNAS has no option to create an app stopped), and the provider stops it right after when running = false. A container that initialises its data on first start therefore does so before anything else can be put in place; put the data in place before the first apply that creates the app.
 	Running *bool `pulumi:"running"`
 	// Catalog train: stable, community, enterprise.
 	Train *string `pulumi:"train"`
 	// JSON document of app configuration values. On read it is reconciled from the live app config, projected onto the keys you set, so configuration drift in those keys (e.g. a change made in the UI) is detected. Chart defaults you did not set and server-managed ix_* keys are not reported as drift.
 	Values *string `pulumi:"values"`
-	// App version to install (default "latest").
+	// App version to install (default "latest"). Changing it to a specific version upgrades the app. "latest" installs the newest catalog version at create time and is kept as written in state (it does not upgrade the app later; the installed version is in human_version).
 	Version *string `pulumi:"version"`
 }
 
@@ -220,13 +226,13 @@ type AppArgs struct {
 	CustomComposeConfigStringWoVersion pulumi.IntPtrInput
 	// Application name (unique per system).
 	Name pulumi.StringInput
-	// Whether the app should be running. Set false to stop.
+	// Whether the app should be running. Set false to stop. A NEW app runs once whatever this is set to: app.create installs and starts it (docker compose up is its last step, and TrueNAS has no option to create an app stopped), and the provider stops it right after when running = false. A container that initialises its data on first start therefore does so before anything else can be put in place; put the data in place before the first apply that creates the app.
 	Running pulumi.BoolPtrInput
 	// Catalog train: stable, community, enterprise.
 	Train pulumi.StringPtrInput
 	// JSON document of app configuration values. On read it is reconciled from the live app config, projected onto the keys you set, so configuration drift in those keys (e.g. a change made in the UI) is detected. Chart defaults you did not set and server-managed ix_* keys are not reported as drift.
 	Values pulumi.StringPtrInput
-	// App version to install (default "latest").
+	// App version to install (default "latest"). Changing it to a specific version upgrades the app. "latest" installs the newest catalog version at create time and is kept as written in state (it does not upgrade the app later; the installed version is in human_version).
 	Version pulumi.StringPtrInput
 }
 
@@ -355,6 +361,7 @@ func (o AppOutput) CustomComposeConfigStringWoVersion() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *App) pulumi.IntPtrOutput { return v.CustomComposeConfigStringWoVersion }).(pulumi.IntPtrOutput)
 }
 
+// Installed app version as shown in the UI (app version and catalog version).
 func (o AppOutput) HumanVersion() pulumi.StringOutput {
 	return o.ApplyT(func(v *App) pulumi.StringOutput { return v.HumanVersion }).(pulumi.StringOutput)
 }
@@ -364,7 +371,7 @@ func (o AppOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *App) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
 
-// Whether the app should be running. Set false to stop.
+// Whether the app should be running. Set false to stop. A NEW app runs once whatever this is set to: app.create installs and starts it (docker compose up is its last step, and TrueNAS has no option to create an app stopped), and the provider stops it right after when running = false. A container that initialises its data on first start therefore does so before anything else can be put in place; put the data in place before the first apply that creates the app.
 func (o AppOutput) Running() pulumi.BoolOutput {
 	return o.ApplyT(func(v *App) pulumi.BoolOutput { return v.Running }).(pulumi.BoolOutput)
 }
@@ -379,6 +386,7 @@ func (o AppOutput) Train() pulumi.StringOutput {
 	return o.ApplyT(func(v *App) pulumi.StringOutput { return v.Train }).(pulumi.StringOutput)
 }
 
+// Whether a newer catalog version is available.
 func (o AppOutput) UpgradeAvailable() pulumi.BoolOutput {
 	return o.ApplyT(func(v *App) pulumi.BoolOutput { return v.UpgradeAvailable }).(pulumi.BoolOutput)
 }
@@ -388,7 +396,7 @@ func (o AppOutput) Values() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *App) pulumi.StringPtrOutput { return v.Values }).(pulumi.StringPtrOutput)
 }
 
-// App version to install (default "latest").
+// App version to install (default "latest"). Changing it to a specific version upgrades the app. "latest" installs the newest catalog version at create time and is kept as written in state (it does not upgrade the app later; the installed version is in human_version).
 func (o AppOutput) Version() pulumi.StringOutput {
 	return o.ApplyT(func(v *App) pulumi.StringOutput { return v.Version }).(pulumi.StringOutput)
 }

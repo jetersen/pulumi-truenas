@@ -415,6 +415,27 @@
                     "kind": "missing"
                 }
             },
+            "truenas_s3_access_key": {
+                "fields": {
+                    "id": {
+                        "name": "s3AccessKeyId"
+                    }
+                },
+                "computeID": {
+                    "kind": "missing"
+                }
+            },
+            "truenas_s3_bucket": {
+                "fields": {
+                    "id": {
+                        "name": "s3BucketId"
+                    }
+                },
+                "computeID": {
+                    "kind": "missing"
+                }
+            },
+            "truenas_s3_config": {},
             "truenas_scrub_task": {
                 "fields": {
                     "id": {
@@ -498,6 +519,7 @@
                     "kind": "missing"
                 }
             },
+            "truenas_vm_power": {},
             "truenas_vmware": {
                 "fields": {
                     "id": {

@@ -17,7 +17,7 @@ type NetworkInterface struct {
 
 	// Static IP address aliases assigned to this interface.
 	Aliases NetworkInterfaceAliasArrayOutput `pulumi:"aliases"`
-	// Member interfaces for a BRIDGE.
+	// Member interfaces for a BRIDGE. Order is not significant.
 	BridgeMembers pulumi.StringArrayOutput `pulumi:"bridgeMembers"`
 	// Optional interface description.
 	Description pulumi.StringOutput `pulumi:"description"`
@@ -29,7 +29,7 @@ type NetworkInterface struct {
 	Ipv6Auto pulumi.BoolOutput `pulumi:"ipv6Auto"`
 	// LINK_AGGREGATION (LACP) only: LACPDU transmit rate, SLOW or FAST.
 	LacpduRate pulumi.StringOutput `pulumi:"lacpduRate"`
-	// Member ports for a LINK_AGGREGATION interface.
+	// Member ports for a LINK_AGGREGATION interface. Order is not significant.
 	LagPorts pulumi.StringArrayOutput `pulumi:"lagPorts"`
 	// Link aggregation protocol (LINK_AGGREGATION only, "" = unset).
 	LagProtocol pulumi.StringOutput `pulumi:"lagProtocol"`
@@ -39,7 +39,7 @@ type NetworkInterface struct {
 	Name pulumi.StringOutput `pulumi:"name"`
 	// Enable spanning tree protocol (BRIDGE only).
 	Stp pulumi.BoolOutput `pulumi:"stp"`
-	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN. PHYSICAL is import-only.
+	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN, or PHYSICAL. PHYSICAL interfaces cannot be created or deleted (the hardware exists independently of Terraform); import an existing physical interface, then manage its IP configuration. The type-specific fields (bridge_members/stp/enable_learning, lag_*, vlan_*) are not valid on a PHYSICAL interface.
 	Type pulumi.StringOutput `pulumi:"type"`
 	// Parent interface for a VLAN.
 	VlanParentInterface pulumi.StringOutput `pulumi:"vlanParentInterface"`
@@ -89,7 +89,7 @@ func GetNetworkInterface(ctx *pulumi.Context,
 type networkInterfaceState struct {
 	// Static IP address aliases assigned to this interface.
 	Aliases []NetworkInterfaceAlias `pulumi:"aliases"`
-	// Member interfaces for a BRIDGE.
+	// Member interfaces for a BRIDGE. Order is not significant.
 	BridgeMembers []string `pulumi:"bridgeMembers"`
 	// Optional interface description.
 	Description *string `pulumi:"description"`
@@ -101,7 +101,7 @@ type networkInterfaceState struct {
 	Ipv6Auto *bool `pulumi:"ipv6Auto"`
 	// LINK_AGGREGATION (LACP) only: LACPDU transmit rate, SLOW or FAST.
 	LacpduRate *string `pulumi:"lacpduRate"`
-	// Member ports for a LINK_AGGREGATION interface.
+	// Member ports for a LINK_AGGREGATION interface. Order is not significant.
 	LagPorts []string `pulumi:"lagPorts"`
 	// Link aggregation protocol (LINK_AGGREGATION only, "" = unset).
 	LagProtocol *string `pulumi:"lagProtocol"`
@@ -111,7 +111,7 @@ type networkInterfaceState struct {
 	Name *string `pulumi:"name"`
 	// Enable spanning tree protocol (BRIDGE only).
 	Stp *bool `pulumi:"stp"`
-	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN. PHYSICAL is import-only.
+	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN, or PHYSICAL. PHYSICAL interfaces cannot be created or deleted (the hardware exists independently of Terraform); import an existing physical interface, then manage its IP configuration. The type-specific fields (bridge_members/stp/enable_learning, lag_*, vlan_*) are not valid on a PHYSICAL interface.
 	Type *string `pulumi:"type"`
 	// Parent interface for a VLAN.
 	VlanParentInterface *string `pulumi:"vlanParentInterface"`
@@ -126,7 +126,7 @@ type networkInterfaceState struct {
 type NetworkInterfaceState struct {
 	// Static IP address aliases assigned to this interface.
 	Aliases NetworkInterfaceAliasArrayInput
-	// Member interfaces for a BRIDGE.
+	// Member interfaces for a BRIDGE. Order is not significant.
 	BridgeMembers pulumi.StringArrayInput
 	// Optional interface description.
 	Description pulumi.StringPtrInput
@@ -138,7 +138,7 @@ type NetworkInterfaceState struct {
 	Ipv6Auto pulumi.BoolPtrInput
 	// LINK_AGGREGATION (LACP) only: LACPDU transmit rate, SLOW or FAST.
 	LacpduRate pulumi.StringPtrInput
-	// Member ports for a LINK_AGGREGATION interface.
+	// Member ports for a LINK_AGGREGATION interface. Order is not significant.
 	LagPorts pulumi.StringArrayInput
 	// Link aggregation protocol (LINK_AGGREGATION only, "" = unset).
 	LagProtocol pulumi.StringPtrInput
@@ -148,7 +148,7 @@ type NetworkInterfaceState struct {
 	Name pulumi.StringPtrInput
 	// Enable spanning tree protocol (BRIDGE only).
 	Stp pulumi.BoolPtrInput
-	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN. PHYSICAL is import-only.
+	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN, or PHYSICAL. PHYSICAL interfaces cannot be created or deleted (the hardware exists independently of Terraform); import an existing physical interface, then manage its IP configuration. The type-specific fields (bridge_members/stp/enable_learning, lag_*, vlan_*) are not valid on a PHYSICAL interface.
 	Type pulumi.StringPtrInput
 	// Parent interface for a VLAN.
 	VlanParentInterface pulumi.StringPtrInput
@@ -173,7 +173,7 @@ func NetworkInterfaceExists(ctx *pulumi.Context,
 type networkInterfaceArgs struct {
 	// Static IP address aliases assigned to this interface.
 	Aliases []NetworkInterfaceAlias `pulumi:"aliases"`
-	// Member interfaces for a BRIDGE.
+	// Member interfaces for a BRIDGE. Order is not significant.
 	BridgeMembers []string `pulumi:"bridgeMembers"`
 	// Optional interface description.
 	Description *string `pulumi:"description"`
@@ -185,7 +185,7 @@ type networkInterfaceArgs struct {
 	Ipv6Auto *bool `pulumi:"ipv6Auto"`
 	// LINK_AGGREGATION (LACP) only: LACPDU transmit rate, SLOW or FAST.
 	LacpduRate *string `pulumi:"lacpduRate"`
-	// Member ports for a LINK_AGGREGATION interface.
+	// Member ports for a LINK_AGGREGATION interface. Order is not significant.
 	LagPorts []string `pulumi:"lagPorts"`
 	// Link aggregation protocol (LINK_AGGREGATION only, "" = unset).
 	LagProtocol *string `pulumi:"lagProtocol"`
@@ -195,7 +195,7 @@ type networkInterfaceArgs struct {
 	Name string `pulumi:"name"`
 	// Enable spanning tree protocol (BRIDGE only).
 	Stp *bool `pulumi:"stp"`
-	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN. PHYSICAL is import-only.
+	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN, or PHYSICAL. PHYSICAL interfaces cannot be created or deleted (the hardware exists independently of Terraform); import an existing physical interface, then manage its IP configuration. The type-specific fields (bridge_members/stp/enable_learning, lag_*, vlan_*) are not valid on a PHYSICAL interface.
 	Type string `pulumi:"type"`
 	// Parent interface for a VLAN.
 	VlanParentInterface *string `pulumi:"vlanParentInterface"`
@@ -211,7 +211,7 @@ type networkInterfaceArgs struct {
 type NetworkInterfaceArgs struct {
 	// Static IP address aliases assigned to this interface.
 	Aliases NetworkInterfaceAliasArrayInput
-	// Member interfaces for a BRIDGE.
+	// Member interfaces for a BRIDGE. Order is not significant.
 	BridgeMembers pulumi.StringArrayInput
 	// Optional interface description.
 	Description pulumi.StringPtrInput
@@ -223,7 +223,7 @@ type NetworkInterfaceArgs struct {
 	Ipv6Auto pulumi.BoolPtrInput
 	// LINK_AGGREGATION (LACP) only: LACPDU transmit rate, SLOW or FAST.
 	LacpduRate pulumi.StringPtrInput
-	// Member ports for a LINK_AGGREGATION interface.
+	// Member ports for a LINK_AGGREGATION interface. Order is not significant.
 	LagPorts pulumi.StringArrayInput
 	// Link aggregation protocol (LINK_AGGREGATION only, "" = unset).
 	LagProtocol pulumi.StringPtrInput
@@ -233,7 +233,7 @@ type NetworkInterfaceArgs struct {
 	Name pulumi.StringInput
 	// Enable spanning tree protocol (BRIDGE only).
 	Stp pulumi.BoolPtrInput
-	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN. PHYSICAL is import-only.
+	// Interface type: BRIDGE, LINK_AGGREGATION, VLAN, or PHYSICAL. PHYSICAL interfaces cannot be created or deleted (the hardware exists independently of Terraform); import an existing physical interface, then manage its IP configuration. The type-specific fields (bridge_members/stp/enable_learning, lag_*, vlan_*) are not valid on a PHYSICAL interface.
 	Type pulumi.StringInput
 	// Parent interface for a VLAN.
 	VlanParentInterface pulumi.StringPtrInput
@@ -337,7 +337,7 @@ func (o NetworkInterfaceOutput) Aliases() NetworkInterfaceAliasArrayOutput {
 	return o.ApplyT(func(v *NetworkInterface) NetworkInterfaceAliasArrayOutput { return v.Aliases }).(NetworkInterfaceAliasArrayOutput)
 }
 
-// Member interfaces for a BRIDGE.
+// Member interfaces for a BRIDGE. Order is not significant.
 func (o NetworkInterfaceOutput) BridgeMembers() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NetworkInterface) pulumi.StringArrayOutput { return v.BridgeMembers }).(pulumi.StringArrayOutput)
 }
@@ -367,7 +367,7 @@ func (o NetworkInterfaceOutput) LacpduRate() pulumi.StringOutput {
 	return o.ApplyT(func(v *NetworkInterface) pulumi.StringOutput { return v.LacpduRate }).(pulumi.StringOutput)
 }
 
-// Member ports for a LINK_AGGREGATION interface.
+// Member ports for a LINK_AGGREGATION interface. Order is not significant.
 func (o NetworkInterfaceOutput) LagPorts() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NetworkInterface) pulumi.StringArrayOutput { return v.LagPorts }).(pulumi.StringArrayOutput)
 }
@@ -392,7 +392,7 @@ func (o NetworkInterfaceOutput) Stp() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NetworkInterface) pulumi.BoolOutput { return v.Stp }).(pulumi.BoolOutput)
 }
 
-// Interface type: BRIDGE, LINK_AGGREGATION, VLAN. PHYSICAL is import-only.
+// Interface type: BRIDGE, LINK_AGGREGATION, VLAN, or PHYSICAL. PHYSICAL interfaces cannot be created or deleted (the hardware exists independently of Terraform); import an existing physical interface, then manage its IP configuration. The type-specific fields (bridge_members/stp/enable_learning, lag_*, vlan_*) are not valid on a PHYSICAL interface.
 func (o NetworkInterfaceOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v *NetworkInterface) pulumi.StringOutput { return v.Type }).(pulumi.StringOutput)
 }

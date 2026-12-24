@@ -14,7 +14,7 @@ import (
 type UpsConfig struct {
 	pulumi.CustomResourceState
 
-	// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS.
+	// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS. Recomputed when its source fields (identifier, mode, remotehost, remoteport) change.
 	CompleteIdentifier pulumi.StringOutput `pulumi:"completeIdentifier"`
 	// Description of the UPS configuration.
 	Description pulumi.StringOutput `pulumi:"description"`
@@ -33,6 +33,8 @@ type UpsConfig struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Password used to monitor the UPS (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Monpwd pulumi.StringPtrOutput `pulumi:"monpwd"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span>. A write-only value is not kept in state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	MonpwdWoVersion pulumi.IntPtrOutput `pulumi:"monpwdWoVersion"`
 	// Username used to monitor the UPS.
 	Monuser pulumi.StringOutput `pulumi:"monuser"`
 	// Seconds without UPS communication before a warning is raised, or null/0 for the default.
@@ -96,7 +98,7 @@ func GetUpsConfig(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering UpsConfig resources.
 type upsConfigState struct {
-	// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS.
+	// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS. Recomputed when its source fields (identifier, mode, remotehost, remoteport) change.
 	CompleteIdentifier *string `pulumi:"completeIdentifier"`
 	// Description of the UPS configuration.
 	Description *string `pulumi:"description"`
@@ -113,6 +115,8 @@ type upsConfigState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Password used to monitor the UPS (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Monpwd *string `pulumi:"monpwd"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span>. A write-only value is not kept in state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	MonpwdWoVersion *int `pulumi:"monpwdWoVersion"`
 	// Username used to monitor the UPS.
 	Monuser *string `pulumi:"monuser"`
 	// Seconds without UPS communication before a warning is raised, or null/0 for the default.
@@ -140,7 +144,7 @@ type upsConfigState struct {
 }
 
 type UpsConfigState struct {
-	// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS.
+	// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS. Recomputed when its source fields (identifier, mode, remotehost, remoteport) change.
 	CompleteIdentifier pulumi.StringPtrInput
 	// Description of the UPS configuration.
 	Description pulumi.StringPtrInput
@@ -157,6 +161,8 @@ type UpsConfigState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Password used to monitor the UPS (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Monpwd pulumi.StringPtrInput
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span>. A write-only value is not kept in state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	MonpwdWoVersion pulumi.IntPtrInput
 	// Username used to monitor the UPS.
 	Monuser pulumi.StringPtrInput
 	// Seconds without UPS communication before a warning is raised, or null/0 for the default.
@@ -211,6 +217,8 @@ type upsConfigArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Password used to monitor the UPS (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Monpwd *string `pulumi:"monpwd"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span>. A write-only value is not kept in state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	MonpwdWoVersion *int `pulumi:"monpwdWoVersion"`
 	// Username used to monitor the UPS.
 	Monuser *string `pulumi:"monuser"`
 	// Seconds without UPS communication before a warning is raised, or null/0 for the default.
@@ -256,6 +264,8 @@ type UpsConfigArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Password used to monitor the UPS (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	Monpwd pulumi.StringPtrInput
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span>. A write-only value is not kept in state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+	MonpwdWoVersion pulumi.IntPtrInput
 	// Username used to monitor the UPS.
 	Monuser pulumi.StringPtrInput
 	// Seconds without UPS communication before a warning is raised, or null/0 for the default.
@@ -369,7 +379,7 @@ func (o UpsConfigOutput) ToUpsConfigOutputWithContext(ctx context.Context) UpsCo
 	return o
 }
 
-// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS.
+// Server-derived, fully-qualified UPS identifier. Read-only: never sent to TrueNAS. Recomputed when its source fields (identifier, mode, remotehost, remoteport) change.
 func (o UpsConfigOutput) CompleteIdentifier() pulumi.StringOutput {
 	return o.ApplyT(func(v *UpsConfig) pulumi.StringOutput { return v.CompleteIdentifier }).(pulumi.StringOutput)
 }
@@ -410,6 +420,11 @@ func (o UpsConfigOutput) Mode() pulumi.StringOutput {
 // Password used to monitor the UPS (never read back from TrueNAS). Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 func (o UpsConfigOutput) Monpwd() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *UpsConfig) pulumi.StringPtrOutput { return v.Monpwd }).(pulumi.StringPtrOutput)
+}
+
+// Rotation trigger for the write-only <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span>. A write-only value is not kept in state, so Terraform cannot detect that the password changed. Bump this integer whenever <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`monpwd`" pulumi-lang-dotnet="`Monpwd`" pulumi-lang-go="`monpwd`" pulumi-lang-python="`monpwd`" pulumi-lang-yaml="`monpwd`" pulumi-lang-java="`monpwd`" pulumi-lang-hcl="`monpwd`">`monpwd`</span> is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Optional.
+func (o UpsConfigOutput) MonpwdWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *UpsConfig) pulumi.IntPtrOutput { return v.MonpwdWoVersion }).(pulumi.IntPtrOutput)
 }
 
 // Username used to monitor the UPS.

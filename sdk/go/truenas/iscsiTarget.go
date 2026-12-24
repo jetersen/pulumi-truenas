@@ -15,9 +15,9 @@ import (
 type IscsiTarget struct {
 	pulumi.CustomResourceState
 
-	// Optional human-readable alias for the target.
+	// Optional human-readable alias for the target. Set to "" to clear it; left out of config, the server value is kept.
 	Alias pulumi.StringOutput `pulumi:"alias"`
-	// List of authorized network CIDRs.
+	// List of authorized network CIDRs. Order is not significant.
 	AuthNetworks pulumi.StringArrayOutput `pulumi:"authNetworks"`
 	// List of portal/initiator/auth group associations.
 	Groups IscsiTargetGroupArrayOutput `pulumi:"groups"`
@@ -64,9 +64,9 @@ func GetIscsiTarget(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering IscsiTarget resources.
 type iscsiTargetState struct {
-	// Optional human-readable alias for the target.
+	// Optional human-readable alias for the target. Set to "" to clear it; left out of config, the server value is kept.
 	Alias *string `pulumi:"alias"`
-	// List of authorized network CIDRs.
+	// List of authorized network CIDRs. Order is not significant.
 	AuthNetworks []string `pulumi:"authNetworks"`
 	// List of portal/initiator/auth group associations.
 	Groups []IscsiTargetGroup `pulumi:"groups"`
@@ -81,9 +81,9 @@ type iscsiTargetState struct {
 }
 
 type IscsiTargetState struct {
-	// Optional human-readable alias for the target.
+	// Optional human-readable alias for the target. Set to "" to clear it; left out of config, the server value is kept.
 	Alias pulumi.StringPtrInput
-	// List of authorized network CIDRs.
+	// List of authorized network CIDRs. Order is not significant.
 	AuthNetworks pulumi.StringArrayInput
 	// List of portal/initiator/auth group associations.
 	Groups IscsiTargetGroupArrayInput
@@ -108,9 +108,9 @@ func IscsiTargetExists(ctx *pulumi.Context,
 }
 
 type iscsiTargetArgs struct {
-	// Optional human-readable alias for the target.
+	// Optional human-readable alias for the target. Set to "" to clear it; left out of config, the server value is kept.
 	Alias *string `pulumi:"alias"`
-	// List of authorized network CIDRs.
+	// List of authorized network CIDRs. Order is not significant.
 	AuthNetworks []string `pulumi:"authNetworks"`
 	// List of portal/initiator/auth group associations.
 	Groups []IscsiTargetGroup `pulumi:"groups"`
@@ -124,9 +124,9 @@ type iscsiTargetArgs struct {
 
 // The set of arguments for constructing a IscsiTarget resource.
 type IscsiTargetArgs struct {
-	// Optional human-readable alias for the target.
+	// Optional human-readable alias for the target. Set to "" to clear it; left out of config, the server value is kept.
 	Alias pulumi.StringPtrInput
-	// List of authorized network CIDRs.
+	// List of authorized network CIDRs. Order is not significant.
 	AuthNetworks pulumi.StringArrayInput
 	// List of portal/initiator/auth group associations.
 	Groups IscsiTargetGroupArrayInput
@@ -225,12 +225,12 @@ func (o IscsiTargetOutput) ToIscsiTargetOutputWithContext(ctx context.Context) I
 	return o
 }
 
-// Optional human-readable alias for the target.
+// Optional human-readable alias for the target. Set to "" to clear it; left out of config, the server value is kept.
 func (o IscsiTargetOutput) Alias() pulumi.StringOutput {
 	return o.ApplyT(func(v *IscsiTarget) pulumi.StringOutput { return v.Alias }).(pulumi.StringOutput)
 }
 
-// List of authorized network CIDRs.
+// List of authorized network CIDRs. Order is not significant.
 func (o IscsiTargetOutput) AuthNetworks() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *IscsiTarget) pulumi.StringArrayOutput { return v.AuthNetworks }).(pulumi.StringArrayOutput)
 }

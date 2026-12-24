@@ -15,11 +15,12 @@ import (
 type NfsShare struct {
 	pulumi.CustomResourceState
 
+	// Share comment. Removing it from the configuration clears it.
 	Comment pulumi.StringOutput `pulumi:"comment"`
 	Enabled pulumi.BoolOutput   `pulumi:"enabled"`
-	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset.
+	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	ExposeSnapshots pulumi.BoolOutput `pulumi:"exposeSnapshots"`
-	// List of allowed hosts (IP or hostname).
+	// List of allowed hosts (IP or hostname). Order is not significant. Empty or omitted allows every host.
 	Hosts pulumi.StringArrayOutput `pulumi:"hosts"`
 	// Map all client groups to this group. Mutually exclusive with maproot_group.
 	MapallGroup pulumi.StringOutput `pulumi:"mapallGroup"`
@@ -29,13 +30,13 @@ type NfsShare struct {
 	MaprootGroup pulumi.StringOutput `pulumi:"maprootGroup"`
 	// Map root user to this user.
 	MaprootUser pulumi.StringOutput `pulumi:"maprootUser"`
-	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared), so 192.168.1.10/24 and 192.168.1.0/24 are treated as the same value.
+	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared) and a bare address as /32 (/128), so 192.168.1.10/24 equals 192.168.1.0/24 and 10.1.2.3 equals 10.1.2.3/32. Order is not significant. Empty or omitted allows every network.
 	Networks pulumi.StringArrayOutput `pulumi:"networks"`
 	// Absolute path to the directory being shared.
 	Path pulumi.StringOutput `pulumi:"path"`
-	// Export as read-only.
+	// Export as read-only. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	Ro pulumi.BoolOutput `pulumi:"ro"`
-	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P.
+	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P. Empty or omitted uses the server's default flavors.
 	Securities pulumi.StringArrayOutput `pulumi:"securities"`
 }
 
@@ -72,11 +73,12 @@ func GetNfsShare(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering NfsShare resources.
 type nfsShareState struct {
+	// Share comment. Removing it from the configuration clears it.
 	Comment *string `pulumi:"comment"`
 	Enabled *bool   `pulumi:"enabled"`
-	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset.
+	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	ExposeSnapshots *bool `pulumi:"exposeSnapshots"`
-	// List of allowed hosts (IP or hostname).
+	// List of allowed hosts (IP or hostname). Order is not significant. Empty or omitted allows every host.
 	Hosts []string `pulumi:"hosts"`
 	// Map all client groups to this group. Mutually exclusive with maproot_group.
 	MapallGroup *string `pulumi:"mapallGroup"`
@@ -86,22 +88,23 @@ type nfsShareState struct {
 	MaprootGroup *string `pulumi:"maprootGroup"`
 	// Map root user to this user.
 	MaprootUser *string `pulumi:"maprootUser"`
-	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared), so 192.168.1.10/24 and 192.168.1.0/24 are treated as the same value.
+	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared) and a bare address as /32 (/128), so 192.168.1.10/24 equals 192.168.1.0/24 and 10.1.2.3 equals 10.1.2.3/32. Order is not significant. Empty or omitted allows every network.
 	Networks []string `pulumi:"networks"`
 	// Absolute path to the directory being shared.
 	Path *string `pulumi:"path"`
-	// Export as read-only.
+	// Export as read-only. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	Ro *bool `pulumi:"ro"`
-	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P.
+	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P. Empty or omitted uses the server's default flavors.
 	Securities []string `pulumi:"securities"`
 }
 
 type NfsShareState struct {
+	// Share comment. Removing it from the configuration clears it.
 	Comment pulumi.StringPtrInput
 	Enabled pulumi.BoolPtrInput
-	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset.
+	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	ExposeSnapshots pulumi.BoolPtrInput
-	// List of allowed hosts (IP or hostname).
+	// List of allowed hosts (IP or hostname). Order is not significant. Empty or omitted allows every host.
 	Hosts pulumi.StringArrayInput
 	// Map all client groups to this group. Mutually exclusive with maproot_group.
 	MapallGroup pulumi.StringPtrInput
@@ -111,13 +114,13 @@ type NfsShareState struct {
 	MaprootGroup pulumi.StringPtrInput
 	// Map root user to this user.
 	MaprootUser pulumi.StringPtrInput
-	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared), so 192.168.1.10/24 and 192.168.1.0/24 are treated as the same value.
+	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared) and a bare address as /32 (/128), so 192.168.1.10/24 equals 192.168.1.0/24 and 10.1.2.3 equals 10.1.2.3/32. Order is not significant. Empty or omitted allows every network.
 	Networks pulumi.StringArrayInput
 	// Absolute path to the directory being shared.
 	Path pulumi.StringPtrInput
-	// Export as read-only.
+	// Export as read-only. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	Ro pulumi.BoolPtrInput
-	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P.
+	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P. Empty or omitted uses the server's default flavors.
 	Securities pulumi.StringArrayInput
 }
 
@@ -132,11 +135,12 @@ func NfsShareExists(ctx *pulumi.Context,
 }
 
 type nfsShareArgs struct {
+	// Share comment. Removing it from the configuration clears it.
 	Comment *string `pulumi:"comment"`
 	Enabled *bool   `pulumi:"enabled"`
-	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset.
+	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	ExposeSnapshots *bool `pulumi:"exposeSnapshots"`
-	// List of allowed hosts (IP or hostname).
+	// List of allowed hosts (IP or hostname). Order is not significant. Empty or omitted allows every host.
 	Hosts []string `pulumi:"hosts"`
 	// Map all client groups to this group. Mutually exclusive with maproot_group.
 	MapallGroup *string `pulumi:"mapallGroup"`
@@ -146,23 +150,24 @@ type nfsShareArgs struct {
 	MaprootGroup *string `pulumi:"maprootGroup"`
 	// Map root user to this user.
 	MaprootUser *string `pulumi:"maprootUser"`
-	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared), so 192.168.1.10/24 and 192.168.1.0/24 are treated as the same value.
+	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared) and a bare address as /32 (/128), so 192.168.1.10/24 equals 192.168.1.0/24 and 10.1.2.3 equals 10.1.2.3/32. Order is not significant. Empty or omitted allows every network.
 	Networks []string `pulumi:"networks"`
 	// Absolute path to the directory being shared.
 	Path string `pulumi:"path"`
-	// Export as read-only.
+	// Export as read-only. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	Ro *bool `pulumi:"ro"`
-	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P.
+	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P. Empty or omitted uses the server's default flavors.
 	Securities []string `pulumi:"securities"`
 }
 
 // The set of arguments for constructing a NfsShare resource.
 type NfsShareArgs struct {
+	// Share comment. Removing it from the configuration clears it.
 	Comment pulumi.StringPtrInput
 	Enabled pulumi.BoolPtrInput
-	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset.
+	// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	ExposeSnapshots pulumi.BoolPtrInput
-	// List of allowed hosts (IP or hostname).
+	// List of allowed hosts (IP or hostname). Order is not significant. Empty or omitted allows every host.
 	Hosts pulumi.StringArrayInput
 	// Map all client groups to this group. Mutually exclusive with maproot_group.
 	MapallGroup pulumi.StringPtrInput
@@ -172,13 +177,13 @@ type NfsShareArgs struct {
 	MaprootGroup pulumi.StringPtrInput
 	// Map root user to this user.
 	MaprootUser pulumi.StringPtrInput
-	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared), so 192.168.1.10/24 and 192.168.1.0/24 are treated as the same value.
+	// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared) and a bare address as /32 (/128), so 192.168.1.10/24 equals 192.168.1.0/24 and 10.1.2.3 equals 10.1.2.3/32. Order is not significant. Empty or omitted allows every network.
 	Networks pulumi.StringArrayInput
 	// Absolute path to the directory being shared.
 	Path pulumi.StringInput
-	// Export as read-only.
+	// Export as read-only. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 	Ro pulumi.BoolPtrInput
-	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P.
+	// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P. Empty or omitted uses the server's default flavors.
 	Securities pulumi.StringArrayInput
 }
 
@@ -269,6 +274,7 @@ func (o NfsShareOutput) ToNfsShareOutputWithContext(ctx context.Context) NfsShar
 	return o
 }
 
+// Share comment. Removing it from the configuration clears it.
 func (o NfsShareOutput) Comment() pulumi.StringOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.StringOutput { return v.Comment }).(pulumi.StringOutput)
 }
@@ -277,12 +283,12 @@ func (o NfsShareOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.BoolOutput { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset.
+// Enterprise feature: expose the ZFS snapshot directory for the export. The export path must be the root directory of a ZFS dataset. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 func (o NfsShareOutput) ExposeSnapshots() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.BoolOutput { return v.ExposeSnapshots }).(pulumi.BoolOutput)
 }
 
-// List of allowed hosts (IP or hostname).
+// List of allowed hosts (IP or hostname). Order is not significant. Empty or omitted allows every host.
 func (o NfsShareOutput) Hosts() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.StringArrayOutput { return v.Hosts }).(pulumi.StringArrayOutput)
 }
@@ -307,7 +313,7 @@ func (o NfsShareOutput) MaprootUser() pulumi.StringOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.StringOutput { return v.MaprootUser }).(pulumi.StringOutput)
 }
 
-// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared), so 192.168.1.10/24 and 192.168.1.0/24 are treated as the same value.
+// List of allowed networks in CIDR notation. TrueNAS stores the network address (host bits cleared) and a bare address as /32 (/128), so 192.168.1.10/24 equals 192.168.1.0/24 and 10.1.2.3 equals 10.1.2.3/32. Order is not significant. Empty or omitted allows every network.
 func (o NfsShareOutput) Networks() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.StringArrayOutput { return v.Networks }).(pulumi.StringArrayOutput)
 }
@@ -317,12 +323,12 @@ func (o NfsShareOutput) Path() pulumi.StringOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.StringOutput { return v.Path }).(pulumi.StringOutput)
 }
 
-// Export as read-only.
+// Export as read-only. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>.
 func (o NfsShareOutput) Ro() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.BoolOutput { return v.Ro }).(pulumi.BoolOutput)
 }
 
-// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P.
+// NFS security flavors for the export, in order of preference: SYS, KRB5, KRB5I, KRB5P. Empty or omitted uses the server's default flavors.
 func (o NfsShareOutput) Securities() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NfsShare) pulumi.StringArrayOutput { return v.Securities }).(pulumi.StringArrayOutput)
 }

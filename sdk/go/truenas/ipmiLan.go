@@ -15,7 +15,10 @@ import (
 type IpmiLan struct {
 	pulumi.CustomResourceState
 
-	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key) and is never sent unless explicitly configured.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key), is write-only (never stored in state, so an imported channel plans no change for it; requires Terraform >= 1.11) and is never sent unless explicitly configured.
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field to true — see the resource description's SAFETY note and updatePayload's doc comment in model.go for why resending this channel's own address/netmask/gateway to the peer's BMC is not a safe operation to exercise live, even when nothing else about the payload changes.
 	ApplyRemote pulumi.BoolPtrOutput `pulumi:"applyRemote"`
@@ -38,6 +41,8 @@ type IpmiLan struct {
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field — an incorrect password change could lock out legitimate BMC administrative access.
 	Password pulumi.StringPtrOutput `pulumi:"password"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span>. A write-only value is absent from state, so Terraform cannot detect that <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changed. Bump this integer whenever <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> is sent on create and, after that, only when this integer changes; other updates leave the BMC password alone. Optional.
+	PasswordWoVersion pulumi.IntPtrOutput `pulumi:"passwordWoVersion"`
 	// VLAN tag number (0-4096 per the API's own accepts schema) for this channel. Accepted regardless of "dhcp". This is the only field this provider's own committed acceptance tests exercise via set-and-restore (see the resource description's SAFETY note): a real, probed live round trip against the disposable Enterprise HA test box, always paired with a t.Cleanup restore registered before the change.
 	//
 	// IMPORTANT: setting `vlan = null` (or removing it from config — Terraform cannot tell these apart) does NOT disable VLAN tagging. The underlying API does accept an explicit null and does clear a previously-set tag (probed live against ipmi.lan.update), but this provider deliberately never sends one: because Optional+Computed attributes make an explicit null indistinguishable from "never configured" at every layer Terraform exposes to a provider (config AND plan — this attribute's own UseStateForUnknown plan modifier keeps the planned value pinned to whatever is already in state either way), there is no reliable signal this provider could use to tell a genuine clear request apart from an ordinary unrelated update on a resource that has simply never managed "vlan". If this channel currently has a non-null vlan and configuration omits or nulls this attribute, Update returns an error diagnostic rather than guessing; set `vlan = <its current value>` explicitly to keep applying unrelated changes. To actually clear a previously-set VLAN tag, call ipmi.lan.update directly (TrueNAS UI, API, or midclient) and then run `terraform apply -refresh-only` to reconcile state.
@@ -59,10 +64,14 @@ func NewIpmiLan(ctx *pulumi.Context,
 	if args.Dhcp == nil {
 		return nil, errors.New("invalid value for required argument 'Dhcp'")
 	}
+	if args.ApplyRemote != nil {
+		args.ApplyRemote = pulumi.ToSecret(args.ApplyRemote).(pulumi.BoolPtrInput)
+	}
 	if args.Password != nil {
 		args.Password = pulumi.ToSecret(args.Password).(pulumi.StringPtrInput)
 	}
 	secrets := pulumi.AdditionalSecretOutputs([]string{
+		"applyRemote",
 		"password",
 	})
 	opts = append(opts, secrets)
@@ -89,7 +98,8 @@ func GetIpmiLan(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering IpmiLan resources.
 type ipmiLanState struct {
-	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key) and is never sent unless explicitly configured.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key), is write-only (never stored in state, so an imported channel plans no change for it; requires Terraform >= 1.11) and is never sent unless explicitly configured.
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field to true — see the resource description's SAFETY note and updatePayload's doc comment in model.go for why resending this channel's own address/netmask/gateway to the peer's BMC is not a safe operation to exercise live, even when nothing else about the payload changes.
 	ApplyRemote *bool `pulumi:"applyRemote"`
@@ -110,6 +120,8 @@ type ipmiLanState struct {
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field — an incorrect password change could lock out legitimate BMC administrative access.
 	Password *string `pulumi:"password"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span>. A write-only value is absent from state, so Terraform cannot detect that <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changed. Bump this integer whenever <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> is sent on create and, after that, only when this integer changes; other updates leave the BMC password alone. Optional.
+	PasswordWoVersion *int `pulumi:"passwordWoVersion"`
 	// VLAN tag number (0-4096 per the API's own accepts schema) for this channel. Accepted regardless of "dhcp". This is the only field this provider's own committed acceptance tests exercise via set-and-restore (see the resource description's SAFETY note): a real, probed live round trip against the disposable Enterprise HA test box, always paired with a t.Cleanup restore registered before the change.
 	//
 	// IMPORTANT: setting `vlan = null` (or removing it from config — Terraform cannot tell these apart) does NOT disable VLAN tagging. The underlying API does accept an explicit null and does clear a previously-set tag (probed live against ipmi.lan.update), but this provider deliberately never sends one: because Optional+Computed attributes make an explicit null indistinguishable from "never configured" at every layer Terraform exposes to a provider (config AND plan — this attribute's own UseStateForUnknown plan modifier keeps the planned value pinned to whatever is already in state either way), there is no reliable signal this provider could use to tell a genuine clear request apart from an ordinary unrelated update on a resource that has simply never managed "vlan". If this channel currently has a non-null vlan and configuration omits or nulls this attribute, Update returns an error diagnostic rather than guessing; set `vlan = <its current value>` explicitly to keep applying unrelated changes. To actually clear a previously-set VLAN tag, call ipmi.lan.update directly (TrueNAS UI, API, or midclient) and then run `terraform apply -refresh-only` to reconcile state.
@@ -119,7 +131,8 @@ type ipmiLanState struct {
 }
 
 type IpmiLanState struct {
-	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key) and is never sent unless explicitly configured.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key), is write-only (never stored in state, so an imported channel plans no change for it; requires Terraform >= 1.11) and is never sent unless explicitly configured.
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field to true — see the resource description's SAFETY note and updatePayload's doc comment in model.go for why resending this channel's own address/netmask/gateway to the peer's BMC is not a safe operation to exercise live, even when nothing else about the payload changes.
 	ApplyRemote pulumi.BoolPtrInput
@@ -140,6 +153,8 @@ type IpmiLanState struct {
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field — an incorrect password change could lock out legitimate BMC administrative access.
 	Password pulumi.StringPtrInput
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span>. A write-only value is absent from state, so Terraform cannot detect that <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changed. Bump this integer whenever <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> is sent on create and, after that, only when this integer changes; other updates leave the BMC password alone. Optional.
+	PasswordWoVersion pulumi.IntPtrInput
 	// VLAN tag number (0-4096 per the API's own accepts schema) for this channel. Accepted regardless of "dhcp". This is the only field this provider's own committed acceptance tests exercise via set-and-restore (see the resource description's SAFETY note): a real, probed live round trip against the disposable Enterprise HA test box, always paired with a t.Cleanup restore registered before the change.
 	//
 	// IMPORTANT: setting `vlan = null` (or removing it from config — Terraform cannot tell these apart) does NOT disable VLAN tagging. The underlying API does accept an explicit null and does clear a previously-set tag (probed live against ipmi.lan.update), but this provider deliberately never sends one: because Optional+Computed attributes make an explicit null indistinguishable from "never configured" at every layer Terraform exposes to a provider (config AND plan — this attribute's own UseStateForUnknown plan modifier keeps the planned value pinned to whatever is already in state either way), there is no reliable signal this provider could use to tell a genuine clear request apart from an ordinary unrelated update on a resource that has simply never managed "vlan". If this channel currently has a non-null vlan and configuration omits or nulls this attribute, Update returns an error diagnostic rather than guessing; set `vlan = <its current value>` explicitly to keep applying unrelated changes. To actually clear a previously-set VLAN tag, call ipmi.lan.update directly (TrueNAS UI, API, or midclient) and then run `terraform apply -refresh-only` to reconcile state.
@@ -159,7 +174,10 @@ func IpmiLanExists(ctx *pulumi.Context,
 }
 
 type ipmiLanArgs struct {
-	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key) and is never sent unless explicitly configured.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key), is write-only (never stored in state, so an imported channel plans no change for it; requires Terraform >= 1.11) and is never sent unless explicitly configured.
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field to true — see the resource description's SAFETY note and updatePayload's doc comment in model.go for why resending this channel's own address/netmask/gateway to the peer's BMC is not a safe operation to exercise live, even when nothing else about the payload changes.
 	ApplyRemote *bool `pulumi:"applyRemote"`
@@ -180,6 +198,8 @@ type ipmiLanArgs struct {
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field — an incorrect password change could lock out legitimate BMC administrative access.
 	Password *string `pulumi:"password"`
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span>. A write-only value is absent from state, so Terraform cannot detect that <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changed. Bump this integer whenever <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> is sent on create and, after that, only when this integer changes; other updates leave the BMC password alone. Optional.
+	PasswordWoVersion *int `pulumi:"passwordWoVersion"`
 	// VLAN tag number (0-4096 per the API's own accepts schema) for this channel. Accepted regardless of "dhcp". This is the only field this provider's own committed acceptance tests exercise via set-and-restore (see the resource description's SAFETY note): a real, probed live round trip against the disposable Enterprise HA test box, always paired with a t.Cleanup restore registered before the change.
 	//
 	// IMPORTANT: setting `vlan = null` (or removing it from config — Terraform cannot tell these apart) does NOT disable VLAN tagging. The underlying API does accept an explicit null and does clear a previously-set tag (probed live against ipmi.lan.update), but this provider deliberately never sends one: because Optional+Computed attributes make an explicit null indistinguishable from "never configured" at every layer Terraform exposes to a provider (config AND plan — this attribute's own UseStateForUnknown plan modifier keeps the planned value pinned to whatever is already in state either way), there is no reliable signal this provider could use to tell a genuine clear request apart from an ordinary unrelated update on a resource that has simply never managed "vlan". If this channel currently has a non-null vlan and configuration omits or nulls this attribute, Update returns an error diagnostic rather than guessing; set `vlan = <its current value>` explicitly to keep applying unrelated changes. To actually clear a previously-set VLAN tag, call ipmi.lan.update directly (TrueNAS UI, API, or midclient) and then run `terraform apply -refresh-only` to reconcile state.
@@ -188,7 +208,10 @@ type ipmiLanArgs struct {
 
 // The set of arguments for constructing a IpmiLan resource.
 type IpmiLanArgs struct {
-	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key) and is never sent unless explicitly configured.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key), is write-only (never stored in state, so an imported channel plans no change for it; requires Terraform >= 1.11) and is never sent unless explicitly configured.
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field to true — see the resource description's SAFETY note and updatePayload's doc comment in model.go for why resending this channel's own address/netmask/gateway to the peer's BMC is not a safe operation to exercise live, even when nothing else about the payload changes.
 	ApplyRemote pulumi.BoolPtrInput
@@ -209,6 +232,8 @@ type IpmiLanArgs struct {
 	//
 	// SAFETY: this provider's own committed acceptance tests never set this field — an incorrect password change could lock out legitimate BMC administrative access.
 	Password pulumi.StringPtrInput
+	// Rotation trigger for the write-only <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span>. A write-only value is absent from state, so Terraform cannot detect that <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changed. Bump this integer whenever <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> is sent on create and, after that, only when this integer changes; other updates leave the BMC password alone. Optional.
+	PasswordWoVersion pulumi.IntPtrInput
 	// VLAN tag number (0-4096 per the API's own accepts schema) for this channel. Accepted regardless of "dhcp". This is the only field this provider's own committed acceptance tests exercise via set-and-restore (see the resource description's SAFETY note): a real, probed live round trip against the disposable Enterprise HA test box, always paired with a t.Cleanup restore registered before the change.
 	//
 	// IMPORTANT: setting `vlan = null` (or removing it from config — Terraform cannot tell these apart) does NOT disable VLAN tagging. The underlying API does accept an explicit null and does clear a previously-set tag (probed live against ipmi.lan.update), but this provider deliberately never sends one: because Optional+Computed attributes make an explicit null indistinguishable from "never configured" at every layer Terraform exposes to a provider (config AND plan — this attribute's own UseStateForUnknown plan modifier keeps the planned value pinned to whatever is already in state either way), there is no reliable signal this provider could use to tell a genuine clear request apart from an ordinary unrelated update on a resource that has simply never managed "vlan". If this channel currently has a non-null vlan and configuration omits or nulls this attribute, Update returns an error diagnostic rather than guessing; set `vlan = <its current value>` explicitly to keep applying unrelated changes. To actually clear a previously-set VLAN tag, call ipmi.lan.update directly (TrueNAS UI, API, or midclient) and then run `terraform apply -refresh-only` to reconcile state.
@@ -302,7 +327,10 @@ func (o IpmiLanOutput) ToIpmiLanOutputWithContext(ctx context.Context) IpmiLanOu
 	return o
 }
 
-// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key) and is never sent unless explicitly configured.
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// If true on an Enterprise HA system, also sends this same update to the peer controller's BMC LAN channel. A write-time directive only — it has no corresponding read-back state (ipmi.lan.query has no such key), is write-only (never stored in state, so an imported channel plans no change for it; requires Terraform >= 1.11) and is never sent unless explicitly configured.
 //
 // SAFETY: this provider's own committed acceptance tests never set this field to true — see the resource description's SAFETY note and updatePayload's doc comment in model.go for why resending this channel's own address/netmask/gateway to the peer's BMC is not a safe operation to exercise live, even when nothing else about the payload changes.
 func (o IpmiLanOutput) ApplyRemote() pulumi.BoolPtrOutput {
@@ -347,6 +375,11 @@ func (o IpmiLanOutput) Netmask() pulumi.StringOutput {
 // SAFETY: this provider's own committed acceptance tests never set this field — an incorrect password change could lock out legitimate BMC administrative access.
 func (o IpmiLanOutput) Password() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *IpmiLan) pulumi.StringPtrOutput { return v.Password }).(pulumi.StringPtrOutput)
+}
+
+// Rotation trigger for the write-only <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span>. A write-only value is absent from state, so Terraform cannot detect that <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changed. Bump this integer whenever <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> changes to make Terraform re-send it on the next apply. <span pulumi-lang-nodejs="`password`" pulumi-lang-dotnet="`Password`" pulumi-lang-go="`password`" pulumi-lang-python="`password`" pulumi-lang-yaml="`password`" pulumi-lang-java="`password`" pulumi-lang-hcl="`password`">`password`</span> is sent on create and, after that, only when this integer changes; other updates leave the BMC password alone. Optional.
+func (o IpmiLanOutput) PasswordWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *IpmiLan) pulumi.IntPtrOutput { return v.PasswordWoVersion }).(pulumi.IntPtrOutput)
 }
 
 // VLAN tag number (0-4096 per the API's own accepts schema) for this channel. Accepted regardless of "dhcp". This is the only field this provider's own committed acceptance tests exercise via set-and-restore (see the resource description's SAFETY note): a real, probed live round trip against the disposable Enterprise HA test box, always paired with a t.Cleanup restore registered before the change.

@@ -28,6 +28,7 @@ type LookupAppArgs struct {
 
 // A collection of values returned by getApp.
 type LookupAppResult struct {
+	CatalogApp       string `pulumi:"catalogApp"`
 	CustomApp        bool   `pulumi:"customApp"`
 	HumanVersion     string `pulumi:"humanVersion"`
 	Id               string `pulumi:"id"`
@@ -65,6 +66,10 @@ func (o LookupAppResultOutput) ToLookupAppResultOutput() LookupAppResultOutput {
 
 func (o LookupAppResultOutput) ToLookupAppResultOutputWithContext(ctx context.Context) LookupAppResultOutput {
 	return o
+}
+
+func (o LookupAppResultOutput) CatalogApp() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupAppResult) string { return v.CatalogApp }).(pulumi.StringOutput)
 }
 
 func (o LookupAppResultOutput) CustomApp() pulumi.BoolOutput {

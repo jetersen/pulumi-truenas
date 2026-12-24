@@ -17,13 +17,19 @@ type FilesystemPermissions struct {
 
 	// Numeric group ID to set as group owner. Read back from filesystem.stat's "gid" field. Omit to leave the path's existing group owner unchanged.
 	Gid pulumi.IntOutput `pulumi:"gid"`
-	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
+	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits; "750" and "0750" compare equal. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
 	Mode pulumi.StringOutput `pulumi:"mode"`
 	// Absolute filesystem path (e.g. "/mnt/tank/mydata") to set permissions on. Changing this forces a new resource.
 	Path pulumi.StringOutput `pulumi:"path"`
-	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset. This is an apply-time instruction, not a queryable property of the path — TrueNAS has nothing to read it back from, so it is not Computed, is never echoed into state, and must be ignored on import (ImportStateVerifyIgnore). Defaults to false.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset, whenever they are applied. Only the attributes that changed in that apply are applied to the tree: a mode change leaves every file's owner alone and an owner change leaves every file's mode alone. Write-only: an apply-time instruction with nothing to read back, so it is never stored in state, an import never differs from it, and changing it alone plans nothing (it is used on the next apply that changes mode, uid or gid). Defaults to false.
 	Recursive pulumi.BoolPtrOutput `pulumi:"recursive"`
-	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Same apply-time-only caveats as "recursive" apply here. Defaults to false.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Write-only, like "recursive". Defaults to false.
 	Traverse pulumi.BoolPtrOutput `pulumi:"traverse"`
 	// Numeric user ID to set as owner. Read back from filesystem.stat's "uid" field. Omit to leave the path's existing owner unchanged.
 	Uid pulumi.IntOutput `pulumi:"uid"`
@@ -39,6 +45,17 @@ func NewFilesystemPermissions(ctx *pulumi.Context,
 	if args.Path == nil {
 		return nil, errors.New("invalid value for required argument 'Path'")
 	}
+	if args.Recursive != nil {
+		args.Recursive = pulumi.ToSecret(args.Recursive).(pulumi.BoolPtrInput)
+	}
+	if args.Traverse != nil {
+		args.Traverse = pulumi.ToSecret(args.Traverse).(pulumi.BoolPtrInput)
+	}
+	secrets := pulumi.AdditionalSecretOutputs([]string{
+		"recursive",
+		"traverse",
+	})
+	opts = append(opts, secrets)
 	opts = internal.PkgResourceDefaultOpts(opts)
 	var resource FilesystemPermissions
 	err := ctx.RegisterResource("truenas:index/filesystemPermissions:FilesystemPermissions", name, args, &resource, opts...)
@@ -64,13 +81,15 @@ func GetFilesystemPermissions(ctx *pulumi.Context,
 type filesystemPermissionsState struct {
 	// Numeric group ID to set as group owner. Read back from filesystem.stat's "gid" field. Omit to leave the path's existing group owner unchanged.
 	Gid *int `pulumi:"gid"`
-	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
+	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits; "750" and "0750" compare equal. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
 	Mode *string `pulumi:"mode"`
 	// Absolute filesystem path (e.g. "/mnt/tank/mydata") to set permissions on. Changing this forces a new resource.
 	Path *string `pulumi:"path"`
-	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset. This is an apply-time instruction, not a queryable property of the path — TrueNAS has nothing to read it back from, so it is not Computed, is never echoed into state, and must be ignored on import (ImportStateVerifyIgnore). Defaults to false.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset, whenever they are applied. Only the attributes that changed in that apply are applied to the tree: a mode change leaves every file's owner alone and an owner change leaves every file's mode alone. Write-only: an apply-time instruction with nothing to read back, so it is never stored in state, an import never differs from it, and changing it alone plans nothing (it is used on the next apply that changes mode, uid or gid). Defaults to false.
 	Recursive *bool `pulumi:"recursive"`
-	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Same apply-time-only caveats as "recursive" apply here. Defaults to false.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Write-only, like "recursive". Defaults to false.
 	Traverse *bool `pulumi:"traverse"`
 	// Numeric user ID to set as owner. Read back from filesystem.stat's "uid" field. Omit to leave the path's existing owner unchanged.
 	Uid *int `pulumi:"uid"`
@@ -79,13 +98,15 @@ type filesystemPermissionsState struct {
 type FilesystemPermissionsState struct {
 	// Numeric group ID to set as group owner. Read back from filesystem.stat's "gid" field. Omit to leave the path's existing group owner unchanged.
 	Gid pulumi.IntPtrInput
-	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
+	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits; "750" and "0750" compare equal. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
 	Mode pulumi.StringPtrInput
 	// Absolute filesystem path (e.g. "/mnt/tank/mydata") to set permissions on. Changing this forces a new resource.
 	Path pulumi.StringPtrInput
-	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset. This is an apply-time instruction, not a queryable property of the path — TrueNAS has nothing to read it back from, so it is not Computed, is never echoed into state, and must be ignored on import (ImportStateVerifyIgnore). Defaults to false.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset, whenever they are applied. Only the attributes that changed in that apply are applied to the tree: a mode change leaves every file's owner alone and an owner change leaves every file's mode alone. Write-only: an apply-time instruction with nothing to read back, so it is never stored in state, an import never differs from it, and changing it alone plans nothing (it is used on the next apply that changes mode, uid or gid). Defaults to false.
 	Recursive pulumi.BoolPtrInput
-	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Same apply-time-only caveats as "recursive" apply here. Defaults to false.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Write-only, like "recursive". Defaults to false.
 	Traverse pulumi.BoolPtrInput
 	// Numeric user ID to set as owner. Read back from filesystem.stat's "uid" field. Omit to leave the path's existing owner unchanged.
 	Uid pulumi.IntPtrInput
@@ -104,13 +125,19 @@ func FilesystemPermissionsExists(ctx *pulumi.Context,
 type filesystemPermissionsArgs struct {
 	// Numeric group ID to set as group owner. Read back from filesystem.stat's "gid" field. Omit to leave the path's existing group owner unchanged.
 	Gid *int `pulumi:"gid"`
-	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
+	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits; "750" and "0750" compare equal. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
 	Mode *string `pulumi:"mode"`
 	// Absolute filesystem path (e.g. "/mnt/tank/mydata") to set permissions on. Changing this forces a new resource.
 	Path string `pulumi:"path"`
-	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset. This is an apply-time instruction, not a queryable property of the path — TrueNAS has nothing to read it back from, so it is not Computed, is never echoed into state, and must be ignored on import (ImportStateVerifyIgnore). Defaults to false.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset, whenever they are applied. Only the attributes that changed in that apply are applied to the tree: a mode change leaves every file's owner alone and an owner change leaves every file's mode alone. Write-only: an apply-time instruction with nothing to read back, so it is never stored in state, an import never differs from it, and changing it alone plans nothing (it is used on the next apply that changes mode, uid or gid). Defaults to false.
 	Recursive *bool `pulumi:"recursive"`
-	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Same apply-time-only caveats as "recursive" apply here. Defaults to false.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Write-only, like "recursive". Defaults to false.
 	Traverse *bool `pulumi:"traverse"`
 	// Numeric user ID to set as owner. Read back from filesystem.stat's "uid" field. Omit to leave the path's existing owner unchanged.
 	Uid *int `pulumi:"uid"`
@@ -120,13 +147,19 @@ type filesystemPermissionsArgs struct {
 type FilesystemPermissionsArgs struct {
 	// Numeric group ID to set as group owner. Read back from filesystem.stat's "gid" field. Omit to leave the path's existing group owner unchanged.
 	Gid pulumi.IntPtrInput
-	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
+	// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits; "750" and "0750" compare equal. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
 	Mode pulumi.StringPtrInput
 	// Absolute filesystem path (e.g. "/mnt/tank/mydata") to set permissions on. Changing this forces a new resource.
 	Path pulumi.StringInput
-	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset. This is an apply-time instruction, not a queryable property of the path — TrueNAS has nothing to read it back from, so it is not Computed, is never echoed into state, and must be ignored on import (ImportStateVerifyIgnore). Defaults to false.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset, whenever they are applied. Only the attributes that changed in that apply are applied to the tree: a mode change leaves every file's owner alone and an owner change leaves every file's mode alone. Write-only: an apply-time instruction with nothing to read back, so it is never stored in state, an import never differs from it, and changing it alone plans nothing (it is used on the next apply that changes mode, uid or gid). Defaults to false.
 	Recursive pulumi.BoolPtrInput
-	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Same apply-time-only caveats as "recursive" apply here. Defaults to false.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Write-only, like "recursive". Defaults to false.
 	Traverse pulumi.BoolPtrInput
 	// Numeric user ID to set as owner. Read back from filesystem.stat's "uid" field. Omit to leave the path's existing owner unchanged.
 	Uid pulumi.IntPtrInput
@@ -224,7 +257,7 @@ func (o FilesystemPermissionsOutput) Gid() pulumi.IntOutput {
 	return o.ApplyT(func(v *FilesystemPermissions) pulumi.IntOutput { return v.Gid }).(pulumi.IntOutput)
 }
 
-// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
+// UNIX permission bits in octal string form (e.g. "0750"), as accepted by filesystem.setperm's "mode" parameter (probed live: a string, not an int). Read back from filesystem.stat's "mode" field, which is the full stat(2)<span pulumi-lang-nodejs=" stMode " pulumi-lang-dotnet=" StMode " pulumi-lang-go=" stMode " pulumi-lang-python=" st_mode " pulumi-lang-yaml=" stMode " pulumi-lang-java=" stMode " pulumi-lang-hcl=" st_mode "> stMode </span>(file-type bits included, e.g. a directory reads as decimal 16872 for 0750) — this provider masks it to the low 12 bits and re-encodes as a 4-digit octal string before storing it, so state always reflects just the permission bits; "750" and "0750" compare equal. Omit to leave the path's existing mode unchanged (filesystem.setperm treats a null mode as "leave unchanged").
 func (o FilesystemPermissionsOutput) Mode() pulumi.StringOutput {
 	return o.ApplyT(func(v *FilesystemPermissions) pulumi.StringOutput { return v.Mode }).(pulumi.StringOutput)
 }
@@ -234,12 +267,18 @@ func (o FilesystemPermissionsOutput) Path() pulumi.StringOutput {
 	return o.ApplyT(func(v *FilesystemPermissions) pulumi.StringOutput { return v.Path }).(pulumi.StringOutput)
 }
 
-// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset. This is an apply-time instruction, not a queryable property of the path — TrueNAS has nothing to read it back from, so it is not Computed, is never echoed into state, and must be ignored on import (ImportStateVerifyIgnore). Defaults to false.
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// Apply mode/uid/gid recursively to everything under "path" (filesystem.setperm's "options.recursive"), limited to the same dataset, whenever they are applied. Only the attributes that changed in that apply are applied to the tree: a mode change leaves every file's owner alone and an owner change leaves every file's mode alone. Write-only: an apply-time instruction with nothing to read back, so it is never stored in state, an import never differs from it, and changing it alone plans nothing (it is used on the next apply that changes mode, uid or gid). Defaults to false.
 func (o FilesystemPermissionsOutput) Recursive() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *FilesystemPermissions) pulumi.BoolPtrOutput { return v.Recursive }).(pulumi.BoolPtrOutput)
 }
 
-// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Same apply-time-only caveats as "recursive" apply here. Defaults to false.
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// When "recursive" is set, also cross into child dataset boundaries (filesystem.setperm's "options.traverse"). Write-only, like "recursive". Defaults to false.
 func (o FilesystemPermissionsOutput) Traverse() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *FilesystemPermissions) pulumi.BoolPtrOutput { return v.Traverse }).(pulumi.BoolPtrOutput)
 }

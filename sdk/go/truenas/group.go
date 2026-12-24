@@ -25,13 +25,13 @@ type Group struct {
 	Local pulumi.BoolOutput `pulumi:"local"`
 	// Group name. Changing this forces a new resource.
 	Name pulumi.StringOutput `pulumi:"name"`
-	// Whether the group has SMB authentication enabled.
+	// Whether the group has SMB authentication enabled. Defaults to the server default (true) when unset at create.
 	Smb pulumi.BoolOutput `pulumi:"smb"`
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands pulumi.StringArrayOutput `pulumi:"sudoCommands"`
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds pulumi.StringArrayOutput `pulumi:"sudoCommandsNopasswds"`
-	// User IDs (truenas_user.id) of the local users who are members of this group. Omit to leave existing membership unchanged.
+	// User IDs (truenas_user.id) of the local users who are members of this group (auxiliary membership). Omit to leave existing membership unchanged. Users whose primary group is this group are members implicitly and are not listed unless configured; the order of the list is not significant.
 	Users pulumi.IntArrayOutput `pulumi:"users"`
 }
 
@@ -78,13 +78,13 @@ type groupState struct {
 	Local *bool `pulumi:"local"`
 	// Group name. Changing this forces a new resource.
 	Name *string `pulumi:"name"`
-	// Whether the group has SMB authentication enabled.
+	// Whether the group has SMB authentication enabled. Defaults to the server default (true) when unset at create.
 	Smb *bool `pulumi:"smb"`
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands []string `pulumi:"sudoCommands"`
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds []string `pulumi:"sudoCommandsNopasswds"`
-	// User IDs (truenas_user.id) of the local users who are members of this group. Omit to leave existing membership unchanged.
+	// User IDs (truenas_user.id) of the local users who are members of this group (auxiliary membership). Omit to leave existing membership unchanged. Users whose primary group is this group are members implicitly and are not listed unless configured; the order of the list is not significant.
 	Users []int `pulumi:"users"`
 }
 
@@ -99,13 +99,13 @@ type GroupState struct {
 	Local pulumi.BoolPtrInput
 	// Group name. Changing this forces a new resource.
 	Name pulumi.StringPtrInput
-	// Whether the group has SMB authentication enabled.
+	// Whether the group has SMB authentication enabled. Defaults to the server default (true) when unset at create.
 	Smb pulumi.BoolPtrInput
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands pulumi.StringArrayInput
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds pulumi.StringArrayInput
-	// User IDs (truenas_user.id) of the local users who are members of this group. Omit to leave existing membership unchanged.
+	// User IDs (truenas_user.id) of the local users who are members of this group (auxiliary membership). Omit to leave existing membership unchanged. Users whose primary group is this group are members implicitly and are not listed unless configured; the order of the list is not significant.
 	Users pulumi.IntArrayInput
 }
 
@@ -124,13 +124,13 @@ type groupArgs struct {
 	Gid *int `pulumi:"gid"`
 	// Group name. Changing this forces a new resource.
 	Name string `pulumi:"name"`
-	// Whether the group has SMB authentication enabled.
+	// Whether the group has SMB authentication enabled. Defaults to the server default (true) when unset at create.
 	Smb *bool `pulumi:"smb"`
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands []string `pulumi:"sudoCommands"`
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds []string `pulumi:"sudoCommandsNopasswds"`
-	// User IDs (truenas_user.id) of the local users who are members of this group. Omit to leave existing membership unchanged.
+	// User IDs (truenas_user.id) of the local users who are members of this group (auxiliary membership). Omit to leave existing membership unchanged. Users whose primary group is this group are members implicitly and are not listed unless configured; the order of the list is not significant.
 	Users []int `pulumi:"users"`
 }
 
@@ -140,13 +140,13 @@ type GroupArgs struct {
 	Gid pulumi.IntPtrInput
 	// Group name. Changing this forces a new resource.
 	Name pulumi.StringInput
-	// Whether the group has SMB authentication enabled.
+	// Whether the group has SMB authentication enabled. Defaults to the server default (true) when unset at create.
 	Smb pulumi.BoolPtrInput
-	// List of allowed sudo commands.
+	// List of allowed sudo commands. Order is not significant.
 	SudoCommands pulumi.StringArrayInput
-	// List of sudo commands allowed without password.
+	// List of sudo commands allowed without password. Order is not significant.
 	SudoCommandsNopasswds pulumi.StringArrayInput
-	// User IDs (truenas_user.id) of the local users who are members of this group. Omit to leave existing membership unchanged.
+	// User IDs (truenas_user.id) of the local users who are members of this group (auxiliary membership). Omit to leave existing membership unchanged. Users whose primary group is this group are members implicitly and are not listed unless configured; the order of the list is not significant.
 	Users pulumi.IntArrayInput
 }
 
@@ -262,22 +262,22 @@ func (o GroupOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *Group) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
 
-// Whether the group has SMB authentication enabled.
+// Whether the group has SMB authentication enabled. Defaults to the server default (true) when unset at create.
 func (o GroupOutput) Smb() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Group) pulumi.BoolOutput { return v.Smb }).(pulumi.BoolOutput)
 }
 
-// List of allowed sudo commands.
+// List of allowed sudo commands. Order is not significant.
 func (o GroupOutput) SudoCommands() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *Group) pulumi.StringArrayOutput { return v.SudoCommands }).(pulumi.StringArrayOutput)
 }
 
-// List of sudo commands allowed without password.
+// List of sudo commands allowed without password. Order is not significant.
 func (o GroupOutput) SudoCommandsNopasswds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *Group) pulumi.StringArrayOutput { return v.SudoCommandsNopasswds }).(pulumi.StringArrayOutput)
 }
 
-// User IDs (truenas_user.id) of the local users who are members of this group. Omit to leave existing membership unchanged.
+// User IDs (truenas_user.id) of the local users who are members of this group (auxiliary membership). Omit to leave existing membership unchanged. Users whose primary group is this group are members implicitly and are not listed unless configured; the order of the list is not significant.
 func (o GroupOutput) Users() pulumi.IntArrayOutput {
 	return o.ApplyT(func(v *Group) pulumi.IntArrayOutput { return v.Users }).(pulumi.IntArrayOutput)
 }

@@ -17,9 +17,9 @@ type StaticRoute struct {
 
 	// Optional description for this static route.
 	Description pulumi.StringOutput `pulumi:"description"`
-	// Destination network in CIDR notation, e.g. "10.20.0.0/16".
+	// Destination network in CIDR notation, e.g. "10.20.0.0/16". A bare address means /32 (/128 for IPv6) and a dotted netmask is accepted; TrueNAS stores a canonical form (IPv6 exploded), which compares equal to the configured spelling.
 	Destination pulumi.StringOutput `pulumi:"destination"`
-	// Gateway IP address for this route.
+	// Gateway IP address for this route (IPv4 or IPv6, any spelling).
 	Gateway pulumi.StringOutput `pulumi:"gateway"`
 }
 
@@ -61,18 +61,18 @@ func GetStaticRoute(ctx *pulumi.Context,
 type staticRouteState struct {
 	// Optional description for this static route.
 	Description *string `pulumi:"description"`
-	// Destination network in CIDR notation, e.g. "10.20.0.0/16".
+	// Destination network in CIDR notation, e.g. "10.20.0.0/16". A bare address means /32 (/128 for IPv6) and a dotted netmask is accepted; TrueNAS stores a canonical form (IPv6 exploded), which compares equal to the configured spelling.
 	Destination *string `pulumi:"destination"`
-	// Gateway IP address for this route.
+	// Gateway IP address for this route (IPv4 or IPv6, any spelling).
 	Gateway *string `pulumi:"gateway"`
 }
 
 type StaticRouteState struct {
 	// Optional description for this static route.
 	Description pulumi.StringPtrInput
-	// Destination network in CIDR notation, e.g. "10.20.0.0/16".
+	// Destination network in CIDR notation, e.g. "10.20.0.0/16". A bare address means /32 (/128 for IPv6) and a dotted netmask is accepted; TrueNAS stores a canonical form (IPv6 exploded), which compares equal to the configured spelling.
 	Destination pulumi.StringPtrInput
-	// Gateway IP address for this route.
+	// Gateway IP address for this route (IPv4 or IPv6, any spelling).
 	Gateway pulumi.StringPtrInput
 }
 
@@ -89,9 +89,9 @@ func StaticRouteExists(ctx *pulumi.Context,
 type staticRouteArgs struct {
 	// Optional description for this static route.
 	Description *string `pulumi:"description"`
-	// Destination network in CIDR notation, e.g. "10.20.0.0/16".
+	// Destination network in CIDR notation, e.g. "10.20.0.0/16". A bare address means /32 (/128 for IPv6) and a dotted netmask is accepted; TrueNAS stores a canonical form (IPv6 exploded), which compares equal to the configured spelling.
 	Destination string `pulumi:"destination"`
-	// Gateway IP address for this route.
+	// Gateway IP address for this route (IPv4 or IPv6, any spelling).
 	Gateway string `pulumi:"gateway"`
 }
 
@@ -99,9 +99,9 @@ type staticRouteArgs struct {
 type StaticRouteArgs struct {
 	// Optional description for this static route.
 	Description pulumi.StringPtrInput
-	// Destination network in CIDR notation, e.g. "10.20.0.0/16".
+	// Destination network in CIDR notation, e.g. "10.20.0.0/16". A bare address means /32 (/128 for IPv6) and a dotted netmask is accepted; TrueNAS stores a canonical form (IPv6 exploded), which compares equal to the configured spelling.
 	Destination pulumi.StringInput
-	// Gateway IP address for this route.
+	// Gateway IP address for this route (IPv4 or IPv6, any spelling).
 	Gateway pulumi.StringInput
 }
 
@@ -197,12 +197,12 @@ func (o StaticRouteOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v *StaticRoute) pulumi.StringOutput { return v.Description }).(pulumi.StringOutput)
 }
 
-// Destination network in CIDR notation, e.g. "10.20.0.0/16".
+// Destination network in CIDR notation, e.g. "10.20.0.0/16". A bare address means /32 (/128 for IPv6) and a dotted netmask is accepted; TrueNAS stores a canonical form (IPv6 exploded), which compares equal to the configured spelling.
 func (o StaticRouteOutput) Destination() pulumi.StringOutput {
 	return o.ApplyT(func(v *StaticRoute) pulumi.StringOutput { return v.Destination }).(pulumi.StringOutput)
 }
 
-// Gateway IP address for this route.
+// Gateway IP address for this route (IPv4 or IPv6, any spelling).
 func (o StaticRouteOutput) Gateway() pulumi.StringOutput {
 	return o.ApplyT(func(v *StaticRoute) pulumi.StringOutput { return v.Gateway }).(pulumi.StringOutput)
 }

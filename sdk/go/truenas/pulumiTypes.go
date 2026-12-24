@@ -4351,7 +4351,7 @@ func (o DirectoryservicesCredentialPtrOutput) Username() pulumi.StringPtrOutput 
 }
 
 type DockerConfigAddressPool struct {
-	// Base network address with prefix for the pool (e.g. "172.17.0.0/12").
+	// Base network address with prefix for the pool (e.g. "172.17.0.0/12"). Host bits are ignored when comparing with the server's value.
 	Base string `pulumi:"base"`
 	// Subnet size for networks allocated from this pool (e.g. 24).
 	Size int `pulumi:"size"`
@@ -4369,7 +4369,7 @@ type DockerConfigAddressPoolInput interface {
 }
 
 type DockerConfigAddressPoolArgs struct {
-	// Base network address with prefix for the pool (e.g. "172.17.0.0/12").
+	// Base network address with prefix for the pool (e.g. "172.17.0.0/12"). Host bits are ignored when comparing with the server's value.
 	Base pulumi.StringInput `pulumi:"base"`
 	// Subnet size for networks allocated from this pool (e.g. 24).
 	Size pulumi.IntInput `pulumi:"size"`
@@ -4426,7 +4426,7 @@ func (o DockerConfigAddressPoolOutput) ToDockerConfigAddressPoolOutputWithContex
 	return o
 }
 
-// Base network address with prefix for the pool (e.g. "172.17.0.0/12").
+// Base network address with prefix for the pool (e.g. "172.17.0.0/12"). Host bits are ignored when comparing with the server's value.
 func (o DockerConfigAddressPoolOutput) Base() pulumi.StringOutput {
 	return o.ApplyT(func(v DockerConfigAddressPool) string { return v.Base }).(pulumi.StringOutput)
 }
@@ -4565,7 +4565,7 @@ func (o DockerConfigRegistryMirrorArrayOutput) Index(i pulumi.IntInput) DockerCo
 type IscsiPortalListen struct {
 	// IP address to listen on.
 	Ip string `pulumi:"ip"`
-	// Port is reported by TrueNAS but cannot be set per-listen on TrueNAS 26.0+; the global iSCSI<span pulumi-lang-nodejs=" listenPort " pulumi-lang-dotnet=" ListenPort " pulumi-lang-go=" listenPort " pulumi-lang-python=" listen_port " pulumi-lang-yaml=" listenPort " pulumi-lang-java=" listenPort " pulumi-lang-hcl=" listen_port "> listenPort </span>applies.
+	// TCP port reported by TrueNAS. Read-only: no supported TrueNAS release accepts a per-listen port (25.10 and later); set<span pulumi-lang-nodejs=" listenPort " pulumi-lang-dotnet=" ListenPort " pulumi-lang-go=" listenPort " pulumi-lang-python=" listen_port " pulumi-lang-yaml=" listenPort " pulumi-lang-java=" listenPort " pulumi-lang-hcl=" listen_port "> listenPort </span>on<span pulumi-lang-nodejs=" truenas.IscsiGlobal " pulumi-lang-dotnet=" truenas.IscsiGlobal " pulumi-lang-go=" IscsiGlobal " pulumi-lang-python=" IscsiGlobal " pulumi-lang-yaml=" truenas.IscsiGlobal " pulumi-lang-java=" truenas.IscsiGlobal " pulumi-lang-hcl=" truenas_iscsi_global "> truenas.IscsiGlobal </span>instead.
 	Port *int `pulumi:"port"`
 }
 
@@ -4583,7 +4583,7 @@ type IscsiPortalListenInput interface {
 type IscsiPortalListenArgs struct {
 	// IP address to listen on.
 	Ip pulumi.StringInput `pulumi:"ip"`
-	// Port is reported by TrueNAS but cannot be set per-listen on TrueNAS 26.0+; the global iSCSI<span pulumi-lang-nodejs=" listenPort " pulumi-lang-dotnet=" ListenPort " pulumi-lang-go=" listenPort " pulumi-lang-python=" listen_port " pulumi-lang-yaml=" listenPort " pulumi-lang-java=" listenPort " pulumi-lang-hcl=" listen_port "> listenPort </span>applies.
+	// TCP port reported by TrueNAS. Read-only: no supported TrueNAS release accepts a per-listen port (25.10 and later); set<span pulumi-lang-nodejs=" listenPort " pulumi-lang-dotnet=" ListenPort " pulumi-lang-go=" listenPort " pulumi-lang-python=" listen_port " pulumi-lang-yaml=" listenPort " pulumi-lang-java=" listenPort " pulumi-lang-hcl=" listen_port "> listenPort </span>on<span pulumi-lang-nodejs=" truenas.IscsiGlobal " pulumi-lang-dotnet=" truenas.IscsiGlobal " pulumi-lang-go=" IscsiGlobal " pulumi-lang-python=" IscsiGlobal " pulumi-lang-yaml=" truenas.IscsiGlobal " pulumi-lang-java=" truenas.IscsiGlobal " pulumi-lang-hcl=" truenas_iscsi_global "> truenas.IscsiGlobal </span>instead.
 	Port pulumi.IntPtrInput `pulumi:"port"`
 }
 
@@ -4643,7 +4643,7 @@ func (o IscsiPortalListenOutput) Ip() pulumi.StringOutput {
 	return o.ApplyT(func(v IscsiPortalListen) string { return v.Ip }).(pulumi.StringOutput)
 }
 
-// Port is reported by TrueNAS but cannot be set per-listen on TrueNAS 26.0+; the global iSCSI<span pulumi-lang-nodejs=" listenPort " pulumi-lang-dotnet=" ListenPort " pulumi-lang-go=" listenPort " pulumi-lang-python=" listen_port " pulumi-lang-yaml=" listenPort " pulumi-lang-java=" listenPort " pulumi-lang-hcl=" listen_port "> listenPort </span>applies.
+// TCP port reported by TrueNAS. Read-only: no supported TrueNAS release accepts a per-listen port (25.10 and later); set<span pulumi-lang-nodejs=" listenPort " pulumi-lang-dotnet=" ListenPort " pulumi-lang-go=" listenPort " pulumi-lang-python=" listen_port " pulumi-lang-yaml=" listenPort " pulumi-lang-java=" listenPort " pulumi-lang-hcl=" listen_port "> listenPort </span>on<span pulumi-lang-nodejs=" truenas.IscsiGlobal " pulumi-lang-dotnet=" truenas.IscsiGlobal " pulumi-lang-go=" IscsiGlobal " pulumi-lang-python=" IscsiGlobal " pulumi-lang-yaml=" truenas.IscsiGlobal " pulumi-lang-java=" truenas.IscsiGlobal " pulumi-lang-hcl=" truenas_iscsi_global "> truenas.IscsiGlobal </span>instead.
 func (o IscsiPortalListenOutput) Port() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v IscsiPortalListen) *int { return v.Port }).(pulumi.IntPtrOutput)
 }
@@ -4671,7 +4671,7 @@ func (o IscsiPortalListenArrayOutput) Index(i pulumi.IntInput) IscsiPortalListen
 type IscsiTargetGroup struct {
 	// Auth group ID (0 = none).
 	Auth *int `pulumi:"auth"`
-	// Authentication method: NONE, CHAP, CHAP_MUTUAL.
+	// Authentication method: NONE (server default when unset), CHAP, CHAP_MUTUAL.
 	Authmethod *string `pulumi:"authmethod"`
 	// Initiator group ID (0 = none).
 	Initiator *int `pulumi:"initiator"`
@@ -4693,7 +4693,7 @@ type IscsiTargetGroupInput interface {
 type IscsiTargetGroupArgs struct {
 	// Auth group ID (0 = none).
 	Auth pulumi.IntPtrInput `pulumi:"auth"`
-	// Authentication method: NONE, CHAP, CHAP_MUTUAL.
+	// Authentication method: NONE (server default when unset), CHAP, CHAP_MUTUAL.
 	Authmethod pulumi.StringPtrInput `pulumi:"authmethod"`
 	// Initiator group ID (0 = none).
 	Initiator pulumi.IntPtrInput `pulumi:"initiator"`
@@ -4757,7 +4757,7 @@ func (o IscsiTargetGroupOutput) Auth() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v IscsiTargetGroup) *int { return v.Auth }).(pulumi.IntPtrOutput)
 }
 
-// Authentication method: NONE, CHAP, CHAP_MUTUAL.
+// Authentication method: NONE (server default when unset), CHAP, CHAP_MUTUAL.
 func (o IscsiTargetGroupOutput) Authmethod() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v IscsiTargetGroup) *string { return v.Authmethod }).(pulumi.StringPtrOutput)
 }
@@ -5220,10 +5220,14 @@ func (o NetworkInterfaceAliasArrayOutput) Index(i pulumi.IntInput) NetworkInterf
 }
 
 type PeriodicSnapshotTaskSchedule struct {
+	// Start of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "00:00" on create; when omitted later, the current value is kept.
+	Begin *string `pulumi:"begin"`
 	// Day of month.
 	Dom string `pulumi:"dom"`
 	// Day of week.
 	Dow string `pulumi:"dow"`
+	// End of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "23:59" on create; when omitted later, the current value is kept.
+	End *string `pulumi:"end"`
 	// Cron hour.
 	Hour string `pulumi:"hour"`
 	// Cron minute (e.g. 0, */15).
@@ -5244,10 +5248,14 @@ type PeriodicSnapshotTaskScheduleInput interface {
 }
 
 type PeriodicSnapshotTaskScheduleArgs struct {
+	// Start of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "00:00" on create; when omitted later, the current value is kept.
+	Begin pulumi.StringPtrInput `pulumi:"begin"`
 	// Day of month.
 	Dom pulumi.StringInput `pulumi:"dom"`
 	// Day of week.
 	Dow pulumi.StringInput `pulumi:"dow"`
+	// End of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "23:59" on create; when omitted later, the current value is kept.
+	End pulumi.StringPtrInput `pulumi:"end"`
 	// Cron hour.
 	Hour pulumi.StringInput `pulumi:"hour"`
 	// Cron minute (e.g. 0, */15).
@@ -5333,6 +5341,11 @@ func (o PeriodicSnapshotTaskScheduleOutput) ToPeriodicSnapshotTaskSchedulePtrOut
 	}).(PeriodicSnapshotTaskSchedulePtrOutput)
 }
 
+// Start of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "00:00" on create; when omitted later, the current value is kept.
+func (o PeriodicSnapshotTaskScheduleOutput) Begin() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v PeriodicSnapshotTaskSchedule) *string { return v.Begin }).(pulumi.StringPtrOutput)
+}
+
 // Day of month.
 func (o PeriodicSnapshotTaskScheduleOutput) Dom() pulumi.StringOutput {
 	return o.ApplyT(func(v PeriodicSnapshotTaskSchedule) string { return v.Dom }).(pulumi.StringOutput)
@@ -5341,6 +5354,11 @@ func (o PeriodicSnapshotTaskScheduleOutput) Dom() pulumi.StringOutput {
 // Day of week.
 func (o PeriodicSnapshotTaskScheduleOutput) Dow() pulumi.StringOutput {
 	return o.ApplyT(func(v PeriodicSnapshotTaskSchedule) string { return v.Dow }).(pulumi.StringOutput)
+}
+
+// End of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "23:59" on create; when omitted later, the current value is kept.
+func (o PeriodicSnapshotTaskScheduleOutput) End() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v PeriodicSnapshotTaskSchedule) *string { return v.End }).(pulumi.StringPtrOutput)
 }
 
 // Cron hour.
@@ -5382,6 +5400,16 @@ func (o PeriodicSnapshotTaskSchedulePtrOutput) Elem() PeriodicSnapshotTaskSchedu
 	}).(PeriodicSnapshotTaskScheduleOutput)
 }
 
+// Start of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "00:00" on create; when omitted later, the current value is kept.
+func (o PeriodicSnapshotTaskSchedulePtrOutput) Begin() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *PeriodicSnapshotTaskSchedule) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Begin
+	}).(pulumi.StringPtrOutput)
+}
+
 // Day of month.
 func (o PeriodicSnapshotTaskSchedulePtrOutput) Dom() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *PeriodicSnapshotTaskSchedule) *string {
@@ -5399,6 +5427,16 @@ func (o PeriodicSnapshotTaskSchedulePtrOutput) Dow() pulumi.StringPtrOutput {
 			return nil
 		}
 		return &v.Dow
+	}).(pulumi.StringPtrOutput)
+}
+
+// End of the daily window in which snapshots are taken, 24-hour "HH:MM". Defaults to "23:59" on create; when omitted later, the current value is kept.
+func (o PeriodicSnapshotTaskSchedulePtrOutput) End() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *PeriodicSnapshotTaskSchedule) *string {
+		if v == nil {
+			return nil
+		}
+		return v.End
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -6019,13 +6057,13 @@ func (o ReplicationTaskLifetimeScheduleOutput) Month() pulumi.StringOutput {
 }
 
 type ReplicationTaskRestrictSchedule struct {
-	// Start of the daily window, "HH:MM".
+	// Start of the daily window, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
 	Begin *string `pulumi:"begin"`
 	// Day of month.
 	Dom string `pulumi:"dom"`
 	// Day of week.
 	Dow string `pulumi:"dow"`
-	// End of the daily window, "HH:MM".
+	// End of the daily window, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
 	End *string `pulumi:"end"`
 	// Cron hour.
 	Hour string `pulumi:"hour"`
@@ -6047,13 +6085,13 @@ type ReplicationTaskRestrictScheduleInput interface {
 }
 
 type ReplicationTaskRestrictScheduleArgs struct {
-	// Start of the daily window, "HH:MM".
+	// Start of the daily window, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
 	Begin pulumi.StringPtrInput `pulumi:"begin"`
 	// Day of month.
 	Dom pulumi.StringInput `pulumi:"dom"`
 	// Day of week.
 	Dow pulumi.StringInput `pulumi:"dow"`
-	// End of the daily window, "HH:MM".
+	// End of the daily window, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
 	End pulumi.StringPtrInput `pulumi:"end"`
 	// Cron hour.
 	Hour pulumi.StringInput `pulumi:"hour"`
@@ -6140,7 +6178,7 @@ func (o ReplicationTaskRestrictScheduleOutput) ToReplicationTaskRestrictSchedule
 	}).(ReplicationTaskRestrictSchedulePtrOutput)
 }
 
-// Start of the daily window, "HH:MM".
+// Start of the daily window, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
 func (o ReplicationTaskRestrictScheduleOutput) Begin() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ReplicationTaskRestrictSchedule) *string { return v.Begin }).(pulumi.StringPtrOutput)
 }
@@ -6155,7 +6193,7 @@ func (o ReplicationTaskRestrictScheduleOutput) Dow() pulumi.StringOutput {
 	return o.ApplyT(func(v ReplicationTaskRestrictSchedule) string { return v.Dow }).(pulumi.StringOutput)
 }
 
-// End of the daily window, "HH:MM".
+// End of the daily window, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
 func (o ReplicationTaskRestrictScheduleOutput) End() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ReplicationTaskRestrictSchedule) *string { return v.End }).(pulumi.StringPtrOutput)
 }
@@ -6199,7 +6237,7 @@ func (o ReplicationTaskRestrictSchedulePtrOutput) Elem() ReplicationTaskRestrict
 	}).(ReplicationTaskRestrictScheduleOutput)
 }
 
-// Start of the daily window, "HH:MM".
+// Start of the daily window, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
 func (o ReplicationTaskRestrictSchedulePtrOutput) Begin() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ReplicationTaskRestrictSchedule) *string {
 		if v == nil {
@@ -6229,7 +6267,7 @@ func (o ReplicationTaskRestrictSchedulePtrOutput) Dow() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// End of the daily window, "HH:MM".
+// End of the daily window, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
 func (o ReplicationTaskRestrictSchedulePtrOutput) End() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ReplicationTaskRestrictSchedule) *string {
 		if v == nil {
@@ -6270,10 +6308,14 @@ func (o ReplicationTaskRestrictSchedulePtrOutput) Month() pulumi.StringPtrOutput
 }
 
 type ReplicationTaskSchedule struct {
+	// Start of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
+	Begin *string `pulumi:"begin"`
 	// Day of month.
 	Dom string `pulumi:"dom"`
 	// Day of week.
 	Dow string `pulumi:"dow"`
+	// End of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
+	End *string `pulumi:"end"`
 	// Cron hour.
 	Hour string `pulumi:"hour"`
 	// Cron minute (e.g. 0, */15).
@@ -6294,10 +6336,14 @@ type ReplicationTaskScheduleInput interface {
 }
 
 type ReplicationTaskScheduleArgs struct {
+	// Start of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
+	Begin pulumi.StringPtrInput `pulumi:"begin"`
 	// Day of month.
 	Dom pulumi.StringInput `pulumi:"dom"`
 	// Day of week.
 	Dow pulumi.StringInput `pulumi:"dow"`
+	// End of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
+	End pulumi.StringPtrInput `pulumi:"end"`
 	// Cron hour.
 	Hour pulumi.StringInput `pulumi:"hour"`
 	// Cron minute (e.g. 0, */15).
@@ -6383,6 +6429,11 @@ func (o ReplicationTaskScheduleOutput) ToReplicationTaskSchedulePtrOutputWithCon
 	}).(ReplicationTaskSchedulePtrOutput)
 }
 
+// Start of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
+func (o ReplicationTaskScheduleOutput) Begin() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ReplicationTaskSchedule) *string { return v.Begin }).(pulumi.StringPtrOutput)
+}
+
 // Day of month.
 func (o ReplicationTaskScheduleOutput) Dom() pulumi.StringOutput {
 	return o.ApplyT(func(v ReplicationTaskSchedule) string { return v.Dom }).(pulumi.StringOutput)
@@ -6391,6 +6442,11 @@ func (o ReplicationTaskScheduleOutput) Dom() pulumi.StringOutput {
 // Day of week.
 func (o ReplicationTaskScheduleOutput) Dow() pulumi.StringOutput {
 	return o.ApplyT(func(v ReplicationTaskSchedule) string { return v.Dow }).(pulumi.StringOutput)
+}
+
+// End of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
+func (o ReplicationTaskScheduleOutput) End() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ReplicationTaskSchedule) *string { return v.End }).(pulumi.StringPtrOutput)
 }
 
 // Cron hour.
@@ -6432,6 +6488,16 @@ func (o ReplicationTaskSchedulePtrOutput) Elem() ReplicationTaskScheduleOutput {
 	}).(ReplicationTaskScheduleOutput)
 }
 
+// Start of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "00:00"; when omitted after being set, the current value is kept.
+func (o ReplicationTaskSchedulePtrOutput) Begin() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ReplicationTaskSchedule) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Begin
+	}).(pulumi.StringPtrOutput)
+}
+
 // Day of month.
 func (o ReplicationTaskSchedulePtrOutput) Dom() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ReplicationTaskSchedule) *string {
@@ -6449,6 +6515,16 @@ func (o ReplicationTaskSchedulePtrOutput) Dow() pulumi.StringPtrOutput {
 			return nil
 		}
 		return &v.Dow
+	}).(pulumi.StringPtrOutput)
+}
+
+// End of the daily window in which runs may start, 24-hour "HH:MM". Defaults to "23:59"; when omitted after being set, the current value is kept.
+func (o ReplicationTaskSchedulePtrOutput) End() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ReplicationTaskSchedule) *string {
+		if v == nil {
+			return nil
+		}
+		return v.End
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -6483,21 +6559,21 @@ func (o ReplicationTaskSchedulePtrOutput) Month() pulumi.StringPtrOutput {
 }
 
 type ReportingExporterAttributes struct {
-	// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10.
+	// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10 (also when removed from the configuration).
 	BufferOnFailures *int `pulumi:"bufferOnFailures"`
 	// IP address of the Graphite server.
 	DestinationIp string `pulumi:"destinationIp"`
 	// Port number of the Graphite server.
 	DestinationPort int `pulumi:"destinationPort"`
-	// Pattern to match charts for export (supports wildcards). Defaults to "*".
+	// Pattern to match charts for export (supports wildcards). Defaults to "*" (also when removed from the configuration).
 	MatchingCharts *string `pulumi:"matchingCharts"`
 	// Namespace to organize metrics under.
 	Namespace string `pulumi:"namespace"`
-	// Prefix to prepend to all metric names. Defaults to "scale".
+	// Prefix to prepend to all metric names. Defaults to "scale"; removing it from the configuration sets it back to "scale".
 	Prefix *string `pulumi:"prefix"`
-	// Whether to send human-readable names instead of internal IDs. Defaults to true.
+	// Whether to send human-readable names instead of internal IDs. Defaults to true (also when removed from the configuration).
 	SendNamesInsteadOfIds *bool `pulumi:"sendNamesInsteadOfIds"`
-	// Interval in seconds between metric updates. Defaults to 1.
+	// Interval in seconds between metric updates. Defaults to 1 (also when removed from the configuration).
 	UpdateEvery *int `pulumi:"updateEvery"`
 }
 
@@ -6513,21 +6589,21 @@ type ReportingExporterAttributesInput interface {
 }
 
 type ReportingExporterAttributesArgs struct {
-	// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10.
+	// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10 (also when removed from the configuration).
 	BufferOnFailures pulumi.IntPtrInput `pulumi:"bufferOnFailures"`
 	// IP address of the Graphite server.
 	DestinationIp pulumi.StringInput `pulumi:"destinationIp"`
 	// Port number of the Graphite server.
 	DestinationPort pulumi.IntInput `pulumi:"destinationPort"`
-	// Pattern to match charts for export (supports wildcards). Defaults to "*".
+	// Pattern to match charts for export (supports wildcards). Defaults to "*" (also when removed from the configuration).
 	MatchingCharts pulumi.StringPtrInput `pulumi:"matchingCharts"`
 	// Namespace to organize metrics under.
 	Namespace pulumi.StringInput `pulumi:"namespace"`
-	// Prefix to prepend to all metric names. Defaults to "scale".
+	// Prefix to prepend to all metric names. Defaults to "scale"; removing it from the configuration sets it back to "scale".
 	Prefix pulumi.StringPtrInput `pulumi:"prefix"`
-	// Whether to send human-readable names instead of internal IDs. Defaults to true.
+	// Whether to send human-readable names instead of internal IDs. Defaults to true (also when removed from the configuration).
 	SendNamesInsteadOfIds pulumi.BoolPtrInput `pulumi:"sendNamesInsteadOfIds"`
-	// Interval in seconds between metric updates. Defaults to 1.
+	// Interval in seconds between metric updates. Defaults to 1 (also when removed from the configuration).
 	UpdateEvery pulumi.IntPtrInput `pulumi:"updateEvery"`
 }
 
@@ -6608,7 +6684,7 @@ func (o ReportingExporterAttributesOutput) ToReportingExporterAttributesPtrOutpu
 	}).(ReportingExporterAttributesPtrOutput)
 }
 
-// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10.
+// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10 (also when removed from the configuration).
 func (o ReportingExporterAttributesOutput) BufferOnFailures() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v ReportingExporterAttributes) *int { return v.BufferOnFailures }).(pulumi.IntPtrOutput)
 }
@@ -6623,7 +6699,7 @@ func (o ReportingExporterAttributesOutput) DestinationPort() pulumi.IntOutput {
 	return o.ApplyT(func(v ReportingExporterAttributes) int { return v.DestinationPort }).(pulumi.IntOutput)
 }
 
-// Pattern to match charts for export (supports wildcards). Defaults to "*".
+// Pattern to match charts for export (supports wildcards). Defaults to "*" (also when removed from the configuration).
 func (o ReportingExporterAttributesOutput) MatchingCharts() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ReportingExporterAttributes) *string { return v.MatchingCharts }).(pulumi.StringPtrOutput)
 }
@@ -6633,17 +6709,17 @@ func (o ReportingExporterAttributesOutput) Namespace() pulumi.StringOutput {
 	return o.ApplyT(func(v ReportingExporterAttributes) string { return v.Namespace }).(pulumi.StringOutput)
 }
 
-// Prefix to prepend to all metric names. Defaults to "scale".
+// Prefix to prepend to all metric names. Defaults to "scale"; removing it from the configuration sets it back to "scale".
 func (o ReportingExporterAttributesOutput) Prefix() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ReportingExporterAttributes) *string { return v.Prefix }).(pulumi.StringPtrOutput)
 }
 
-// Whether to send human-readable names instead of internal IDs. Defaults to true.
+// Whether to send human-readable names instead of internal IDs. Defaults to true (also when removed from the configuration).
 func (o ReportingExporterAttributesOutput) SendNamesInsteadOfIds() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v ReportingExporterAttributes) *bool { return v.SendNamesInsteadOfIds }).(pulumi.BoolPtrOutput)
 }
 
-// Interval in seconds between metric updates. Defaults to 1.
+// Interval in seconds between metric updates. Defaults to 1 (also when removed from the configuration).
 func (o ReportingExporterAttributesOutput) UpdateEvery() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v ReportingExporterAttributes) *int { return v.UpdateEvery }).(pulumi.IntPtrOutput)
 }
@@ -6672,7 +6748,7 @@ func (o ReportingExporterAttributesPtrOutput) Elem() ReportingExporterAttributes
 	}).(ReportingExporterAttributesOutput)
 }
 
-// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10.
+// Number of updates to buffer when the Graphite server is unavailable. Defaults to 10 (also when removed from the configuration).
 func (o ReportingExporterAttributesPtrOutput) BufferOnFailures() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *ReportingExporterAttributes) *int {
 		if v == nil {
@@ -6702,7 +6778,7 @@ func (o ReportingExporterAttributesPtrOutput) DestinationPort() pulumi.IntPtrOut
 	}).(pulumi.IntPtrOutput)
 }
 
-// Pattern to match charts for export (supports wildcards). Defaults to "*".
+// Pattern to match charts for export (supports wildcards). Defaults to "*" (also when removed from the configuration).
 func (o ReportingExporterAttributesPtrOutput) MatchingCharts() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ReportingExporterAttributes) *string {
 		if v == nil {
@@ -6722,7 +6798,7 @@ func (o ReportingExporterAttributesPtrOutput) Namespace() pulumi.StringPtrOutput
 	}).(pulumi.StringPtrOutput)
 }
 
-// Prefix to prepend to all metric names. Defaults to "scale".
+// Prefix to prepend to all metric names. Defaults to "scale"; removing it from the configuration sets it back to "scale".
 func (o ReportingExporterAttributesPtrOutput) Prefix() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ReportingExporterAttributes) *string {
 		if v == nil {
@@ -6732,7 +6808,7 @@ func (o ReportingExporterAttributesPtrOutput) Prefix() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Whether to send human-readable names instead of internal IDs. Defaults to true.
+// Whether to send human-readable names instead of internal IDs. Defaults to true (also when removed from the configuration).
 func (o ReportingExporterAttributesPtrOutput) SendNamesInsteadOfIds() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *ReportingExporterAttributes) *bool {
 		if v == nil {
@@ -6742,7 +6818,7 @@ func (o ReportingExporterAttributesPtrOutput) SendNamesInsteadOfIds() pulumi.Boo
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Interval in seconds between metric updates. Defaults to 1.
+// Interval in seconds between metric updates. Defaults to 1 (also when removed from the configuration).
 func (o ReportingExporterAttributesPtrOutput) UpdateEvery() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *ReportingExporterAttributes) *int {
 		if v == nil {
@@ -6965,6 +7041,369 @@ func (o RsyncTaskSchedulePtrOutput) Month() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
+type S3BucketGrant struct {
+	// Access level: READONLY, WRITEONLY, READWRITE, or DENY (refuses every operation and outranks the bucket owner). Exactly one of access and actions.
+	Access *string `pulumi:"access"`
+	// Individual S3 actions the grant allows (TrueNAS 28.0 and later), e.g. ["GetObject", "ListBucket"], instead of an access level. Exactly one of access and actions.
+	Actions []string `pulumi:"actions"`
+	// Name of the user or group, resolved by TrueNAS; empty for EVERYONE.
+	Name *string `pulumi:"name"`
+	// USER, GROUP or EVERYONE (everyone with a valid access key).
+	PrincipalType string `pulumi:"principalType"`
+	// uid of the user or gid of the group. Required for USER and GROUP, forbidden for EVERYONE.
+	Xid *int `pulumi:"xid"`
+}
+
+// S3BucketGrantInput is an input type that accepts S3BucketGrantArgs and S3BucketGrantOutput values.
+// You can construct a concrete instance of `S3BucketGrantInput` via:
+//
+//	S3BucketGrantArgs{...}
+type S3BucketGrantInput interface {
+	pulumi.Input
+
+	ToS3BucketGrantOutput() S3BucketGrantOutput
+	ToS3BucketGrantOutputWithContext(context.Context) S3BucketGrantOutput
+}
+
+type S3BucketGrantArgs struct {
+	// Access level: READONLY, WRITEONLY, READWRITE, or DENY (refuses every operation and outranks the bucket owner). Exactly one of access and actions.
+	Access pulumi.StringPtrInput `pulumi:"access"`
+	// Individual S3 actions the grant allows (TrueNAS 28.0 and later), e.g. ["GetObject", "ListBucket"], instead of an access level. Exactly one of access and actions.
+	Actions pulumi.StringArrayInput `pulumi:"actions"`
+	// Name of the user or group, resolved by TrueNAS; empty for EVERYONE.
+	Name pulumi.StringPtrInput `pulumi:"name"`
+	// USER, GROUP or EVERYONE (everyone with a valid access key).
+	PrincipalType pulumi.StringInput `pulumi:"principalType"`
+	// uid of the user or gid of the group. Required for USER and GROUP, forbidden for EVERYONE.
+	Xid pulumi.IntPtrInput `pulumi:"xid"`
+}
+
+func (S3BucketGrantArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*S3BucketGrant)(nil)).Elem()
+}
+
+func (i S3BucketGrantArgs) ToS3BucketGrantOutput() S3BucketGrantOutput {
+	return i.ToS3BucketGrantOutputWithContext(context.Background())
+}
+
+func (i S3BucketGrantArgs) ToS3BucketGrantOutputWithContext(ctx context.Context) S3BucketGrantOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(S3BucketGrantOutput)
+}
+
+// S3BucketGrantArrayInput is an input type that accepts S3BucketGrantArray and S3BucketGrantArrayOutput values.
+// You can construct a concrete instance of `S3BucketGrantArrayInput` via:
+//
+//	S3BucketGrantArray{ S3BucketGrantArgs{...} }
+type S3BucketGrantArrayInput interface {
+	pulumi.Input
+
+	ToS3BucketGrantArrayOutput() S3BucketGrantArrayOutput
+	ToS3BucketGrantArrayOutputWithContext(context.Context) S3BucketGrantArrayOutput
+}
+
+type S3BucketGrantArray []S3BucketGrantInput
+
+func (S3BucketGrantArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]S3BucketGrant)(nil)).Elem()
+}
+
+func (i S3BucketGrantArray) ToS3BucketGrantArrayOutput() S3BucketGrantArrayOutput {
+	return i.ToS3BucketGrantArrayOutputWithContext(context.Background())
+}
+
+func (i S3BucketGrantArray) ToS3BucketGrantArrayOutputWithContext(ctx context.Context) S3BucketGrantArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(S3BucketGrantArrayOutput)
+}
+
+type S3BucketGrantOutput struct{ *pulumi.OutputState }
+
+func (S3BucketGrantOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*S3BucketGrant)(nil)).Elem()
+}
+
+func (o S3BucketGrantOutput) ToS3BucketGrantOutput() S3BucketGrantOutput {
+	return o
+}
+
+func (o S3BucketGrantOutput) ToS3BucketGrantOutputWithContext(ctx context.Context) S3BucketGrantOutput {
+	return o
+}
+
+// Access level: READONLY, WRITEONLY, READWRITE, or DENY (refuses every operation and outranks the bucket owner). Exactly one of access and actions.
+func (o S3BucketGrantOutput) Access() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v S3BucketGrant) *string { return v.Access }).(pulumi.StringPtrOutput)
+}
+
+// Individual S3 actions the grant allows (TrueNAS 28.0 and later), e.g. ["GetObject", "ListBucket"], instead of an access level. Exactly one of access and actions.
+func (o S3BucketGrantOutput) Actions() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v S3BucketGrant) []string { return v.Actions }).(pulumi.StringArrayOutput)
+}
+
+// Name of the user or group, resolved by TrueNAS; empty for EVERYONE.
+func (o S3BucketGrantOutput) Name() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v S3BucketGrant) *string { return v.Name }).(pulumi.StringPtrOutput)
+}
+
+// USER, GROUP or EVERYONE (everyone with a valid access key).
+func (o S3BucketGrantOutput) PrincipalType() pulumi.StringOutput {
+	return o.ApplyT(func(v S3BucketGrant) string { return v.PrincipalType }).(pulumi.StringOutput)
+}
+
+// uid of the user or gid of the group. Required for USER and GROUP, forbidden for EVERYONE.
+func (o S3BucketGrantOutput) Xid() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v S3BucketGrant) *int { return v.Xid }).(pulumi.IntPtrOutput)
+}
+
+type S3BucketGrantArrayOutput struct{ *pulumi.OutputState }
+
+func (S3BucketGrantArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]S3BucketGrant)(nil)).Elem()
+}
+
+func (o S3BucketGrantArrayOutput) ToS3BucketGrantArrayOutput() S3BucketGrantArrayOutput {
+	return o
+}
+
+func (o S3BucketGrantArrayOutput) ToS3BucketGrantArrayOutputWithContext(ctx context.Context) S3BucketGrantArrayOutput {
+	return o
+}
+
+func (o S3BucketGrantArrayOutput) Index(i pulumi.IntInput) S3BucketGrantOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) S3BucketGrant {
+		return vs[0].([]S3BucketGrant)[vs[1].(int)]
+	}).(S3BucketGrantOutput)
+}
+
+type S3ConfigGlobalGrant struct {
+	// READONLY, WRITEONLY, READWRITE, or DENY (refuses every operation, outranks the bucket owner).
+	Access string `pulumi:"access"`
+	// USER, GROUP or EVERYONE (everyone with a valid access key).
+	PrincipalType string `pulumi:"principalType"`
+	// uid of the user or gid of the group. Required for USER and GROUP, forbidden for EVERYONE.
+	Xid *int `pulumi:"xid"`
+}
+
+// S3ConfigGlobalGrantInput is an input type that accepts S3ConfigGlobalGrantArgs and S3ConfigGlobalGrantOutput values.
+// You can construct a concrete instance of `S3ConfigGlobalGrantInput` via:
+//
+//	S3ConfigGlobalGrantArgs{...}
+type S3ConfigGlobalGrantInput interface {
+	pulumi.Input
+
+	ToS3ConfigGlobalGrantOutput() S3ConfigGlobalGrantOutput
+	ToS3ConfigGlobalGrantOutputWithContext(context.Context) S3ConfigGlobalGrantOutput
+}
+
+type S3ConfigGlobalGrantArgs struct {
+	// READONLY, WRITEONLY, READWRITE, or DENY (refuses every operation, outranks the bucket owner).
+	Access pulumi.StringInput `pulumi:"access"`
+	// USER, GROUP or EVERYONE (everyone with a valid access key).
+	PrincipalType pulumi.StringInput `pulumi:"principalType"`
+	// uid of the user or gid of the group. Required for USER and GROUP, forbidden for EVERYONE.
+	Xid pulumi.IntPtrInput `pulumi:"xid"`
+}
+
+func (S3ConfigGlobalGrantArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*S3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (i S3ConfigGlobalGrantArgs) ToS3ConfigGlobalGrantOutput() S3ConfigGlobalGrantOutput {
+	return i.ToS3ConfigGlobalGrantOutputWithContext(context.Background())
+}
+
+func (i S3ConfigGlobalGrantArgs) ToS3ConfigGlobalGrantOutputWithContext(ctx context.Context) S3ConfigGlobalGrantOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(S3ConfigGlobalGrantOutput)
+}
+
+// S3ConfigGlobalGrantArrayInput is an input type that accepts S3ConfigGlobalGrantArray and S3ConfigGlobalGrantArrayOutput values.
+// You can construct a concrete instance of `S3ConfigGlobalGrantArrayInput` via:
+//
+//	S3ConfigGlobalGrantArray{ S3ConfigGlobalGrantArgs{...} }
+type S3ConfigGlobalGrantArrayInput interface {
+	pulumi.Input
+
+	ToS3ConfigGlobalGrantArrayOutput() S3ConfigGlobalGrantArrayOutput
+	ToS3ConfigGlobalGrantArrayOutputWithContext(context.Context) S3ConfigGlobalGrantArrayOutput
+}
+
+type S3ConfigGlobalGrantArray []S3ConfigGlobalGrantInput
+
+func (S3ConfigGlobalGrantArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]S3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (i S3ConfigGlobalGrantArray) ToS3ConfigGlobalGrantArrayOutput() S3ConfigGlobalGrantArrayOutput {
+	return i.ToS3ConfigGlobalGrantArrayOutputWithContext(context.Background())
+}
+
+func (i S3ConfigGlobalGrantArray) ToS3ConfigGlobalGrantArrayOutputWithContext(ctx context.Context) S3ConfigGlobalGrantArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(S3ConfigGlobalGrantArrayOutput)
+}
+
+type S3ConfigGlobalGrantOutput struct{ *pulumi.OutputState }
+
+func (S3ConfigGlobalGrantOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*S3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (o S3ConfigGlobalGrantOutput) ToS3ConfigGlobalGrantOutput() S3ConfigGlobalGrantOutput {
+	return o
+}
+
+func (o S3ConfigGlobalGrantOutput) ToS3ConfigGlobalGrantOutputWithContext(ctx context.Context) S3ConfigGlobalGrantOutput {
+	return o
+}
+
+// READONLY, WRITEONLY, READWRITE, or DENY (refuses every operation, outranks the bucket owner).
+func (o S3ConfigGlobalGrantOutput) Access() pulumi.StringOutput {
+	return o.ApplyT(func(v S3ConfigGlobalGrant) string { return v.Access }).(pulumi.StringOutput)
+}
+
+// USER, GROUP or EVERYONE (everyone with a valid access key).
+func (o S3ConfigGlobalGrantOutput) PrincipalType() pulumi.StringOutput {
+	return o.ApplyT(func(v S3ConfigGlobalGrant) string { return v.PrincipalType }).(pulumi.StringOutput)
+}
+
+// uid of the user or gid of the group. Required for USER and GROUP, forbidden for EVERYONE.
+func (o S3ConfigGlobalGrantOutput) Xid() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v S3ConfigGlobalGrant) *int { return v.Xid }).(pulumi.IntPtrOutput)
+}
+
+type S3ConfigGlobalGrantArrayOutput struct{ *pulumi.OutputState }
+
+func (S3ConfigGlobalGrantArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]S3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (o S3ConfigGlobalGrantArrayOutput) ToS3ConfigGlobalGrantArrayOutput() S3ConfigGlobalGrantArrayOutput {
+	return o
+}
+
+func (o S3ConfigGlobalGrantArrayOutput) ToS3ConfigGlobalGrantArrayOutputWithContext(ctx context.Context) S3ConfigGlobalGrantArrayOutput {
+	return o
+}
+
+func (o S3ConfigGlobalGrantArrayOutput) Index(i pulumi.IntInput) S3ConfigGlobalGrantOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) S3ConfigGlobalGrant {
+		return vs[0].([]S3ConfigGlobalGrant)[vs[1].(int)]
+	}).(S3ConfigGlobalGrantOutput)
+}
+
+type S3ConfigListener struct {
+	// IP address to listen on (s3.bindip_choices): a static address, a loopback or a wildcard (0.0.0.0, ::).
+	Address string `pulumi:"address"`
+	// TCP port to listen on. Default 9000.
+	Port *int `pulumi:"port"`
+	// Serve this address over TLS with <span pulumi-lang-nodejs="`certificate`" pulumi-lang-dotnet="`Certificate`" pulumi-lang-go="`certificate`" pulumi-lang-python="`certificate`" pulumi-lang-yaml="`certificate`" pulumi-lang-java="`certificate`" pulumi-lang-hcl="`certificate`">`certificate`</span> (which must then be set). Default false.
+	Tls *bool `pulumi:"tls"`
+}
+
+// S3ConfigListenerInput is an input type that accepts S3ConfigListenerArgs and S3ConfigListenerOutput values.
+// You can construct a concrete instance of `S3ConfigListenerInput` via:
+//
+//	S3ConfigListenerArgs{...}
+type S3ConfigListenerInput interface {
+	pulumi.Input
+
+	ToS3ConfigListenerOutput() S3ConfigListenerOutput
+	ToS3ConfigListenerOutputWithContext(context.Context) S3ConfigListenerOutput
+}
+
+type S3ConfigListenerArgs struct {
+	// IP address to listen on (s3.bindip_choices): a static address, a loopback or a wildcard (0.0.0.0, ::).
+	Address pulumi.StringInput `pulumi:"address"`
+	// TCP port to listen on. Default 9000.
+	Port pulumi.IntPtrInput `pulumi:"port"`
+	// Serve this address over TLS with <span pulumi-lang-nodejs="`certificate`" pulumi-lang-dotnet="`Certificate`" pulumi-lang-go="`certificate`" pulumi-lang-python="`certificate`" pulumi-lang-yaml="`certificate`" pulumi-lang-java="`certificate`" pulumi-lang-hcl="`certificate`">`certificate`</span> (which must then be set). Default false.
+	Tls pulumi.BoolPtrInput `pulumi:"tls"`
+}
+
+func (S3ConfigListenerArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*S3ConfigListener)(nil)).Elem()
+}
+
+func (i S3ConfigListenerArgs) ToS3ConfigListenerOutput() S3ConfigListenerOutput {
+	return i.ToS3ConfigListenerOutputWithContext(context.Background())
+}
+
+func (i S3ConfigListenerArgs) ToS3ConfigListenerOutputWithContext(ctx context.Context) S3ConfigListenerOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(S3ConfigListenerOutput)
+}
+
+// S3ConfigListenerArrayInput is an input type that accepts S3ConfigListenerArray and S3ConfigListenerArrayOutput values.
+// You can construct a concrete instance of `S3ConfigListenerArrayInput` via:
+//
+//	S3ConfigListenerArray{ S3ConfigListenerArgs{...} }
+type S3ConfigListenerArrayInput interface {
+	pulumi.Input
+
+	ToS3ConfigListenerArrayOutput() S3ConfigListenerArrayOutput
+	ToS3ConfigListenerArrayOutputWithContext(context.Context) S3ConfigListenerArrayOutput
+}
+
+type S3ConfigListenerArray []S3ConfigListenerInput
+
+func (S3ConfigListenerArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]S3ConfigListener)(nil)).Elem()
+}
+
+func (i S3ConfigListenerArray) ToS3ConfigListenerArrayOutput() S3ConfigListenerArrayOutput {
+	return i.ToS3ConfigListenerArrayOutputWithContext(context.Background())
+}
+
+func (i S3ConfigListenerArray) ToS3ConfigListenerArrayOutputWithContext(ctx context.Context) S3ConfigListenerArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(S3ConfigListenerArrayOutput)
+}
+
+type S3ConfigListenerOutput struct{ *pulumi.OutputState }
+
+func (S3ConfigListenerOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*S3ConfigListener)(nil)).Elem()
+}
+
+func (o S3ConfigListenerOutput) ToS3ConfigListenerOutput() S3ConfigListenerOutput {
+	return o
+}
+
+func (o S3ConfigListenerOutput) ToS3ConfigListenerOutputWithContext(ctx context.Context) S3ConfigListenerOutput {
+	return o
+}
+
+// IP address to listen on (s3.bindip_choices): a static address, a loopback or a wildcard (0.0.0.0, ::).
+func (o S3ConfigListenerOutput) Address() pulumi.StringOutput {
+	return o.ApplyT(func(v S3ConfigListener) string { return v.Address }).(pulumi.StringOutput)
+}
+
+// TCP port to listen on. Default 9000.
+func (o S3ConfigListenerOutput) Port() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v S3ConfigListener) *int { return v.Port }).(pulumi.IntPtrOutput)
+}
+
+// Serve this address over TLS with <span pulumi-lang-nodejs="`certificate`" pulumi-lang-dotnet="`Certificate`" pulumi-lang-go="`certificate`" pulumi-lang-python="`certificate`" pulumi-lang-yaml="`certificate`" pulumi-lang-java="`certificate`" pulumi-lang-hcl="`certificate`">`certificate`</span> (which must then be set). Default false.
+func (o S3ConfigListenerOutput) Tls() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v S3ConfigListener) *bool { return v.Tls }).(pulumi.BoolPtrOutput)
+}
+
+type S3ConfigListenerArrayOutput struct{ *pulumi.OutputState }
+
+func (S3ConfigListenerArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]S3ConfigListener)(nil)).Elem()
+}
+
+func (o S3ConfigListenerArrayOutput) ToS3ConfigListenerArrayOutput() S3ConfigListenerArrayOutput {
+	return o
+}
+
+func (o S3ConfigListenerArrayOutput) ToS3ConfigListenerArrayOutputWithContext(ctx context.Context) S3ConfigListenerArrayOutput {
+	return o
+}
+
+func (o S3ConfigListenerArrayOutput) Index(i pulumi.IntInput) S3ConfigListenerOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) S3ConfigListener {
+		return vs[0].([]S3ConfigListener)[vs[1].(int)]
+	}).(S3ConfigListenerOutput)
+}
+
 type ScrubTaskSchedule struct {
 	// Day of month.
 	Dom string `pulumi:"dom"`
@@ -7183,11 +7622,11 @@ type SmbShareAclShareAcl struct {
 	AePerm string `pulumi:"aePerm"`
 	// Whether this entry grants (ALLOWED) or denies (DENIED) the permission.
 	AeType string `pulumi:"aeType"`
-	// Principal by Unix ID. Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry.
+	// Principal by Unix ID. Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>per entry. The user or group must be an SMB account. When the entry uses ae_who_sid, this is the Unix ID the SID maps to (null if it maps to none, e.g. everyone).
 	AeWhoId *SmbShareAclShareAclAeWhoId `pulumi:"aeWhoId"`
-	// Principal by SID (e.g. "S-1-1-0" for everyone). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry; the server resolves the others.
+	// Principal by SID (e.g. "S-1-1-0" for everyone). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>per entry. When the entry uses ae_who_id, this is the SID the server resolved. Compared case-insensitively (the server stores SIDs upper-case).
 	AeWhoSid *string `pulumi:"aeWhoSid"`
-	// Principal by user or group name (e.g. "everyone@"). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry.
+	// Principal user or group name the server resolved (e.g. "everyone@"). Read-only: sharing.smb.setacl cannot resolve a name, so use<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>or ae_who_id.
 	AeWhoStr *string `pulumi:"aeWhoStr"`
 }
 
@@ -7207,11 +7646,11 @@ type SmbShareAclShareAclArgs struct {
 	AePerm pulumi.StringInput `pulumi:"aePerm"`
 	// Whether this entry grants (ALLOWED) or denies (DENIED) the permission.
 	AeType pulumi.StringInput `pulumi:"aeType"`
-	// Principal by Unix ID. Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry.
+	// Principal by Unix ID. Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>per entry. The user or group must be an SMB account. When the entry uses ae_who_sid, this is the Unix ID the SID maps to (null if it maps to none, e.g. everyone).
 	AeWhoId SmbShareAclShareAclAeWhoIdPtrInput `pulumi:"aeWhoId"`
-	// Principal by SID (e.g. "S-1-1-0" for everyone). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry; the server resolves the others.
+	// Principal by SID (e.g. "S-1-1-0" for everyone). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>per entry. When the entry uses ae_who_id, this is the SID the server resolved. Compared case-insensitively (the server stores SIDs upper-case).
 	AeWhoSid pulumi.StringPtrInput `pulumi:"aeWhoSid"`
-	// Principal by user or group name (e.g. "everyone@"). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry.
+	// Principal user or group name the server resolved (e.g. "everyone@"). Read-only: sharing.smb.setacl cannot resolve a name, so use<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>or ae_who_id.
 	AeWhoStr pulumi.StringPtrInput `pulumi:"aeWhoStr"`
 }
 
@@ -7276,17 +7715,17 @@ func (o SmbShareAclShareAclOutput) AeType() pulumi.StringOutput {
 	return o.ApplyT(func(v SmbShareAclShareAcl) string { return v.AeType }).(pulumi.StringOutput)
 }
 
-// Principal by Unix ID. Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry.
+// Principal by Unix ID. Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>per entry. The user or group must be an SMB account. When the entry uses ae_who_sid, this is the Unix ID the SID maps to (null if it maps to none, e.g. everyone).
 func (o SmbShareAclShareAclOutput) AeWhoId() SmbShareAclShareAclAeWhoIdPtrOutput {
 	return o.ApplyT(func(v SmbShareAclShareAcl) *SmbShareAclShareAclAeWhoId { return v.AeWhoId }).(SmbShareAclShareAclAeWhoIdPtrOutput)
 }
 
-// Principal by SID (e.g. "S-1-1-0" for everyone). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry; the server resolves the others.
+// Principal by SID (e.g. "S-1-1-0" for everyone). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>per entry. When the entry uses ae_who_id, this is the SID the server resolved. Compared case-insensitively (the server stores SIDs upper-case).
 func (o SmbShareAclShareAclOutput) AeWhoSid() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v SmbShareAclShareAcl) *string { return v.AeWhoSid }).(pulumi.StringPtrOutput)
 }
 
-// Principal by user or group name (e.g. "everyone@"). Specify exactly one of<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>/<span pulumi-lang-nodejs=" aeWhoId " pulumi-lang-dotnet=" AeWhoId " pulumi-lang-go=" aeWhoId " pulumi-lang-python=" ae_who_id " pulumi-lang-yaml=" aeWhoId " pulumi-lang-java=" aeWhoId " pulumi-lang-hcl=" ae_who_id "> aeWhoId </span>/<span pulumi-lang-nodejs=" aeWhoStr " pulumi-lang-dotnet=" AeWhoStr " pulumi-lang-go=" aeWhoStr " pulumi-lang-python=" ae_who_str " pulumi-lang-yaml=" aeWhoStr " pulumi-lang-java=" aeWhoStr " pulumi-lang-hcl=" ae_who_str "> aeWhoStr </span>per entry.
+// Principal user or group name the server resolved (e.g. "everyone@"). Read-only: sharing.smb.setacl cannot resolve a name, so use<span pulumi-lang-nodejs=" aeWhoSid " pulumi-lang-dotnet=" AeWhoSid " pulumi-lang-go=" aeWhoSid " pulumi-lang-python=" ae_who_sid " pulumi-lang-yaml=" aeWhoSid " pulumi-lang-java=" aeWhoSid " pulumi-lang-hcl=" ae_who_sid "> aeWhoSid </span>or ae_who_id.
 func (o SmbShareAclShareAclOutput) AeWhoStr() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v SmbShareAclShareAcl) *string { return v.AeWhoStr }).(pulumi.StringPtrOutput)
 }
@@ -7470,9 +7909,9 @@ func (o SmbShareAclShareAclAeWhoIdPtrOutput) IdType() pulumi.StringPtrOutput {
 type SmbShareAudit struct {
 	// Enable auditing for this share. Cannot be enabled if the SMB service<span pulumi-lang-nodejs=" minimumProtocol " pulumi-lang-dotnet=" MinimumProtocol " pulumi-lang-go=" minimumProtocol " pulumi-lang-python=" minimum_protocol " pulumi-lang-yaml=" minimumProtocol " pulumi-lang-java=" minimumProtocol " pulumi-lang-hcl=" minimum_protocol "> minimumProtocol </span>is SMB1.
 	Enable *bool `pulumi:"enable"`
-	// Group names to exclude from auditing.
+	// Group names to exclude from auditing (order not significant).
 	IgnoreLists []string `pulumi:"ignoreLists"`
-	// Group names to audit. Empty means audit all groups.
+	// Group names to audit (order not significant). Empty means audit all groups.
 	WatchLists []string `pulumi:"watchLists"`
 }
 
@@ -7490,9 +7929,9 @@ type SmbShareAuditInput interface {
 type SmbShareAuditArgs struct {
 	// Enable auditing for this share. Cannot be enabled if the SMB service<span pulumi-lang-nodejs=" minimumProtocol " pulumi-lang-dotnet=" MinimumProtocol " pulumi-lang-go=" minimumProtocol " pulumi-lang-python=" minimum_protocol " pulumi-lang-yaml=" minimumProtocol " pulumi-lang-java=" minimumProtocol " pulumi-lang-hcl=" minimum_protocol "> minimumProtocol </span>is SMB1.
 	Enable pulumi.BoolPtrInput `pulumi:"enable"`
-	// Group names to exclude from auditing.
+	// Group names to exclude from auditing (order not significant).
 	IgnoreLists pulumi.StringArrayInput `pulumi:"ignoreLists"`
-	// Group names to audit. Empty means audit all groups.
+	// Group names to audit (order not significant). Empty means audit all groups.
 	WatchLists pulumi.StringArrayInput `pulumi:"watchLists"`
 }
 
@@ -7578,12 +8017,12 @@ func (o SmbShareAuditOutput) Enable() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v SmbShareAudit) *bool { return v.Enable }).(pulumi.BoolPtrOutput)
 }
 
-// Group names to exclude from auditing.
+// Group names to exclude from auditing (order not significant).
 func (o SmbShareAuditOutput) IgnoreLists() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v SmbShareAudit) []string { return v.IgnoreLists }).(pulumi.StringArrayOutput)
 }
 
-// Group names to audit. Empty means audit all groups.
+// Group names to audit (order not significant). Empty means audit all groups.
 func (o SmbShareAuditOutput) WatchLists() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v SmbShareAudit) []string { return v.WatchLists }).(pulumi.StringArrayOutput)
 }
@@ -7622,7 +8061,7 @@ func (o SmbShareAuditPtrOutput) Enable() pulumi.BoolPtrOutput {
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Group names to exclude from auditing.
+// Group names to exclude from auditing (order not significant).
 func (o SmbShareAuditPtrOutput) IgnoreLists() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SmbShareAudit) []string {
 		if v == nil {
@@ -7632,7 +8071,7 @@ func (o SmbShareAuditPtrOutput) IgnoreLists() pulumi.StringArrayOutput {
 	}).(pulumi.StringArrayOutput)
 }
 
-// Group names to audit. Empty means audit all groups.
+// Group names to audit (order not significant). Empty means audit all groups.
 func (o SmbShareAuditPtrOutput) WatchLists() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SmbShareAudit) []string {
 		if v == nil {
@@ -7669,9 +8108,9 @@ type SmbShareOptions struct {
 	Guestok *bool `pulumi:"guestok"`
 	// LEGACY_SHARE: use as a home-directory share.
 	Home *bool `pulumi:"home"`
-	// Hosts/subnets allowed to connect. Valid for all purposes except EXTERNAL_SHARE.
+	// Hosts/subnets allowed to connect (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 	Hostsallows []string `pulumi:"hostsallows"`
-	// Hosts/subnets denied. Valid for all purposes except EXTERNAL_SHARE.
+	// Hosts/subnets denied (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 	Hostsdenies []string `pulumi:"hostsdenies"`
 	// LEGACY_SHARE: path suffix template (e.g. %D/%U).
 	PathSuffix *string `pulumi:"pathSuffix"`
@@ -7681,7 +8120,7 @@ type SmbShareOptions struct {
 	RemotePaths []string `pulumi:"remotePaths"`
 	// LEGACY_SHARE: expose ZFS snapshots as VSS shadow copies.
 	Shadowcopy *bool `pulumi:"shadowcopy"`
-	// LEGACY_SHARE: enable alternate data streams.
+	// LEGACY_SHARE: enable alternate data streams. Removed in TrueNAS 28.0: reads back unset there and configuring it is an apply-time error.
 	Streams *bool `pulumi:"streams"`
 	// LEGACY_SHARE: advertise as a Time Machine target.
 	Timemachine *bool `pulumi:"timemachine"`
@@ -7729,9 +8168,9 @@ type SmbShareOptionsArgs struct {
 	Guestok pulumi.BoolPtrInput `pulumi:"guestok"`
 	// LEGACY_SHARE: use as a home-directory share.
 	Home pulumi.BoolPtrInput `pulumi:"home"`
-	// Hosts/subnets allowed to connect. Valid for all purposes except EXTERNAL_SHARE.
+	// Hosts/subnets allowed to connect (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 	Hostsallows pulumi.StringArrayInput `pulumi:"hostsallows"`
-	// Hosts/subnets denied. Valid for all purposes except EXTERNAL_SHARE.
+	// Hosts/subnets denied (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 	Hostsdenies pulumi.StringArrayInput `pulumi:"hostsdenies"`
 	// LEGACY_SHARE: path suffix template (e.g. %D/%U).
 	PathSuffix pulumi.StringPtrInput `pulumi:"pathSuffix"`
@@ -7741,7 +8180,7 @@ type SmbShareOptionsArgs struct {
 	RemotePaths pulumi.StringArrayInput `pulumi:"remotePaths"`
 	// LEGACY_SHARE: expose ZFS snapshots as VSS shadow copies.
 	Shadowcopy pulumi.BoolPtrInput `pulumi:"shadowcopy"`
-	// LEGACY_SHARE: enable alternate data streams.
+	// LEGACY_SHARE: enable alternate data streams. Removed in TrueNAS 28.0: reads back unset there and configuring it is an apply-time error.
 	Streams pulumi.BoolPtrInput `pulumi:"streams"`
 	// LEGACY_SHARE: advertise as a Time Machine target.
 	Timemachine pulumi.BoolPtrInput `pulumi:"timemachine"`
@@ -7893,12 +8332,12 @@ func (o SmbShareOptionsOutput) Home() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v SmbShareOptions) *bool { return v.Home }).(pulumi.BoolPtrOutput)
 }
 
-// Hosts/subnets allowed to connect. Valid for all purposes except EXTERNAL_SHARE.
+// Hosts/subnets allowed to connect (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 func (o SmbShareOptionsOutput) Hostsallows() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v SmbShareOptions) []string { return v.Hostsallows }).(pulumi.StringArrayOutput)
 }
 
-// Hosts/subnets denied. Valid for all purposes except EXTERNAL_SHARE.
+// Hosts/subnets denied (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 func (o SmbShareOptionsOutput) Hostsdenies() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v SmbShareOptions) []string { return v.Hostsdenies }).(pulumi.StringArrayOutput)
 }
@@ -7923,7 +8362,7 @@ func (o SmbShareOptionsOutput) Shadowcopy() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v SmbShareOptions) *bool { return v.Shadowcopy }).(pulumi.BoolPtrOutput)
 }
 
-// LEGACY_SHARE: enable alternate data streams.
+// LEGACY_SHARE: enable alternate data streams. Removed in TrueNAS 28.0: reads back unset there and configuring it is an apply-time error.
 func (o SmbShareOptionsOutput) Streams() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v SmbShareOptions) *bool { return v.Streams }).(pulumi.BoolPtrOutput)
 }
@@ -8097,7 +8536,7 @@ func (o SmbShareOptionsPtrOutput) Home() pulumi.BoolPtrOutput {
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Hosts/subnets allowed to connect. Valid for all purposes except EXTERNAL_SHARE.
+// Hosts/subnets allowed to connect (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 func (o SmbShareOptionsPtrOutput) Hostsallows() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SmbShareOptions) []string {
 		if v == nil {
@@ -8107,7 +8546,7 @@ func (o SmbShareOptionsPtrOutput) Hostsallows() pulumi.StringArrayOutput {
 	}).(pulumi.StringArrayOutput)
 }
 
-// Hosts/subnets denied. Valid for all purposes except EXTERNAL_SHARE.
+// Hosts/subnets denied (order not significant). Valid for all purposes except EXTERNAL_SHARE.
 func (o SmbShareOptionsPtrOutput) Hostsdenies() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SmbShareOptions) []string {
 		if v == nil {
@@ -8157,7 +8596,7 @@ func (o SmbShareOptionsPtrOutput) Shadowcopy() pulumi.BoolPtrOutput {
 	}).(pulumi.BoolPtrOutput)
 }
 
-// LEGACY_SHARE: enable alternate data streams.
+// LEGACY_SHARE: enable alternate data streams. Removed in TrueNAS 28.0: reads back unset there and configuring it is an apply-time error.
 func (o SmbShareOptionsPtrOutput) Streams() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *SmbShareOptions) *bool {
 		if v == nil {
@@ -8195,6 +8634,121 @@ func (o SmbShareOptionsPtrOutput) Vuid() pulumi.StringPtrOutput {
 		}
 		return v.Vuid
 	}).(pulumi.StringPtrOutput)
+}
+
+type SystemAdvancedSyslogserver struct {
+	// Remote syslog server hostname or IP address. Append ":port" for a nonstandard port (default 514 for UDP/TCP, 6514 for TLS).
+	Host string `pulumi:"host"`
+	// ID of the local certificate presented for mutual TLS. Only valid with transport = "TLS" (TrueNAS discards it for UDP/TCP); leave unset for one-way TLS.
+	TlsCertificate *int `pulumi:"tlsCertificate"`
+	// Transport protocol: one of UDP, TCP, TLS. Defaults to UDP.
+	Transport *string `pulumi:"transport"`
+}
+
+// SystemAdvancedSyslogserverInput is an input type that accepts SystemAdvancedSyslogserverArgs and SystemAdvancedSyslogserverOutput values.
+// You can construct a concrete instance of `SystemAdvancedSyslogserverInput` via:
+//
+//	SystemAdvancedSyslogserverArgs{...}
+type SystemAdvancedSyslogserverInput interface {
+	pulumi.Input
+
+	ToSystemAdvancedSyslogserverOutput() SystemAdvancedSyslogserverOutput
+	ToSystemAdvancedSyslogserverOutputWithContext(context.Context) SystemAdvancedSyslogserverOutput
+}
+
+type SystemAdvancedSyslogserverArgs struct {
+	// Remote syslog server hostname or IP address. Append ":port" for a nonstandard port (default 514 for UDP/TCP, 6514 for TLS).
+	Host pulumi.StringInput `pulumi:"host"`
+	// ID of the local certificate presented for mutual TLS. Only valid with transport = "TLS" (TrueNAS discards it for UDP/TCP); leave unset for one-way TLS.
+	TlsCertificate pulumi.IntPtrInput `pulumi:"tlsCertificate"`
+	// Transport protocol: one of UDP, TCP, TLS. Defaults to UDP.
+	Transport pulumi.StringPtrInput `pulumi:"transport"`
+}
+
+func (SystemAdvancedSyslogserverArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*SystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (i SystemAdvancedSyslogserverArgs) ToSystemAdvancedSyslogserverOutput() SystemAdvancedSyslogserverOutput {
+	return i.ToSystemAdvancedSyslogserverOutputWithContext(context.Background())
+}
+
+func (i SystemAdvancedSyslogserverArgs) ToSystemAdvancedSyslogserverOutputWithContext(ctx context.Context) SystemAdvancedSyslogserverOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(SystemAdvancedSyslogserverOutput)
+}
+
+// SystemAdvancedSyslogserverArrayInput is an input type that accepts SystemAdvancedSyslogserverArray and SystemAdvancedSyslogserverArrayOutput values.
+// You can construct a concrete instance of `SystemAdvancedSyslogserverArrayInput` via:
+//
+//	SystemAdvancedSyslogserverArray{ SystemAdvancedSyslogserverArgs{...} }
+type SystemAdvancedSyslogserverArrayInput interface {
+	pulumi.Input
+
+	ToSystemAdvancedSyslogserverArrayOutput() SystemAdvancedSyslogserverArrayOutput
+	ToSystemAdvancedSyslogserverArrayOutputWithContext(context.Context) SystemAdvancedSyslogserverArrayOutput
+}
+
+type SystemAdvancedSyslogserverArray []SystemAdvancedSyslogserverInput
+
+func (SystemAdvancedSyslogserverArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]SystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (i SystemAdvancedSyslogserverArray) ToSystemAdvancedSyslogserverArrayOutput() SystemAdvancedSyslogserverArrayOutput {
+	return i.ToSystemAdvancedSyslogserverArrayOutputWithContext(context.Background())
+}
+
+func (i SystemAdvancedSyslogserverArray) ToSystemAdvancedSyslogserverArrayOutputWithContext(ctx context.Context) SystemAdvancedSyslogserverArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(SystemAdvancedSyslogserverArrayOutput)
+}
+
+type SystemAdvancedSyslogserverOutput struct{ *pulumi.OutputState }
+
+func (SystemAdvancedSyslogserverOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*SystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (o SystemAdvancedSyslogserverOutput) ToSystemAdvancedSyslogserverOutput() SystemAdvancedSyslogserverOutput {
+	return o
+}
+
+func (o SystemAdvancedSyslogserverOutput) ToSystemAdvancedSyslogserverOutputWithContext(ctx context.Context) SystemAdvancedSyslogserverOutput {
+	return o
+}
+
+// Remote syslog server hostname or IP address. Append ":port" for a nonstandard port (default 514 for UDP/TCP, 6514 for TLS).
+func (o SystemAdvancedSyslogserverOutput) Host() pulumi.StringOutput {
+	return o.ApplyT(func(v SystemAdvancedSyslogserver) string { return v.Host }).(pulumi.StringOutput)
+}
+
+// ID of the local certificate presented for mutual TLS. Only valid with transport = "TLS" (TrueNAS discards it for UDP/TCP); leave unset for one-way TLS.
+func (o SystemAdvancedSyslogserverOutput) TlsCertificate() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v SystemAdvancedSyslogserver) *int { return v.TlsCertificate }).(pulumi.IntPtrOutput)
+}
+
+// Transport protocol: one of UDP, TCP, TLS. Defaults to UDP.
+func (o SystemAdvancedSyslogserverOutput) Transport() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v SystemAdvancedSyslogserver) *string { return v.Transport }).(pulumi.StringPtrOutput)
+}
+
+type SystemAdvancedSyslogserverArrayOutput struct{ *pulumi.OutputState }
+
+func (SystemAdvancedSyslogserverArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]SystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (o SystemAdvancedSyslogserverArrayOutput) ToSystemAdvancedSyslogserverArrayOutput() SystemAdvancedSyslogserverArrayOutput {
+	return o
+}
+
+func (o SystemAdvancedSyslogserverArrayOutput) ToSystemAdvancedSyslogserverArrayOutputWithContext(ctx context.Context) SystemAdvancedSyslogserverArrayOutput {
+	return o
+}
+
+func (o SystemAdvancedSyslogserverArrayOutput) Index(i pulumi.IntInput) SystemAdvancedSyslogserverOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) SystemAdvancedSyslogserver {
+		return vs[0].([]SystemAdvancedSyslogserver)[vs[1].(int)]
+	}).(SystemAdvancedSyslogserverOutput)
 }
 
 type TwofactorAuthServices struct {
@@ -10995,8 +11549,12 @@ func (o GetNetworkInterfaceAliasArrayOutput) Index(i pulumi.IntInput) GetNetwork
 }
 
 type GetPeriodicSnapshotTaskSchedule struct {
-	Dom    string `pulumi:"dom"`
-	Dow    string `pulumi:"dow"`
+	// Start of the daily snapshot window, "HH:MM".
+	Begin string `pulumi:"begin"`
+	Dom   string `pulumi:"dom"`
+	Dow   string `pulumi:"dow"`
+	// End of the daily snapshot window, "HH:MM".
+	End    string `pulumi:"end"`
 	Hour   string `pulumi:"hour"`
 	Minute string `pulumi:"minute"`
 	Month  string `pulumi:"month"`
@@ -11014,8 +11572,12 @@ type GetPeriodicSnapshotTaskScheduleInput interface {
 }
 
 type GetPeriodicSnapshotTaskScheduleArgs struct {
-	Dom    pulumi.StringInput `pulumi:"dom"`
-	Dow    pulumi.StringInput `pulumi:"dow"`
+	// Start of the daily snapshot window, "HH:MM".
+	Begin pulumi.StringInput `pulumi:"begin"`
+	Dom   pulumi.StringInput `pulumi:"dom"`
+	Dow   pulumi.StringInput `pulumi:"dow"`
+	// End of the daily snapshot window, "HH:MM".
+	End    pulumi.StringInput `pulumi:"end"`
 	Hour   pulumi.StringInput `pulumi:"hour"`
 	Minute pulumi.StringInput `pulumi:"minute"`
 	Month  pulumi.StringInput `pulumi:"month"`
@@ -11047,12 +11609,22 @@ func (o GetPeriodicSnapshotTaskScheduleOutput) ToGetPeriodicSnapshotTaskSchedule
 	return o
 }
 
+// Start of the daily snapshot window, "HH:MM".
+func (o GetPeriodicSnapshotTaskScheduleOutput) Begin() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPeriodicSnapshotTaskSchedule) string { return v.Begin }).(pulumi.StringOutput)
+}
+
 func (o GetPeriodicSnapshotTaskScheduleOutput) Dom() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPeriodicSnapshotTaskSchedule) string { return v.Dom }).(pulumi.StringOutput)
 }
 
 func (o GetPeriodicSnapshotTaskScheduleOutput) Dow() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPeriodicSnapshotTaskSchedule) string { return v.Dow }).(pulumi.StringOutput)
+}
+
+// End of the daily snapshot window, "HH:MM".
+func (o GetPeriodicSnapshotTaskScheduleOutput) End() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPeriodicSnapshotTaskSchedule) string { return v.End }).(pulumi.StringOutput)
 }
 
 func (o GetPeriodicSnapshotTaskScheduleOutput) Hour() pulumi.StringOutput {
@@ -11599,8 +12171,10 @@ func (o GetReplicationTaskRestrictScheduleOutput) Month() pulumi.StringOutput {
 }
 
 type GetReplicationTaskSchedule struct {
+	Begin  string `pulumi:"begin"`
 	Dom    string `pulumi:"dom"`
 	Dow    string `pulumi:"dow"`
+	End    string `pulumi:"end"`
 	Hour   string `pulumi:"hour"`
 	Minute string `pulumi:"minute"`
 	Month  string `pulumi:"month"`
@@ -11618,8 +12192,10 @@ type GetReplicationTaskScheduleInput interface {
 }
 
 type GetReplicationTaskScheduleArgs struct {
+	Begin  pulumi.StringInput `pulumi:"begin"`
 	Dom    pulumi.StringInput `pulumi:"dom"`
 	Dow    pulumi.StringInput `pulumi:"dow"`
+	End    pulumi.StringInput `pulumi:"end"`
 	Hour   pulumi.StringInput `pulumi:"hour"`
 	Minute pulumi.StringInput `pulumi:"minute"`
 	Month  pulumi.StringInput `pulumi:"month"`
@@ -11651,12 +12227,20 @@ func (o GetReplicationTaskScheduleOutput) ToGetReplicationTaskScheduleOutputWith
 	return o
 }
 
+func (o GetReplicationTaskScheduleOutput) Begin() pulumi.StringOutput {
+	return o.ApplyT(func(v GetReplicationTaskSchedule) string { return v.Begin }).(pulumi.StringOutput)
+}
+
 func (o GetReplicationTaskScheduleOutput) Dom() pulumi.StringOutput {
 	return o.ApplyT(func(v GetReplicationTaskSchedule) string { return v.Dom }).(pulumi.StringOutput)
 }
 
 func (o GetReplicationTaskScheduleOutput) Dow() pulumi.StringOutput {
 	return o.ApplyT(func(v GetReplicationTaskSchedule) string { return v.Dow }).(pulumi.StringOutput)
+}
+
+func (o GetReplicationTaskScheduleOutput) End() pulumi.StringOutput {
+	return o.ApplyT(func(v GetReplicationTaskSchedule) string { return v.End }).(pulumi.StringOutput)
 }
 
 func (o GetReplicationTaskScheduleOutput) Hour() pulumi.StringOutput {
@@ -11874,6 +12458,369 @@ func (o GetRsyncTaskScheduleOutput) Month() pulumi.StringOutput {
 	return o.ApplyT(func(v GetRsyncTaskSchedule) string { return v.Month }).(pulumi.StringOutput)
 }
 
+type GetS3BucketGrant struct {
+	// Access level (READONLY, WRITEONLY, READWRITE, DENY); null when the grant lists actions.
+	Access string `pulumi:"access"`
+	// Individual S3 actions the grant allows (TrueNAS 28.0 and later); null when the grant has an access level.
+	Actions []string `pulumi:"actions"`
+	// Name of the user or group; empty for EVERYONE.
+	Name string `pulumi:"name"`
+	// USER, GROUP or EVERYONE.
+	PrincipalType string `pulumi:"principalType"`
+	// uid or gid of the principal; null for EVERYONE.
+	Xid int `pulumi:"xid"`
+}
+
+// GetS3BucketGrantInput is an input type that accepts GetS3BucketGrantArgs and GetS3BucketGrantOutput values.
+// You can construct a concrete instance of `GetS3BucketGrantInput` via:
+//
+//	GetS3BucketGrantArgs{...}
+type GetS3BucketGrantInput interface {
+	pulumi.Input
+
+	ToGetS3BucketGrantOutput() GetS3BucketGrantOutput
+	ToGetS3BucketGrantOutputWithContext(context.Context) GetS3BucketGrantOutput
+}
+
+type GetS3BucketGrantArgs struct {
+	// Access level (READONLY, WRITEONLY, READWRITE, DENY); null when the grant lists actions.
+	Access pulumi.StringInput `pulumi:"access"`
+	// Individual S3 actions the grant allows (TrueNAS 28.0 and later); null when the grant has an access level.
+	Actions pulumi.StringArrayInput `pulumi:"actions"`
+	// Name of the user or group; empty for EVERYONE.
+	Name pulumi.StringInput `pulumi:"name"`
+	// USER, GROUP or EVERYONE.
+	PrincipalType pulumi.StringInput `pulumi:"principalType"`
+	// uid or gid of the principal; null for EVERYONE.
+	Xid pulumi.IntInput `pulumi:"xid"`
+}
+
+func (GetS3BucketGrantArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetS3BucketGrant)(nil)).Elem()
+}
+
+func (i GetS3BucketGrantArgs) ToGetS3BucketGrantOutput() GetS3BucketGrantOutput {
+	return i.ToGetS3BucketGrantOutputWithContext(context.Background())
+}
+
+func (i GetS3BucketGrantArgs) ToGetS3BucketGrantOutputWithContext(ctx context.Context) GetS3BucketGrantOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetS3BucketGrantOutput)
+}
+
+// GetS3BucketGrantArrayInput is an input type that accepts GetS3BucketGrantArray and GetS3BucketGrantArrayOutput values.
+// You can construct a concrete instance of `GetS3BucketGrantArrayInput` via:
+//
+//	GetS3BucketGrantArray{ GetS3BucketGrantArgs{...} }
+type GetS3BucketGrantArrayInput interface {
+	pulumi.Input
+
+	ToGetS3BucketGrantArrayOutput() GetS3BucketGrantArrayOutput
+	ToGetS3BucketGrantArrayOutputWithContext(context.Context) GetS3BucketGrantArrayOutput
+}
+
+type GetS3BucketGrantArray []GetS3BucketGrantInput
+
+func (GetS3BucketGrantArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetS3BucketGrant)(nil)).Elem()
+}
+
+func (i GetS3BucketGrantArray) ToGetS3BucketGrantArrayOutput() GetS3BucketGrantArrayOutput {
+	return i.ToGetS3BucketGrantArrayOutputWithContext(context.Background())
+}
+
+func (i GetS3BucketGrantArray) ToGetS3BucketGrantArrayOutputWithContext(ctx context.Context) GetS3BucketGrantArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetS3BucketGrantArrayOutput)
+}
+
+type GetS3BucketGrantOutput struct{ *pulumi.OutputState }
+
+func (GetS3BucketGrantOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetS3BucketGrant)(nil)).Elem()
+}
+
+func (o GetS3BucketGrantOutput) ToGetS3BucketGrantOutput() GetS3BucketGrantOutput {
+	return o
+}
+
+func (o GetS3BucketGrantOutput) ToGetS3BucketGrantOutputWithContext(ctx context.Context) GetS3BucketGrantOutput {
+	return o
+}
+
+// Access level (READONLY, WRITEONLY, READWRITE, DENY); null when the grant lists actions.
+func (o GetS3BucketGrantOutput) Access() pulumi.StringOutput {
+	return o.ApplyT(func(v GetS3BucketGrant) string { return v.Access }).(pulumi.StringOutput)
+}
+
+// Individual S3 actions the grant allows (TrueNAS 28.0 and later); null when the grant has an access level.
+func (o GetS3BucketGrantOutput) Actions() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetS3BucketGrant) []string { return v.Actions }).(pulumi.StringArrayOutput)
+}
+
+// Name of the user or group; empty for EVERYONE.
+func (o GetS3BucketGrantOutput) Name() pulumi.StringOutput {
+	return o.ApplyT(func(v GetS3BucketGrant) string { return v.Name }).(pulumi.StringOutput)
+}
+
+// USER, GROUP or EVERYONE.
+func (o GetS3BucketGrantOutput) PrincipalType() pulumi.StringOutput {
+	return o.ApplyT(func(v GetS3BucketGrant) string { return v.PrincipalType }).(pulumi.StringOutput)
+}
+
+// uid or gid of the principal; null for EVERYONE.
+func (o GetS3BucketGrantOutput) Xid() pulumi.IntOutput {
+	return o.ApplyT(func(v GetS3BucketGrant) int { return v.Xid }).(pulumi.IntOutput)
+}
+
+type GetS3BucketGrantArrayOutput struct{ *pulumi.OutputState }
+
+func (GetS3BucketGrantArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetS3BucketGrant)(nil)).Elem()
+}
+
+func (o GetS3BucketGrantArrayOutput) ToGetS3BucketGrantArrayOutput() GetS3BucketGrantArrayOutput {
+	return o
+}
+
+func (o GetS3BucketGrantArrayOutput) ToGetS3BucketGrantArrayOutputWithContext(ctx context.Context) GetS3BucketGrantArrayOutput {
+	return o
+}
+
+func (o GetS3BucketGrantArrayOutput) Index(i pulumi.IntInput) GetS3BucketGrantOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetS3BucketGrant {
+		return vs[0].([]GetS3BucketGrant)[vs[1].(int)]
+	}).(GetS3BucketGrantOutput)
+}
+
+type GetS3ConfigGlobalGrant struct {
+	// READONLY, WRITEONLY, READWRITE or DENY.
+	Access string `pulumi:"access"`
+	// USER, GROUP or EVERYONE.
+	PrincipalType string `pulumi:"principalType"`
+	// uid or gid; null for EVERYONE.
+	Xid int `pulumi:"xid"`
+}
+
+// GetS3ConfigGlobalGrantInput is an input type that accepts GetS3ConfigGlobalGrantArgs and GetS3ConfigGlobalGrantOutput values.
+// You can construct a concrete instance of `GetS3ConfigGlobalGrantInput` via:
+//
+//	GetS3ConfigGlobalGrantArgs{...}
+type GetS3ConfigGlobalGrantInput interface {
+	pulumi.Input
+
+	ToGetS3ConfigGlobalGrantOutput() GetS3ConfigGlobalGrantOutput
+	ToGetS3ConfigGlobalGrantOutputWithContext(context.Context) GetS3ConfigGlobalGrantOutput
+}
+
+type GetS3ConfigGlobalGrantArgs struct {
+	// READONLY, WRITEONLY, READWRITE or DENY.
+	Access pulumi.StringInput `pulumi:"access"`
+	// USER, GROUP or EVERYONE.
+	PrincipalType pulumi.StringInput `pulumi:"principalType"`
+	// uid or gid; null for EVERYONE.
+	Xid pulumi.IntInput `pulumi:"xid"`
+}
+
+func (GetS3ConfigGlobalGrantArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetS3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (i GetS3ConfigGlobalGrantArgs) ToGetS3ConfigGlobalGrantOutput() GetS3ConfigGlobalGrantOutput {
+	return i.ToGetS3ConfigGlobalGrantOutputWithContext(context.Background())
+}
+
+func (i GetS3ConfigGlobalGrantArgs) ToGetS3ConfigGlobalGrantOutputWithContext(ctx context.Context) GetS3ConfigGlobalGrantOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetS3ConfigGlobalGrantOutput)
+}
+
+// GetS3ConfigGlobalGrantArrayInput is an input type that accepts GetS3ConfigGlobalGrantArray and GetS3ConfigGlobalGrantArrayOutput values.
+// You can construct a concrete instance of `GetS3ConfigGlobalGrantArrayInput` via:
+//
+//	GetS3ConfigGlobalGrantArray{ GetS3ConfigGlobalGrantArgs{...} }
+type GetS3ConfigGlobalGrantArrayInput interface {
+	pulumi.Input
+
+	ToGetS3ConfigGlobalGrantArrayOutput() GetS3ConfigGlobalGrantArrayOutput
+	ToGetS3ConfigGlobalGrantArrayOutputWithContext(context.Context) GetS3ConfigGlobalGrantArrayOutput
+}
+
+type GetS3ConfigGlobalGrantArray []GetS3ConfigGlobalGrantInput
+
+func (GetS3ConfigGlobalGrantArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetS3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (i GetS3ConfigGlobalGrantArray) ToGetS3ConfigGlobalGrantArrayOutput() GetS3ConfigGlobalGrantArrayOutput {
+	return i.ToGetS3ConfigGlobalGrantArrayOutputWithContext(context.Background())
+}
+
+func (i GetS3ConfigGlobalGrantArray) ToGetS3ConfigGlobalGrantArrayOutputWithContext(ctx context.Context) GetS3ConfigGlobalGrantArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetS3ConfigGlobalGrantArrayOutput)
+}
+
+type GetS3ConfigGlobalGrantOutput struct{ *pulumi.OutputState }
+
+func (GetS3ConfigGlobalGrantOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetS3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (o GetS3ConfigGlobalGrantOutput) ToGetS3ConfigGlobalGrantOutput() GetS3ConfigGlobalGrantOutput {
+	return o
+}
+
+func (o GetS3ConfigGlobalGrantOutput) ToGetS3ConfigGlobalGrantOutputWithContext(ctx context.Context) GetS3ConfigGlobalGrantOutput {
+	return o
+}
+
+// READONLY, WRITEONLY, READWRITE or DENY.
+func (o GetS3ConfigGlobalGrantOutput) Access() pulumi.StringOutput {
+	return o.ApplyT(func(v GetS3ConfigGlobalGrant) string { return v.Access }).(pulumi.StringOutput)
+}
+
+// USER, GROUP or EVERYONE.
+func (o GetS3ConfigGlobalGrantOutput) PrincipalType() pulumi.StringOutput {
+	return o.ApplyT(func(v GetS3ConfigGlobalGrant) string { return v.PrincipalType }).(pulumi.StringOutput)
+}
+
+// uid or gid; null for EVERYONE.
+func (o GetS3ConfigGlobalGrantOutput) Xid() pulumi.IntOutput {
+	return o.ApplyT(func(v GetS3ConfigGlobalGrant) int { return v.Xid }).(pulumi.IntOutput)
+}
+
+type GetS3ConfigGlobalGrantArrayOutput struct{ *pulumi.OutputState }
+
+func (GetS3ConfigGlobalGrantArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetS3ConfigGlobalGrant)(nil)).Elem()
+}
+
+func (o GetS3ConfigGlobalGrantArrayOutput) ToGetS3ConfigGlobalGrantArrayOutput() GetS3ConfigGlobalGrantArrayOutput {
+	return o
+}
+
+func (o GetS3ConfigGlobalGrantArrayOutput) ToGetS3ConfigGlobalGrantArrayOutputWithContext(ctx context.Context) GetS3ConfigGlobalGrantArrayOutput {
+	return o
+}
+
+func (o GetS3ConfigGlobalGrantArrayOutput) Index(i pulumi.IntInput) GetS3ConfigGlobalGrantOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetS3ConfigGlobalGrant {
+		return vs[0].([]GetS3ConfigGlobalGrant)[vs[1].(int)]
+	}).(GetS3ConfigGlobalGrantOutput)
+}
+
+type GetS3ConfigListener struct {
+	// IP address listened on.
+	Address string `pulumi:"address"`
+	// TCP port.
+	Port int `pulumi:"port"`
+	// Whether this listener serves TLS.
+	Tls bool `pulumi:"tls"`
+}
+
+// GetS3ConfigListenerInput is an input type that accepts GetS3ConfigListenerArgs and GetS3ConfigListenerOutput values.
+// You can construct a concrete instance of `GetS3ConfigListenerInput` via:
+//
+//	GetS3ConfigListenerArgs{...}
+type GetS3ConfigListenerInput interface {
+	pulumi.Input
+
+	ToGetS3ConfigListenerOutput() GetS3ConfigListenerOutput
+	ToGetS3ConfigListenerOutputWithContext(context.Context) GetS3ConfigListenerOutput
+}
+
+type GetS3ConfigListenerArgs struct {
+	// IP address listened on.
+	Address pulumi.StringInput `pulumi:"address"`
+	// TCP port.
+	Port pulumi.IntInput `pulumi:"port"`
+	// Whether this listener serves TLS.
+	Tls pulumi.BoolInput `pulumi:"tls"`
+}
+
+func (GetS3ConfigListenerArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetS3ConfigListener)(nil)).Elem()
+}
+
+func (i GetS3ConfigListenerArgs) ToGetS3ConfigListenerOutput() GetS3ConfigListenerOutput {
+	return i.ToGetS3ConfigListenerOutputWithContext(context.Background())
+}
+
+func (i GetS3ConfigListenerArgs) ToGetS3ConfigListenerOutputWithContext(ctx context.Context) GetS3ConfigListenerOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetS3ConfigListenerOutput)
+}
+
+// GetS3ConfigListenerArrayInput is an input type that accepts GetS3ConfigListenerArray and GetS3ConfigListenerArrayOutput values.
+// You can construct a concrete instance of `GetS3ConfigListenerArrayInput` via:
+//
+//	GetS3ConfigListenerArray{ GetS3ConfigListenerArgs{...} }
+type GetS3ConfigListenerArrayInput interface {
+	pulumi.Input
+
+	ToGetS3ConfigListenerArrayOutput() GetS3ConfigListenerArrayOutput
+	ToGetS3ConfigListenerArrayOutputWithContext(context.Context) GetS3ConfigListenerArrayOutput
+}
+
+type GetS3ConfigListenerArray []GetS3ConfigListenerInput
+
+func (GetS3ConfigListenerArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetS3ConfigListener)(nil)).Elem()
+}
+
+func (i GetS3ConfigListenerArray) ToGetS3ConfigListenerArrayOutput() GetS3ConfigListenerArrayOutput {
+	return i.ToGetS3ConfigListenerArrayOutputWithContext(context.Background())
+}
+
+func (i GetS3ConfigListenerArray) ToGetS3ConfigListenerArrayOutputWithContext(ctx context.Context) GetS3ConfigListenerArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetS3ConfigListenerArrayOutput)
+}
+
+type GetS3ConfigListenerOutput struct{ *pulumi.OutputState }
+
+func (GetS3ConfigListenerOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetS3ConfigListener)(nil)).Elem()
+}
+
+func (o GetS3ConfigListenerOutput) ToGetS3ConfigListenerOutput() GetS3ConfigListenerOutput {
+	return o
+}
+
+func (o GetS3ConfigListenerOutput) ToGetS3ConfigListenerOutputWithContext(ctx context.Context) GetS3ConfigListenerOutput {
+	return o
+}
+
+// IP address listened on.
+func (o GetS3ConfigListenerOutput) Address() pulumi.StringOutput {
+	return o.ApplyT(func(v GetS3ConfigListener) string { return v.Address }).(pulumi.StringOutput)
+}
+
+// TCP port.
+func (o GetS3ConfigListenerOutput) Port() pulumi.IntOutput {
+	return o.ApplyT(func(v GetS3ConfigListener) int { return v.Port }).(pulumi.IntOutput)
+}
+
+// Whether this listener serves TLS.
+func (o GetS3ConfigListenerOutput) Tls() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetS3ConfigListener) bool { return v.Tls }).(pulumi.BoolOutput)
+}
+
+type GetS3ConfigListenerArrayOutput struct{ *pulumi.OutputState }
+
+func (GetS3ConfigListenerArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetS3ConfigListener)(nil)).Elem()
+}
+
+func (o GetS3ConfigListenerArrayOutput) ToGetS3ConfigListenerArrayOutput() GetS3ConfigListenerArrayOutput {
+	return o
+}
+
+func (o GetS3ConfigListenerArrayOutput) ToGetS3ConfigListenerArrayOutputWithContext(ctx context.Context) GetS3ConfigListenerArrayOutput {
+	return o
+}
+
+func (o GetS3ConfigListenerArrayOutput) Index(i pulumi.IntInput) GetS3ConfigListenerOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetS3ConfigListener {
+		return vs[0].([]GetS3ConfigListener)[vs[1].(int)]
+	}).(GetS3ConfigListenerOutput)
+}
+
 type GetScrubTaskSchedule struct {
 	// Day of month.
 	Dom string `pulumi:"dom"`
@@ -11967,11 +12914,11 @@ type GetSmbShareAclShareAcl struct {
 	AePerm string `pulumi:"aePerm"`
 	// ALLOWED or DENIED.
 	AeType string `pulumi:"aeType"`
-	// Principal Unix ID, if identified by Unix ID.
+	// Principal Unix ID, or null when the SID maps to none.
 	AeWhoId GetSmbShareAclShareAclAeWhoId `pulumi:"aeWhoId"`
-	// Principal SID, if identified by SID.
+	// Principal SID.
 	AeWhoSid string `pulumi:"aeWhoSid"`
-	// Principal user/group name, if identified by name.
+	// Principal user or group name, or null when it does not resolve.
 	AeWhoStr string `pulumi:"aeWhoStr"`
 }
 
@@ -11991,11 +12938,11 @@ type GetSmbShareAclShareAclArgs struct {
 	AePerm pulumi.StringInput `pulumi:"aePerm"`
 	// ALLOWED or DENIED.
 	AeType pulumi.StringInput `pulumi:"aeType"`
-	// Principal Unix ID, if identified by Unix ID.
+	// Principal Unix ID, or null when the SID maps to none.
 	AeWhoId GetSmbShareAclShareAclAeWhoIdInput `pulumi:"aeWhoId"`
-	// Principal SID, if identified by SID.
+	// Principal SID.
 	AeWhoSid pulumi.StringInput `pulumi:"aeWhoSid"`
-	// Principal user/group name, if identified by name.
+	// Principal user or group name, or null when it does not resolve.
 	AeWhoStr pulumi.StringInput `pulumi:"aeWhoStr"`
 }
 
@@ -12060,17 +13007,17 @@ func (o GetSmbShareAclShareAclOutput) AeType() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSmbShareAclShareAcl) string { return v.AeType }).(pulumi.StringOutput)
 }
 
-// Principal Unix ID, if identified by Unix ID.
+// Principal Unix ID, or null when the SID maps to none.
 func (o GetSmbShareAclShareAclOutput) AeWhoId() GetSmbShareAclShareAclAeWhoIdOutput {
 	return o.ApplyT(func(v GetSmbShareAclShareAcl) GetSmbShareAclShareAclAeWhoId { return v.AeWhoId }).(GetSmbShareAclShareAclAeWhoIdOutput)
 }
 
-// Principal SID, if identified by SID.
+// Principal SID.
 func (o GetSmbShareAclShareAclOutput) AeWhoSid() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSmbShareAclShareAcl) string { return v.AeWhoSid }).(pulumi.StringOutput)
 }
 
-// Principal user/group name, if identified by name.
+// Principal user or group name, or null when it does not resolve.
 func (o GetSmbShareAclShareAclOutput) AeWhoStr() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSmbShareAclShareAcl) string { return v.AeWhoStr }).(pulumi.StringOutput)
 }
@@ -12398,6 +13345,121 @@ func (o GetSmbShareOptionsOutput) Vuid() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSmbShareOptions) string { return v.Vuid }).(pulumi.StringOutput)
 }
 
+type GetSystemAdvancedSyslogserver struct {
+	// Remote syslog server hostname or IP address, with an optional ":port" suffix.
+	Host string `pulumi:"host"`
+	// ID of the local certificate presented for mutual TLS, or null for one-way TLS.
+	TlsCertificate int `pulumi:"tlsCertificate"`
+	// Transport protocol: one of UDP, TCP, TLS.
+	Transport string `pulumi:"transport"`
+}
+
+// GetSystemAdvancedSyslogserverInput is an input type that accepts GetSystemAdvancedSyslogserverArgs and GetSystemAdvancedSyslogserverOutput values.
+// You can construct a concrete instance of `GetSystemAdvancedSyslogserverInput` via:
+//
+//	GetSystemAdvancedSyslogserverArgs{...}
+type GetSystemAdvancedSyslogserverInput interface {
+	pulumi.Input
+
+	ToGetSystemAdvancedSyslogserverOutput() GetSystemAdvancedSyslogserverOutput
+	ToGetSystemAdvancedSyslogserverOutputWithContext(context.Context) GetSystemAdvancedSyslogserverOutput
+}
+
+type GetSystemAdvancedSyslogserverArgs struct {
+	// Remote syslog server hostname or IP address, with an optional ":port" suffix.
+	Host pulumi.StringInput `pulumi:"host"`
+	// ID of the local certificate presented for mutual TLS, or null for one-way TLS.
+	TlsCertificate pulumi.IntInput `pulumi:"tlsCertificate"`
+	// Transport protocol: one of UDP, TCP, TLS.
+	Transport pulumi.StringInput `pulumi:"transport"`
+}
+
+func (GetSystemAdvancedSyslogserverArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetSystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (i GetSystemAdvancedSyslogserverArgs) ToGetSystemAdvancedSyslogserverOutput() GetSystemAdvancedSyslogserverOutput {
+	return i.ToGetSystemAdvancedSyslogserverOutputWithContext(context.Background())
+}
+
+func (i GetSystemAdvancedSyslogserverArgs) ToGetSystemAdvancedSyslogserverOutputWithContext(ctx context.Context) GetSystemAdvancedSyslogserverOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetSystemAdvancedSyslogserverOutput)
+}
+
+// GetSystemAdvancedSyslogserverArrayInput is an input type that accepts GetSystemAdvancedSyslogserverArray and GetSystemAdvancedSyslogserverArrayOutput values.
+// You can construct a concrete instance of `GetSystemAdvancedSyslogserverArrayInput` via:
+//
+//	GetSystemAdvancedSyslogserverArray{ GetSystemAdvancedSyslogserverArgs{...} }
+type GetSystemAdvancedSyslogserverArrayInput interface {
+	pulumi.Input
+
+	ToGetSystemAdvancedSyslogserverArrayOutput() GetSystemAdvancedSyslogserverArrayOutput
+	ToGetSystemAdvancedSyslogserverArrayOutputWithContext(context.Context) GetSystemAdvancedSyslogserverArrayOutput
+}
+
+type GetSystemAdvancedSyslogserverArray []GetSystemAdvancedSyslogserverInput
+
+func (GetSystemAdvancedSyslogserverArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetSystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (i GetSystemAdvancedSyslogserverArray) ToGetSystemAdvancedSyslogserverArrayOutput() GetSystemAdvancedSyslogserverArrayOutput {
+	return i.ToGetSystemAdvancedSyslogserverArrayOutputWithContext(context.Background())
+}
+
+func (i GetSystemAdvancedSyslogserverArray) ToGetSystemAdvancedSyslogserverArrayOutputWithContext(ctx context.Context) GetSystemAdvancedSyslogserverArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetSystemAdvancedSyslogserverArrayOutput)
+}
+
+type GetSystemAdvancedSyslogserverOutput struct{ *pulumi.OutputState }
+
+func (GetSystemAdvancedSyslogserverOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetSystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (o GetSystemAdvancedSyslogserverOutput) ToGetSystemAdvancedSyslogserverOutput() GetSystemAdvancedSyslogserverOutput {
+	return o
+}
+
+func (o GetSystemAdvancedSyslogserverOutput) ToGetSystemAdvancedSyslogserverOutputWithContext(ctx context.Context) GetSystemAdvancedSyslogserverOutput {
+	return o
+}
+
+// Remote syslog server hostname or IP address, with an optional ":port" suffix.
+func (o GetSystemAdvancedSyslogserverOutput) Host() pulumi.StringOutput {
+	return o.ApplyT(func(v GetSystemAdvancedSyslogserver) string { return v.Host }).(pulumi.StringOutput)
+}
+
+// ID of the local certificate presented for mutual TLS, or null for one-way TLS.
+func (o GetSystemAdvancedSyslogserverOutput) TlsCertificate() pulumi.IntOutput {
+	return o.ApplyT(func(v GetSystemAdvancedSyslogserver) int { return v.TlsCertificate }).(pulumi.IntOutput)
+}
+
+// Transport protocol: one of UDP, TCP, TLS.
+func (o GetSystemAdvancedSyslogserverOutput) Transport() pulumi.StringOutput {
+	return o.ApplyT(func(v GetSystemAdvancedSyslogserver) string { return v.Transport }).(pulumi.StringOutput)
+}
+
+type GetSystemAdvancedSyslogserverArrayOutput struct{ *pulumi.OutputState }
+
+func (GetSystemAdvancedSyslogserverArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetSystemAdvancedSyslogserver)(nil)).Elem()
+}
+
+func (o GetSystemAdvancedSyslogserverArrayOutput) ToGetSystemAdvancedSyslogserverArrayOutput() GetSystemAdvancedSyslogserverArrayOutput {
+	return o
+}
+
+func (o GetSystemAdvancedSyslogserverArrayOutput) ToGetSystemAdvancedSyslogserverArrayOutputWithContext(ctx context.Context) GetSystemAdvancedSyslogserverArrayOutput {
+	return o
+}
+
+func (o GetSystemAdvancedSyslogserverArrayOutput) Index(i pulumi.IntInput) GetSystemAdvancedSyslogserverOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetSystemAdvancedSyslogserver {
+		return vs[0].([]GetSystemAdvancedSyslogserver)[vs[1].(int)]
+	}).(GetSystemAdvancedSyslogserverOutput)
+}
+
 type GetTwofactorAuthServices struct {
 	// Whether two-factor authentication is required for SSH connections.
 	Ssh bool `pulumi:"ssh"`
@@ -12596,6 +13658,12 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ReportingExporterAttributesPtrInput)(nil)).Elem(), ReportingExporterAttributesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*RsyncTaskScheduleInput)(nil)).Elem(), RsyncTaskScheduleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*RsyncTaskSchedulePtrInput)(nil)).Elem(), RsyncTaskScheduleArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*S3BucketGrantInput)(nil)).Elem(), S3BucketGrantArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*S3BucketGrantArrayInput)(nil)).Elem(), S3BucketGrantArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*S3ConfigGlobalGrantInput)(nil)).Elem(), S3ConfigGlobalGrantArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*S3ConfigGlobalGrantArrayInput)(nil)).Elem(), S3ConfigGlobalGrantArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*S3ConfigListenerInput)(nil)).Elem(), S3ConfigListenerArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*S3ConfigListenerArrayInput)(nil)).Elem(), S3ConfigListenerArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ScrubTaskScheduleInput)(nil)).Elem(), ScrubTaskScheduleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ScrubTaskSchedulePtrInput)(nil)).Elem(), ScrubTaskScheduleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SmbShareAclShareAclInput)(nil)).Elem(), SmbShareAclShareAclArgs{})
@@ -12606,6 +13674,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*SmbShareAuditPtrInput)(nil)).Elem(), SmbShareAuditArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SmbShareOptionsInput)(nil)).Elem(), SmbShareOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SmbShareOptionsPtrInput)(nil)).Elem(), SmbShareOptionsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*SystemAdvancedSyslogserverInput)(nil)).Elem(), SystemAdvancedSyslogserverArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*SystemAdvancedSyslogserverArrayInput)(nil)).Elem(), SystemAdvancedSyslogserverArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TwofactorAuthServicesInput)(nil)).Elem(), TwofactorAuthServicesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TwofactorAuthServicesPtrInput)(nil)).Elem(), TwofactorAuthServicesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*VmwareStateTypeInput)(nil)).Elem(), VmwareStateTypeArgs{})
@@ -12658,12 +13728,20 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetReplicationTaskScheduleInput)(nil)).Elem(), GetReplicationTaskScheduleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetReportingExporterAttributesInput)(nil)).Elem(), GetReportingExporterAttributesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetRsyncTaskScheduleInput)(nil)).Elem(), GetRsyncTaskScheduleArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetS3BucketGrantInput)(nil)).Elem(), GetS3BucketGrantArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetS3BucketGrantArrayInput)(nil)).Elem(), GetS3BucketGrantArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetS3ConfigGlobalGrantInput)(nil)).Elem(), GetS3ConfigGlobalGrantArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetS3ConfigGlobalGrantArrayInput)(nil)).Elem(), GetS3ConfigGlobalGrantArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetS3ConfigListenerInput)(nil)).Elem(), GetS3ConfigListenerArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetS3ConfigListenerArrayInput)(nil)).Elem(), GetS3ConfigListenerArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetScrubTaskScheduleInput)(nil)).Elem(), GetScrubTaskScheduleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSmbShareAclShareAclInput)(nil)).Elem(), GetSmbShareAclShareAclArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSmbShareAclShareAclArrayInput)(nil)).Elem(), GetSmbShareAclShareAclArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSmbShareAclShareAclAeWhoIdInput)(nil)).Elem(), GetSmbShareAclShareAclAeWhoIdArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSmbShareAuditInput)(nil)).Elem(), GetSmbShareAuditArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSmbShareOptionsInput)(nil)).Elem(), GetSmbShareOptionsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetSystemAdvancedSyslogserverInput)(nil)).Elem(), GetSystemAdvancedSyslogserverArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetSystemAdvancedSyslogserverArrayInput)(nil)).Elem(), GetSystemAdvancedSyslogserverArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetTwofactorAuthServicesInput)(nil)).Elem(), GetTwofactorAuthServicesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetVmwareStateInput)(nil)).Elem(), GetVmwareStateArgs{})
 	pulumi.RegisterOutputType(AuditConfigEnabledServicesOutput{})
@@ -12741,6 +13819,12 @@ func init() {
 	pulumi.RegisterOutputType(ReportingExporterAttributesPtrOutput{})
 	pulumi.RegisterOutputType(RsyncTaskScheduleOutput{})
 	pulumi.RegisterOutputType(RsyncTaskSchedulePtrOutput{})
+	pulumi.RegisterOutputType(S3BucketGrantOutput{})
+	pulumi.RegisterOutputType(S3BucketGrantArrayOutput{})
+	pulumi.RegisterOutputType(S3ConfigGlobalGrantOutput{})
+	pulumi.RegisterOutputType(S3ConfigGlobalGrantArrayOutput{})
+	pulumi.RegisterOutputType(S3ConfigListenerOutput{})
+	pulumi.RegisterOutputType(S3ConfigListenerArrayOutput{})
 	pulumi.RegisterOutputType(ScrubTaskScheduleOutput{})
 	pulumi.RegisterOutputType(ScrubTaskSchedulePtrOutput{})
 	pulumi.RegisterOutputType(SmbShareAclShareAclOutput{})
@@ -12751,6 +13835,8 @@ func init() {
 	pulumi.RegisterOutputType(SmbShareAuditPtrOutput{})
 	pulumi.RegisterOutputType(SmbShareOptionsOutput{})
 	pulumi.RegisterOutputType(SmbShareOptionsPtrOutput{})
+	pulumi.RegisterOutputType(SystemAdvancedSyslogserverOutput{})
+	pulumi.RegisterOutputType(SystemAdvancedSyslogserverArrayOutput{})
 	pulumi.RegisterOutputType(TwofactorAuthServicesOutput{})
 	pulumi.RegisterOutputType(TwofactorAuthServicesPtrOutput{})
 	pulumi.RegisterOutputType(VmwareStateTypeOutput{})
@@ -12803,12 +13889,20 @@ func init() {
 	pulumi.RegisterOutputType(GetReplicationTaskScheduleOutput{})
 	pulumi.RegisterOutputType(GetReportingExporterAttributesOutput{})
 	pulumi.RegisterOutputType(GetRsyncTaskScheduleOutput{})
+	pulumi.RegisterOutputType(GetS3BucketGrantOutput{})
+	pulumi.RegisterOutputType(GetS3BucketGrantArrayOutput{})
+	pulumi.RegisterOutputType(GetS3ConfigGlobalGrantOutput{})
+	pulumi.RegisterOutputType(GetS3ConfigGlobalGrantArrayOutput{})
+	pulumi.RegisterOutputType(GetS3ConfigListenerOutput{})
+	pulumi.RegisterOutputType(GetS3ConfigListenerArrayOutput{})
 	pulumi.RegisterOutputType(GetScrubTaskScheduleOutput{})
 	pulumi.RegisterOutputType(GetSmbShareAclShareAclOutput{})
 	pulumi.RegisterOutputType(GetSmbShareAclShareAclArrayOutput{})
 	pulumi.RegisterOutputType(GetSmbShareAclShareAclAeWhoIdOutput{})
 	pulumi.RegisterOutputType(GetSmbShareAuditOutput{})
 	pulumi.RegisterOutputType(GetSmbShareOptionsOutput{})
+	pulumi.RegisterOutputType(GetSystemAdvancedSyslogserverOutput{})
+	pulumi.RegisterOutputType(GetSystemAdvancedSyslogserverArrayOutput{})
 	pulumi.RegisterOutputType(GetTwofactorAuthServicesOutput{})
 	pulumi.RegisterOutputType(GetVmwareStateOutput{})
 }

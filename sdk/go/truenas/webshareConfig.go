@@ -18,6 +18,12 @@ type WebshareConfig struct {
 	Bindips pulumi.StringArrayOutput `pulumi:"bindips"`
 	// List of AD/LDAP group names whose members are granted access to Webshare.
 	Groups pulumi.StringArrayOutput `pulumi:"groups"`
+	// Allow the AI assistant to create new files and directories (it can never overwrite, delete or rename existing files). TrueNAS 28.0 and later only.
+	McpAllowWrite pulumi.BoolOutput `pulumi:"mcpAllowWrite"`
+	// Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access (truenas_webshare or a group in "groups"). TrueNAS 28.0 and later only.
+	McpAllowedGroups pulumi.StringArrayOutput `pulumi:"mcpAllowedGroups"`
+	// Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files. Requires mcp_allowed_groups. TrueNAS 28.0 and later only (null below; setting it there is an apply-time error).
+	McpEnabled pulumi.BoolOutput `pulumi:"mcpEnabled"`
 	// Passkey authentication mode: ENABLED, DISABLED, or REQUIRED.
 	Passkey pulumi.StringOutput `pulumi:"passkey"`
 	// Enable search indexing for Webshare-exposed content.
@@ -58,6 +64,12 @@ type webshareConfigState struct {
 	Bindips []string `pulumi:"bindips"`
 	// List of AD/LDAP group names whose members are granted access to Webshare.
 	Groups []string `pulumi:"groups"`
+	// Allow the AI assistant to create new files and directories (it can never overwrite, delete or rename existing files). TrueNAS 28.0 and later only.
+	McpAllowWrite *bool `pulumi:"mcpAllowWrite"`
+	// Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access (truenas_webshare or a group in "groups"). TrueNAS 28.0 and later only.
+	McpAllowedGroups []string `pulumi:"mcpAllowedGroups"`
+	// Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files. Requires mcp_allowed_groups. TrueNAS 28.0 and later only (null below; setting it there is an apply-time error).
+	McpEnabled *bool `pulumi:"mcpEnabled"`
 	// Passkey authentication mode: ENABLED, DISABLED, or REQUIRED.
 	Passkey *string `pulumi:"passkey"`
 	// Enable search indexing for Webshare-exposed content.
@@ -69,6 +81,12 @@ type WebshareConfigState struct {
 	Bindips pulumi.StringArrayInput
 	// List of AD/LDAP group names whose members are granted access to Webshare.
 	Groups pulumi.StringArrayInput
+	// Allow the AI assistant to create new files and directories (it can never overwrite, delete or rename existing files). TrueNAS 28.0 and later only.
+	McpAllowWrite pulumi.BoolPtrInput
+	// Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access (truenas_webshare or a group in "groups"). TrueNAS 28.0 and later only.
+	McpAllowedGroups pulumi.StringArrayInput
+	// Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files. Requires mcp_allowed_groups. TrueNAS 28.0 and later only (null below; setting it there is an apply-time error).
+	McpEnabled pulumi.BoolPtrInput
 	// Passkey authentication mode: ENABLED, DISABLED, or REQUIRED.
 	Passkey pulumi.StringPtrInput
 	// Enable search indexing for Webshare-exposed content.
@@ -90,6 +108,12 @@ type webshareConfigArgs struct {
 	Bindips []string `pulumi:"bindips"`
 	// List of AD/LDAP group names whose members are granted access to Webshare.
 	Groups []string `pulumi:"groups"`
+	// Allow the AI assistant to create new files and directories (it can never overwrite, delete or rename existing files). TrueNAS 28.0 and later only.
+	McpAllowWrite *bool `pulumi:"mcpAllowWrite"`
+	// Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access (truenas_webshare or a group in "groups"). TrueNAS 28.0 and later only.
+	McpAllowedGroups []string `pulumi:"mcpAllowedGroups"`
+	// Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files. Requires mcp_allowed_groups. TrueNAS 28.0 and later only (null below; setting it there is an apply-time error).
+	McpEnabled *bool `pulumi:"mcpEnabled"`
 	// Passkey authentication mode: ENABLED, DISABLED, or REQUIRED.
 	Passkey *string `pulumi:"passkey"`
 	// Enable search indexing for Webshare-exposed content.
@@ -102,6 +126,12 @@ type WebshareConfigArgs struct {
 	Bindips pulumi.StringArrayInput
 	// List of AD/LDAP group names whose members are granted access to Webshare.
 	Groups pulumi.StringArrayInput
+	// Allow the AI assistant to create new files and directories (it can never overwrite, delete or rename existing files). TrueNAS 28.0 and later only.
+	McpAllowWrite pulumi.BoolPtrInput
+	// Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access (truenas_webshare or a group in "groups"). TrueNAS 28.0 and later only.
+	McpAllowedGroups pulumi.StringArrayInput
+	// Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files. Requires mcp_allowed_groups. TrueNAS 28.0 and later only (null below; setting it there is an apply-time error).
+	McpEnabled pulumi.BoolPtrInput
 	// Passkey authentication mode: ENABLED, DISABLED, or REQUIRED.
 	Passkey pulumi.StringPtrInput
 	// Enable search indexing for Webshare-exposed content.
@@ -203,6 +233,21 @@ func (o WebshareConfigOutput) Bindips() pulumi.StringArrayOutput {
 // List of AD/LDAP group names whose members are granted access to Webshare.
 func (o WebshareConfigOutput) Groups() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *WebshareConfig) pulumi.StringArrayOutput { return v.Groups }).(pulumi.StringArrayOutput)
+}
+
+// Allow the AI assistant to create new files and directories (it can never overwrite, delete or rename existing files). TrueNAS 28.0 and later only.
+func (o WebshareConfigOutput) McpAllowWrite() pulumi.BoolOutput {
+	return o.ApplyT(func(v *WebshareConfig) pulumi.BoolOutput { return v.McpAllowWrite }).(pulumi.BoolOutput)
+}
+
+// Groups whose members may connect an AI assistant to Webshare. Each group must also grant Webshare access (truenas_webshare or a group in "groups"). TrueNAS 28.0 and later only.
+func (o WebshareConfigOutput) McpAllowedGroups() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *WebshareConfig) pulumi.StringArrayOutput { return v.McpAllowedGroups }).(pulumi.StringArrayOutput)
+}
+
+// Enable the Webshare Model Context Protocol (MCP) server, which lets users connect an AI assistant to their Webshare files. Requires mcp_allowed_groups. TrueNAS 28.0 and later only (null below; setting it there is an apply-time error).
+func (o WebshareConfigOutput) McpEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v *WebshareConfig) pulumi.BoolOutput { return v.McpEnabled }).(pulumi.BoolOutput)
 }
 
 // Passkey authentication mode: ENABLED, DISABLED, or REQUIRED.

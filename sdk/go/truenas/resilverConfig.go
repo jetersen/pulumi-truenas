@@ -14,7 +14,7 @@ import (
 type ResilverConfig struct {
 	pulumi.CustomResourceState
 
-	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00").
+	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00"; "8:00" is accepted and equals "08:00").
 	Begin pulumi.StringOutput `pulumi:"begin"`
 	// Whether the resilver schedule is enabled.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
@@ -54,7 +54,7 @@ func GetResilverConfig(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering ResilverConfig resources.
 type resilverConfigState struct {
-	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00").
+	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00"; "8:00" is accepted and equals "08:00").
 	Begin *string `pulumi:"begin"`
 	// Whether the resilver schedule is enabled.
 	Enabled *bool `pulumi:"enabled"`
@@ -65,7 +65,7 @@ type resilverConfigState struct {
 }
 
 type ResilverConfigState struct {
-	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00").
+	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00"; "8:00" is accepted and equals "08:00").
 	Begin pulumi.StringPtrInput
 	// Whether the resilver schedule is enabled.
 	Enabled pulumi.BoolPtrInput
@@ -86,7 +86,7 @@ func ResilverConfigExists(ctx *pulumi.Context,
 }
 
 type resilverConfigArgs struct {
-	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00").
+	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00"; "8:00" is accepted and equals "08:00").
 	Begin *string `pulumi:"begin"`
 	// Whether the resilver schedule is enabled.
 	Enabled *bool `pulumi:"enabled"`
@@ -98,7 +98,7 @@ type resilverConfigArgs struct {
 
 // The set of arguments for constructing a ResilverConfig resource.
 type ResilverConfigArgs struct {
-	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00").
+	// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00"; "8:00" is accepted and equals "08:00").
 	Begin pulumi.StringPtrInput
 	// Whether the resilver schedule is enabled.
 	Enabled pulumi.BoolPtrInput
@@ -195,7 +195,7 @@ func (o ResilverConfigOutput) ToResilverConfigOutputWithContext(ctx context.Cont
 	return o
 }
 
-// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00").
+// Time when the resilver operations window begins, 24-hour "HH:MM" format (e.g. "18:00"; "8:00" is accepted and equals "08:00").
 func (o ResilverConfigOutput) Begin() pulumi.StringOutput {
 	return o.ApplyT(func(v *ResilverConfig) pulumi.StringOutput { return v.Begin }).(pulumi.StringOutput)
 }

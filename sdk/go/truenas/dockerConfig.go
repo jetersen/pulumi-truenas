@@ -16,7 +16,7 @@ type DockerConfig struct {
 
 	// Network address pools Docker allocates per-container-network subnets from.
 	AddressPools DockerConfigAddressPoolArrayOutput `pulumi:"addressPools"`
-	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64").
+	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64"). Any IPv6 spelling is accepted; the server stores the compressed lower-case form (B-079).
 	CidrV6 pulumi.StringOutput `pulumi:"cidrV6"`
 	// Read-only: the ZFS dataset TrueNAS created under "pool" for Docker data storage, or null if Docker is unconfigured. Not settable via docker.update.
 	Dataset pulumi.StringOutput `pulumi:"dataset"`
@@ -62,7 +62,7 @@ func GetDockerConfig(ctx *pulumi.Context,
 type dockerConfigState struct {
 	// Network address pools Docker allocates per-container-network subnets from.
 	AddressPools []DockerConfigAddressPool `pulumi:"addressPools"`
-	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64").
+	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64"). Any IPv6 spelling is accepted; the server stores the compressed lower-case form (B-079).
 	CidrV6 *string `pulumi:"cidrV6"`
 	// Read-only: the ZFS dataset TrueNAS created under "pool" for Docker data storage, or null if Docker is unconfigured. Not settable via docker.update.
 	Dataset *string `pulumi:"dataset"`
@@ -79,7 +79,7 @@ type dockerConfigState struct {
 type DockerConfigState struct {
 	// Network address pools Docker allocates per-container-network subnets from.
 	AddressPools DockerConfigAddressPoolArrayInput
-	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64").
+	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64"). Any IPv6 spelling is accepted; the server stores the compressed lower-case form (B-079).
 	CidrV6 pulumi.StringPtrInput
 	// Read-only: the ZFS dataset TrueNAS created under "pool" for Docker data storage, or null if Docker is unconfigured. Not settable via docker.update.
 	Dataset pulumi.StringPtrInput
@@ -106,7 +106,7 @@ func DockerConfigExists(ctx *pulumi.Context,
 type dockerConfigArgs struct {
 	// Network address pools Docker allocates per-container-network subnets from.
 	AddressPools []DockerConfigAddressPool `pulumi:"addressPools"`
-	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64").
+	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64"). Any IPv6 spelling is accepted; the server stores the compressed lower-case form (B-079).
 	CidrV6 *string `pulumi:"cidrV6"`
 	// Whether TrueNAS periodically checks for and downloads updates to Docker images used by installed applications.
 	EnableImageUpdates *bool `pulumi:"enableImageUpdates"`
@@ -122,7 +122,7 @@ type dockerConfigArgs struct {
 type DockerConfigArgs struct {
 	// Network address pools Docker allocates per-container-network subnets from.
 	AddressPools DockerConfigAddressPoolArrayInput
-	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64").
+	// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64"). Any IPv6 spelling is accepted; the server stores the compressed lower-case form (B-079).
 	CidrV6 pulumi.StringPtrInput
 	// Whether TrueNAS periodically checks for and downloads updates to Docker images used by installed applications.
 	EnableImageUpdates pulumi.BoolPtrInput
@@ -226,7 +226,7 @@ func (o DockerConfigOutput) AddressPools() DockerConfigAddressPoolArrayOutput {
 	return o.ApplyT(func(v *DockerConfig) DockerConfigAddressPoolArrayOutput { return v.AddressPools }).(DockerConfigAddressPoolArrayOutput)
 }
 
-// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64").
+// IPv6 CIDR block for Docker container networking (e.g. "fdd0::/64"). Any IPv6 spelling is accepted; the server stores the compressed lower-case form (B-079).
 func (o DockerConfigOutput) CidrV6() pulumi.StringOutput {
 	return o.ApplyT(func(v *DockerConfig) pulumi.StringOutput { return v.CidrV6 }).(pulumi.StringOutput)
 }

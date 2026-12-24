@@ -43,12 +43,14 @@ type LookupDatasetResult struct {
 	EncryptionKey         string  `pulumi:"encryptionKey"`
 	EncryptionPassphrase  string  `pulumi:"encryptionPassphrase"`
 	Exec                  string  `pulumi:"exec"`
+	Guid                  string  `pulumi:"guid"`
 	Id                    string  `pulumi:"id"`
 	InheritEncryption     bool    `pulumi:"inheritEncryption"`
 	KeyFormat             string  `pulumi:"keyFormat"`
 	Locked                bool    `pulumi:"locked"`
 	Mountpoint            string  `pulumi:"mountpoint"`
 	Name                  string  `pulumi:"name"`
+	Origin                string  `pulumi:"origin"`
 	Pool                  string  `pulumi:"pool"`
 	Quota                 float64 `pulumi:"quota"`
 	Readonly              string  `pulumi:"readonly"`
@@ -154,6 +156,10 @@ func (o LookupDatasetResultOutput) Exec() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupDatasetResult) string { return v.Exec }).(pulumi.StringOutput)
 }
 
+func (o LookupDatasetResultOutput) Guid() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupDatasetResult) string { return v.Guid }).(pulumi.StringOutput)
+}
+
 func (o LookupDatasetResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupDatasetResult) string { return v.Id }).(pulumi.StringOutput)
 }
@@ -176,6 +182,10 @@ func (o LookupDatasetResultOutput) Mountpoint() pulumi.StringOutput {
 
 func (o LookupDatasetResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupDatasetResult) string { return v.Name }).(pulumi.StringOutput)
+}
+
+func (o LookupDatasetResultOutput) Origin() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupDatasetResult) string { return v.Origin }).(pulumi.StringOutput)
 }
 
 func (o LookupDatasetResultOutput) Pool() pulumi.StringOutput {

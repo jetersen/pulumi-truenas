@@ -17,8 +17,10 @@ type Dataset struct {
 
 	// ACL inheritance mode: PASSTHROUGH, RESTRICTED, or DISCARD. Null (unset) inherits from the parent.
 	Aclmode pulumi.StringOutput `pulumi:"aclmode"`
-	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive.
+	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Acltype pulumi.StringOutput `pulumi:"acltype"`
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the dataset or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse pulumi.BoolPtrOutput `pulumi:"allowRenameInUse"`
 	// Update access time on read: ON or OFF. Null inherits.
 	Atime pulumi.StringOutput `pulumi:"atime"`
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
@@ -51,31 +53,37 @@ type Dataset struct {
 	EncryptionPassphrase pulumi.StringPtrOutput `pulumi:"encryptionPassphrase"`
 	// Allow executing files: ON or OFF. Null inherits.
 	Exec pulumi.StringOutput `pulumi:"exec"`
+	// When true, destroying (or replacing) this dataset also deletes all of its child datasets, zvols and snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolOutput `pulumi:"forceDestroy"`
+	// ZFS guid of the dataset. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+	Guid pulumi.StringOutput `pulumi:"guid"`
 	// Whether this dataset inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the dataset's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption pulumi.BoolOutput `pulumi:"inheritEncryption"`
 	// Encryption key format: PASSPHRASE or HEX (null when not encrypted).
 	KeyFormat pulumi.StringOutput `pulumi:"keyFormat"`
 	// Whether the encrypted dataset is currently locked.
 	Locked pulumi.BoolOutput `pulumi:"locked"`
-	// Dataset mountpoint path.
+	// Dataset mountpoint path. Changes on a rename: resources that use it plan their own update on the next apply.
 	Mountpoint pulumi.StringOutput `pulumi:"mountpoint"`
-	// Full dataset path, e.g. tank/mydata.
+	// Full dataset path, e.g. tank/mydata. Changing it renames the dataset in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the dataset unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the dataset's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name pulumi.StringOutput `pulumi:"name"`
+	// Snapshot to clone this dataset from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the dataset is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the dataset (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a dataset that is not a clone.
+	Origin pulumi.StringOutput `pulumi:"origin"`
 	// Name of the pool containing this dataset.
 	Pool pulumi.StringOutput `pulumi:"pool"`
 	// Quota in bytes (0 = unlimited).
 	Quota pulumi.Float64Output `pulumi:"quota"`
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly pulumi.StringOutput `pulumi:"readonly"`
-	// Suggested block size for files, e.g. "128K" or "1M". Null (unset) inherits from the parent. Use the ZFS form (uppercase suffix) to avoid drift.
+	// Suggested block size for files: 512, 1K, 2K, 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, 4M, 8M or 16M. Case-insensitive. Null (unset) inherits from the parent.
 	Recordsize pulumi.StringOutput `pulumi:"recordsize"`
 	// Referenced quota in bytes (0 = unlimited).
 	Refquota pulumi.Float64Output `pulumi:"refquota"`
-	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits. For a thick VOLUME left unset, ZFS sets it and grows it with volsize.
 	Refreservation pulumi.Float64Output `pulumi:"refreservation"`
 	// Reserved space in bytes.
 	Reservation pulumi.Float64Output `pulumi:"reservation"`
-	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only.
+	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only: changing it recreates the dataset. After an import it is unknown to the provider, so setting it records the value without recreating the dataset.
 	ShareType pulumi.StringPtrOutput `pulumi:"shareType"`
 	// Visibility of the .zfs/snapshot directory: VISIBLE, HIDDEN, or DISABLED. Null inherits.
 	Snapdir pulumi.StringOutput `pulumi:"snapdir"`
@@ -83,7 +91,7 @@ type Dataset struct {
 	SpecialSmallBlockSize pulumi.IntOutput `pulumi:"specialSmallBlockSize"`
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. Null inherits.
 	Sync pulumi.StringOutput `pulumi:"sync"`
-	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive.
+	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Type pulumi.StringOutput `pulumi:"type"`
 	// Volume size in bytes. Required for type=VOLUME.
 	Volsize pulumi.Float64Output `pulumi:"volsize"`
@@ -137,8 +145,10 @@ func GetDataset(ctx *pulumi.Context,
 type datasetState struct {
 	// ACL inheritance mode: PASSTHROUGH, RESTRICTED, or DISCARD. Null (unset) inherits from the parent.
 	Aclmode *string `pulumi:"aclmode"`
-	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive.
+	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Acltype *string `pulumi:"acltype"`
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the dataset or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse *bool `pulumi:"allowRenameInUse"`
 	// Update access time on read: ON or OFF. Null inherits.
 	Atime *string `pulumi:"atime"`
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
@@ -167,31 +177,37 @@ type datasetState struct {
 	EncryptionPassphrase *string `pulumi:"encryptionPassphrase"`
 	// Allow executing files: ON or OFF. Null inherits.
 	Exec *string `pulumi:"exec"`
+	// When true, destroying (or replacing) this dataset also deletes all of its child datasets, zvols and snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy *bool `pulumi:"forceDestroy"`
+	// ZFS guid of the dataset. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+	Guid *string `pulumi:"guid"`
 	// Whether this dataset inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the dataset's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption *bool `pulumi:"inheritEncryption"`
 	// Encryption key format: PASSPHRASE or HEX (null when not encrypted).
 	KeyFormat *string `pulumi:"keyFormat"`
 	// Whether the encrypted dataset is currently locked.
 	Locked *bool `pulumi:"locked"`
-	// Dataset mountpoint path.
+	// Dataset mountpoint path. Changes on a rename: resources that use it plan their own update on the next apply.
 	Mountpoint *string `pulumi:"mountpoint"`
-	// Full dataset path, e.g. tank/mydata.
+	// Full dataset path, e.g. tank/mydata. Changing it renames the dataset in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the dataset unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the dataset's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name *string `pulumi:"name"`
+	// Snapshot to clone this dataset from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the dataset is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the dataset (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a dataset that is not a clone.
+	Origin *string `pulumi:"origin"`
 	// Name of the pool containing this dataset.
 	Pool *string `pulumi:"pool"`
 	// Quota in bytes (0 = unlimited).
 	Quota *float64 `pulumi:"quota"`
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly *string `pulumi:"readonly"`
-	// Suggested block size for files, e.g. "128K" or "1M". Null (unset) inherits from the parent. Use the ZFS form (uppercase suffix) to avoid drift.
+	// Suggested block size for files: 512, 1K, 2K, 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, 4M, 8M or 16M. Case-insensitive. Null (unset) inherits from the parent.
 	Recordsize *string `pulumi:"recordsize"`
 	// Referenced quota in bytes (0 = unlimited).
 	Refquota *float64 `pulumi:"refquota"`
-	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits. For a thick VOLUME left unset, ZFS sets it and grows it with volsize.
 	Refreservation *float64 `pulumi:"refreservation"`
 	// Reserved space in bytes.
 	Reservation *float64 `pulumi:"reservation"`
-	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only.
+	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only: changing it recreates the dataset. After an import it is unknown to the provider, so setting it records the value without recreating the dataset.
 	ShareType *string `pulumi:"shareType"`
 	// Visibility of the .zfs/snapshot directory: VISIBLE, HIDDEN, or DISABLED. Null inherits.
 	Snapdir *string `pulumi:"snapdir"`
@@ -199,7 +215,7 @@ type datasetState struct {
 	SpecialSmallBlockSize *int `pulumi:"specialSmallBlockSize"`
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. Null inherits.
 	Sync *string `pulumi:"sync"`
-	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive.
+	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Type *string `pulumi:"type"`
 	// Volume size in bytes. Required for type=VOLUME.
 	Volsize *float64 `pulumi:"volsize"`
@@ -210,8 +226,10 @@ type datasetState struct {
 type DatasetState struct {
 	// ACL inheritance mode: PASSTHROUGH, RESTRICTED, or DISCARD. Null (unset) inherits from the parent.
 	Aclmode pulumi.StringPtrInput
-	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive.
+	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Acltype pulumi.StringPtrInput
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the dataset or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse pulumi.BoolPtrInput
 	// Update access time on read: ON or OFF. Null inherits.
 	Atime pulumi.StringPtrInput
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
@@ -240,31 +258,37 @@ type DatasetState struct {
 	EncryptionPassphrase pulumi.StringPtrInput
 	// Allow executing files: ON or OFF. Null inherits.
 	Exec pulumi.StringPtrInput
+	// When true, destroying (or replacing) this dataset also deletes all of its child datasets, zvols and snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolPtrInput
+	// ZFS guid of the dataset. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+	Guid pulumi.StringPtrInput
 	// Whether this dataset inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the dataset's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption pulumi.BoolPtrInput
 	// Encryption key format: PASSPHRASE or HEX (null when not encrypted).
 	KeyFormat pulumi.StringPtrInput
 	// Whether the encrypted dataset is currently locked.
 	Locked pulumi.BoolPtrInput
-	// Dataset mountpoint path.
+	// Dataset mountpoint path. Changes on a rename: resources that use it plan their own update on the next apply.
 	Mountpoint pulumi.StringPtrInput
-	// Full dataset path, e.g. tank/mydata.
+	// Full dataset path, e.g. tank/mydata. Changing it renames the dataset in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the dataset unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the dataset's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name pulumi.StringPtrInput
+	// Snapshot to clone this dataset from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the dataset is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the dataset (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a dataset that is not a clone.
+	Origin pulumi.StringPtrInput
 	// Name of the pool containing this dataset.
 	Pool pulumi.StringPtrInput
 	// Quota in bytes (0 = unlimited).
 	Quota pulumi.Float64PtrInput
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly pulumi.StringPtrInput
-	// Suggested block size for files, e.g. "128K" or "1M". Null (unset) inherits from the parent. Use the ZFS form (uppercase suffix) to avoid drift.
+	// Suggested block size for files: 512, 1K, 2K, 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, 4M, 8M or 16M. Case-insensitive. Null (unset) inherits from the parent.
 	Recordsize pulumi.StringPtrInput
 	// Referenced quota in bytes (0 = unlimited).
 	Refquota pulumi.Float64PtrInput
-	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits. For a thick VOLUME left unset, ZFS sets it and grows it with volsize.
 	Refreservation pulumi.Float64PtrInput
 	// Reserved space in bytes.
 	Reservation pulumi.Float64PtrInput
-	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only.
+	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only: changing it recreates the dataset. After an import it is unknown to the provider, so setting it records the value without recreating the dataset.
 	ShareType pulumi.StringPtrInput
 	// Visibility of the .zfs/snapshot directory: VISIBLE, HIDDEN, or DISABLED. Null inherits.
 	Snapdir pulumi.StringPtrInput
@@ -272,7 +296,7 @@ type DatasetState struct {
 	SpecialSmallBlockSize pulumi.IntPtrInput
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. Null inherits.
 	Sync pulumi.StringPtrInput
-	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive.
+	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Type pulumi.StringPtrInput
 	// Volume size in bytes. Required for type=VOLUME.
 	Volsize pulumi.Float64PtrInput
@@ -293,8 +317,10 @@ func DatasetExists(ctx *pulumi.Context,
 type datasetArgs struct {
 	// ACL inheritance mode: PASSTHROUGH, RESTRICTED, or DISCARD. Null (unset) inherits from the parent.
 	Aclmode *string `pulumi:"aclmode"`
-	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive.
+	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Acltype *string `pulumi:"acltype"`
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the dataset or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse *bool `pulumi:"allowRenameInUse"`
 	// Update access time on read: ON or OFF. Null inherits.
 	Atime *string `pulumi:"atime"`
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
@@ -325,23 +351,27 @@ type datasetArgs struct {
 	EncryptionPassphrase *string `pulumi:"encryptionPassphrase"`
 	// Allow executing files: ON or OFF. Null inherits.
 	Exec *string `pulumi:"exec"`
+	// When true, destroying (or replacing) this dataset also deletes all of its child datasets, zvols and snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy *bool `pulumi:"forceDestroy"`
 	// Whether this dataset inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the dataset's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption *bool `pulumi:"inheritEncryption"`
-	// Full dataset path, e.g. tank/mydata.
+	// Full dataset path, e.g. tank/mydata. Changing it renames the dataset in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the dataset unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the dataset's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name string `pulumi:"name"`
+	// Snapshot to clone this dataset from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the dataset is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the dataset (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a dataset that is not a clone.
+	Origin *string `pulumi:"origin"`
 	// Quota in bytes (0 = unlimited).
 	Quota *float64 `pulumi:"quota"`
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly *string `pulumi:"readonly"`
-	// Suggested block size for files, e.g. "128K" or "1M". Null (unset) inherits from the parent. Use the ZFS form (uppercase suffix) to avoid drift.
+	// Suggested block size for files: 512, 1K, 2K, 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, 4M, 8M or 16M. Case-insensitive. Null (unset) inherits from the parent.
 	Recordsize *string `pulumi:"recordsize"`
 	// Referenced quota in bytes (0 = unlimited).
 	Refquota *float64 `pulumi:"refquota"`
-	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits. For a thick VOLUME left unset, ZFS sets it and grows it with volsize.
 	Refreservation *float64 `pulumi:"refreservation"`
 	// Reserved space in bytes.
 	Reservation *float64 `pulumi:"reservation"`
-	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only.
+	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only: changing it recreates the dataset. After an import it is unknown to the provider, so setting it records the value without recreating the dataset.
 	ShareType *string `pulumi:"shareType"`
 	// Visibility of the .zfs/snapshot directory: VISIBLE, HIDDEN, or DISABLED. Null inherits.
 	Snapdir *string `pulumi:"snapdir"`
@@ -349,7 +379,7 @@ type datasetArgs struct {
 	SpecialSmallBlockSize *int `pulumi:"specialSmallBlockSize"`
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. Null inherits.
 	Sync *string `pulumi:"sync"`
-	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive.
+	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Type *string `pulumi:"type"`
 	// Volume size in bytes. Required for type=VOLUME.
 	Volsize *float64 `pulumi:"volsize"`
@@ -359,8 +389,10 @@ type datasetArgs struct {
 type DatasetArgs struct {
 	// ACL inheritance mode: PASSTHROUGH, RESTRICTED, or DISCARD. Null (unset) inherits from the parent.
 	Aclmode pulumi.StringPtrInput
-	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive.
+	// ACL type: posix, nfsv4, off, or inherit. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Acltype pulumi.StringPtrInput
+	// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the dataset or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+	AllowRenameInUse pulumi.BoolPtrInput
 	// Update access time on read: ON or OFF. Null inherits.
 	Atime pulumi.StringPtrInput
 	// Checksum algorithm: ON, OFF, FLETCHER2, FLETCHER4, SHA256, SHA512, SKEIN, EDONR, or BLAKE3. Null inherits.
@@ -391,23 +423,27 @@ type DatasetArgs struct {
 	EncryptionPassphrase pulumi.StringPtrInput
 	// Allow executing files: ON or OFF. Null inherits.
 	Exec pulumi.StringPtrInput
+	// When true, destroying (or replacing) this dataset also deletes all of its child datasets, zvols and snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+	ForceDestroy pulumi.BoolPtrInput
 	// Whether this dataset inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the dataset's encryption root on read, so it reflects reality even when left unset.
 	InheritEncryption pulumi.BoolPtrInput
-	// Full dataset path, e.g. tank/mydata.
+	// Full dataset path, e.g. tank/mydata. Changing it renames the dataset in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the dataset unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the dataset's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 	Name pulumi.StringInput
+	// Snapshot to clone this dataset from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the dataset is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the dataset (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a dataset that is not a clone.
+	Origin pulumi.StringPtrInput
 	// Quota in bytes (0 = unlimited).
 	Quota pulumi.Float64PtrInput
 	// Mount read-only: ON or OFF. Null inherits.
 	Readonly pulumi.StringPtrInput
-	// Suggested block size for files, e.g. "128K" or "1M". Null (unset) inherits from the parent. Use the ZFS form (uppercase suffix) to avoid drift.
+	// Suggested block size for files: 512, 1K, 2K, 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, 4M, 8M or 16M. Case-insensitive. Null (unset) inherits from the parent.
 	Recordsize pulumi.StringPtrInput
 	// Referenced quota in bytes (0 = unlimited).
 	Refquota pulumi.Float64PtrInput
-	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits.
+	// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits. For a thick VOLUME left unset, ZFS sets it and grows it with volsize.
 	Refreservation pulumi.Float64PtrInput
 	// Reserved space in bytes.
 	Reservation pulumi.Float64PtrInput
-	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only.
+	// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only: changing it recreates the dataset. After an import it is unknown to the provider, so setting it records the value without recreating the dataset.
 	ShareType pulumi.StringPtrInput
 	// Visibility of the .zfs/snapshot directory: VISIBLE, HIDDEN, or DISABLED. Null inherits.
 	Snapdir pulumi.StringPtrInput
@@ -415,7 +451,7 @@ type DatasetArgs struct {
 	SpecialSmallBlockSize pulumi.IntPtrInput
 	// Sync write behaviour: STANDARD, ALWAYS, or DISABLED. Null inherits.
 	Sync pulumi.StringPtrInput
-	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive.
+	// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 	Type pulumi.StringPtrInput
 	// Volume size in bytes. Required for type=VOLUME.
 	Volsize pulumi.Float64PtrInput
@@ -513,9 +549,14 @@ func (o DatasetOutput) Aclmode() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Aclmode }).(pulumi.StringOutput)
 }
 
-// ACL type: posix, nfsv4, off, or inherit. Case-insensitive.
+// ACL type: posix, nfsv4, off, or inherit. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 func (o DatasetOutput) Acltype() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Acltype }).(pulumi.StringOutput)
+}
+
+// When true, a rename proceeds even though SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot/replication/rsync/cloud sync tasks or VM disks still reference the dataset or its descendants. Default false: such a rename fails and lists them. TrueNAS does not re-point any of them; Terraform-managed references plan their own update on the next apply, anything else must be fixed by hand.
+func (o DatasetOutput) AllowRenameInUse() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Dataset) pulumi.BoolPtrOutput { return v.AllowRenameInUse }).(pulumi.BoolPtrOutput)
 }
 
 // Update access time on read: ON or OFF. Null inherits.
@@ -589,6 +630,16 @@ func (o DatasetOutput) Exec() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Exec }).(pulumi.StringOutput)
 }
 
+// When true, destroying (or replacing) this dataset also deletes all of its child datasets, zvols and snapshots. Default false: the delete is non-recursive, and while any of those exist it fails and lists them. Changing it updates state only. It takes effect only once applied, so set it and apply before the destroy or replacement that needs it. Import sets it to false.
+func (o DatasetOutput) ForceDestroy() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Dataset) pulumi.BoolOutput { return v.ForceDestroy }).(pulumi.BoolOutput)
+}
+
+// ZFS guid of the dataset. Stable across renames; it is the resource identity (import { identity = { guid = ... } }) and also accepted as the import id.
+func (o DatasetOutput) Guid() pulumi.StringOutput {
+	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Guid }).(pulumi.StringOutput)
+}
+
 // Whether this dataset inherits its encryption from the parent dataset rather than owning its own key. Create-only. Computed: reconciled from the dataset's encryption root on read, so it reflects reality even when left unset.
 func (o DatasetOutput) InheritEncryption() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.BoolOutput { return v.InheritEncryption }).(pulumi.BoolOutput)
@@ -604,14 +655,19 @@ func (o DatasetOutput) Locked() pulumi.BoolOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.BoolOutput { return v.Locked }).(pulumi.BoolOutput)
 }
 
-// Dataset mountpoint path.
+// Dataset mountpoint path. Changes on a rename: resources that use it plan their own update on the next apply.
 func (o DatasetOutput) Mountpoint() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Mountpoint }).(pulumi.StringOutput)
 }
 
-// Full dataset path, e.g. tank/mydata.
+// Full dataset path, e.g. tank/mydata. Changing it renames the dataset in place (pool.dataset.rename): data, child datasets and snapshots move with it and the ZFS guid is unchanged. WARNING: TrueNAS performs no safety checks on a rename. SMB/NFS shares, iSCSI extents, NVMe-oF namespaces, snapshot, replication, rsync and cloud sync tasks and VM disks that point at the old path are NOT updated and break until re-pointed; a zvol under a live iSCSI extent or NVMe-oF namespace goes offline for its initiators. The provider refuses the rename while any of those reference the dataset unless<span pulumi-lang-nodejs=" allowRenameInUse " pulumi-lang-dotnet=" AllowRenameInUse " pulumi-lang-go=" allowRenameInUse " pulumi-lang-python=" allow_rename_in_use " pulumi-lang-yaml=" allowRenameInUse " pulumi-lang-java=" allowRenameInUse " pulumi-lang-hcl=" allow_rename_in_use "> allowRenameInUse </span>= true. Other Terraform resources that reference the dataset's name or mountpoint plan their own update (or replacement) in the same apply, so there is a window with a broken path. The pool component cannot change.
 func (o DatasetOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
+}
+
+// Snapshot to clone this dataset from, as "pool/dataset@snapshot" (for example truenas_snapshot.golden.id). When set, the dataset is created with pool.snapshot.clone and starts as a writable copy of the snapshot that shares its blocks until it diverges; the configured properties are then applied with an update. Create-only: a different origin is a different disk, so changing it replaces the dataset (the destroy half needs<span pulumi-lang-nodejs=" forceDestroy " pulumi-lang-dotnet=" ForceDestroy " pulumi-lang-go=" forceDestroy " pulumi-lang-python=" force_destroy " pulumi-lang-yaml=" forceDestroy " pulumi-lang-java=" forceDestroy " pulumi-lang-hcl=" force_destroy "> forceDestroy </span>= true). ZFS cannot destroy a snapshot while clones of it exist, so reference the<span pulumi-lang-nodejs=" truenas.Snapshot " pulumi-lang-dotnet=" truenas.Snapshot " pulumi-lang-go=" Snapshot " pulumi-lang-python=" Snapshot " pulumi-lang-yaml=" truenas.Snapshot " pulumi-lang-java=" truenas.Snapshot " pulumi-lang-hcl=" truenas_snapshot "> truenas.Snapshot </span>here and Terraform destroys the clones first. Cannot be combined with the encryption inputs (a clone inherits the origin's encryption). Read back from the ZFS origin property, so an imported clone round-trips; null for a dataset that is not a clone.
+func (o DatasetOutput) Origin() pulumi.StringOutput {
+	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Origin }).(pulumi.StringOutput)
 }
 
 // Name of the pool containing this dataset.
@@ -629,7 +685,7 @@ func (o DatasetOutput) Readonly() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Readonly }).(pulumi.StringOutput)
 }
 
-// Suggested block size for files, e.g. "128K" or "1M". Null (unset) inherits from the parent. Use the ZFS form (uppercase suffix) to avoid drift.
+// Suggested block size for files: 512, 1K, 2K, 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, 4M, 8M or 16M. Case-insensitive. Null (unset) inherits from the parent.
 func (o DatasetOutput) Recordsize() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Recordsize }).(pulumi.StringOutput)
 }
@@ -639,7 +695,7 @@ func (o DatasetOutput) Refquota() pulumi.Float64Output {
 	return o.ApplyT(func(v *Dataset) pulumi.Float64Output { return v.Refquota }).(pulumi.Float64Output)
 }
 
-// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits.
+// Referenced reservation in bytes (space guaranteed to this dataset, excluding descendants/snapshots). Null (unset) inherits. For a thick VOLUME left unset, ZFS sets it and grows it with volsize.
 func (o DatasetOutput) Refreservation() pulumi.Float64Output {
 	return o.ApplyT(func(v *Dataset) pulumi.Float64Output { return v.Refreservation }).(pulumi.Float64Output)
 }
@@ -649,7 +705,7 @@ func (o DatasetOutput) Reservation() pulumi.Float64Output {
 	return o.ApplyT(func(v *Dataset) pulumi.Float64Output { return v.Reservation }).(pulumi.Float64Output)
 }
 
-// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only.
+// Optimised share-type preset applied at creation: GENERIC, SMB, MULTIPROTOCOL, NFS, or APPS (write-only, not returned by the API). Create-only: changing it recreates the dataset. After an import it is unknown to the provider, so setting it records the value without recreating the dataset.
 func (o DatasetOutput) ShareType() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringPtrOutput { return v.ShareType }).(pulumi.StringPtrOutput)
 }
@@ -669,7 +725,7 @@ func (o DatasetOutput) Sync() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Sync }).(pulumi.StringOutput)
 }
 
-// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive.
+// Dataset type: FILESYSTEM (default) or VOLUME. Case-insensitive. Changing it (other than its letter case) recreates the dataset.
 func (o DatasetOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v *Dataset) pulumi.StringOutput { return v.Type }).(pulumi.StringOutput)
 }

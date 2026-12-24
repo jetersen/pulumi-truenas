@@ -23,11 +23,14 @@ func LookupWebshareConfig(ctx *pulumi.Context, opts ...pulumi.InvokeOption) (*Lo
 
 // A collection of values returned by getWebshareConfig.
 type LookupWebshareConfigResult struct {
-	Bindips []string `pulumi:"bindips"`
-	Groups  []string `pulumi:"groups"`
-	Id      string   `pulumi:"id"`
-	Passkey string   `pulumi:"passkey"`
-	Search  bool     `pulumi:"search"`
+	Bindips          []string `pulumi:"bindips"`
+	Groups           []string `pulumi:"groups"`
+	Id               string   `pulumi:"id"`
+	McpAllowWrite    bool     `pulumi:"mcpAllowWrite"`
+	McpAllowedGroups []string `pulumi:"mcpAllowedGroups"`
+	McpEnabled       bool     `pulumi:"mcpEnabled"`
+	Passkey          string   `pulumi:"passkey"`
+	Search           bool     `pulumi:"search"`
 }
 
 func LookupWebshareConfigOutput(ctx *pulumi.Context, opts ...pulumi.InvokeOption) LookupWebshareConfigResultOutput {
@@ -60,6 +63,18 @@ func (o LookupWebshareConfigResultOutput) Groups() pulumi.StringArrayOutput {
 
 func (o LookupWebshareConfigResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupWebshareConfigResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+func (o LookupWebshareConfigResultOutput) McpAllowWrite() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupWebshareConfigResult) bool { return v.McpAllowWrite }).(pulumi.BoolOutput)
+}
+
+func (o LookupWebshareConfigResultOutput) McpAllowedGroups() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v LookupWebshareConfigResult) []string { return v.McpAllowedGroups }).(pulumi.StringArrayOutput)
+}
+
+func (o LookupWebshareConfigResultOutput) McpEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupWebshareConfigResult) bool { return v.McpEnabled }).(pulumi.BoolOutput)
 }
 
 func (o LookupWebshareConfigResultOutput) Passkey() pulumi.StringOutput {

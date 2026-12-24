@@ -19,7 +19,10 @@ type NtpServer struct {
 	Address pulumi.StringOutput `pulumi:"address"`
 	// Send a burst of packets when the server is reachable, improving initial synchronization.
 	Burst pulumi.BoolOutput `pulumi:"burst"`
-	// Bypass validation that checks whether the server is reachable. Write-only: not stored, not read back.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Bypass validation that checks whether the server is reachable. A per-apply directive: write-only (never stored in state, so an imported server plans no change for it). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	Force pulumi.BoolPtrOutput `pulumi:"force"`
 	// Send a burst of packets when the server is unreachable, speeding up initial synchronization.
 	Iburst pulumi.BoolOutput `pulumi:"iburst"`
@@ -41,6 +44,13 @@ func NewNtpServer(ctx *pulumi.Context,
 	if args.Address == nil {
 		return nil, errors.New("invalid value for required argument 'Address'")
 	}
+	if args.Force != nil {
+		args.Force = pulumi.ToSecret(args.Force).(pulumi.BoolPtrInput)
+	}
+	secrets := pulumi.AdditionalSecretOutputs([]string{
+		"force",
+	})
+	opts = append(opts, secrets)
 	opts = internal.PkgResourceDefaultOpts(opts)
 	var resource NtpServer
 	err := ctx.RegisterResource("truenas:index/ntpServer:NtpServer", name, args, &resource, opts...)
@@ -68,7 +78,8 @@ type ntpServerState struct {
 	Address *string `pulumi:"address"`
 	// Send a burst of packets when the server is reachable, improving initial synchronization.
 	Burst *bool `pulumi:"burst"`
-	// Bypass validation that checks whether the server is reachable. Write-only: not stored, not read back.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Bypass validation that checks whether the server is reachable. A per-apply directive: write-only (never stored in state, so an imported server plans no change for it). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	Force *bool `pulumi:"force"`
 	// Send a burst of packets when the server is unreachable, speeding up initial synchronization.
 	Iburst *bool `pulumi:"iburst"`
@@ -85,7 +96,8 @@ type NtpServerState struct {
 	Address pulumi.StringPtrInput
 	// Send a burst of packets when the server is reachable, improving initial synchronization.
 	Burst pulumi.BoolPtrInput
-	// Bypass validation that checks whether the server is reachable. Write-only: not stored, not read back.
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Bypass validation that checks whether the server is reachable. A per-apply directive: write-only (never stored in state, so an imported server plans no change for it). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	Force pulumi.BoolPtrInput
 	// Send a burst of packets when the server is unreachable, speeding up initial synchronization.
 	Iburst pulumi.BoolPtrInput
@@ -112,7 +124,10 @@ type ntpServerArgs struct {
 	Address string `pulumi:"address"`
 	// Send a burst of packets when the server is reachable, improving initial synchronization.
 	Burst *bool `pulumi:"burst"`
-	// Bypass validation that checks whether the server is reachable. Write-only: not stored, not read back.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Bypass validation that checks whether the server is reachable. A per-apply directive: write-only (never stored in state, so an imported server plans no change for it). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	Force *bool `pulumi:"force"`
 	// Send a burst of packets when the server is unreachable, speeding up initial synchronization.
 	Iburst *bool `pulumi:"iburst"`
@@ -130,7 +145,10 @@ type NtpServerArgs struct {
 	Address pulumi.StringInput
 	// Send a burst of packets when the server is reachable, improving initial synchronization.
 	Burst pulumi.BoolPtrInput
-	// Bypass validation that checks whether the server is reachable. Write-only: not stored, not read back.
+	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+	//
+	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+	// Bypass validation that checks whether the server is reachable. A per-apply directive: write-only (never stored in state, so an imported server plans no change for it). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 	Force pulumi.BoolPtrInput
 	// Send a burst of packets when the server is unreachable, speeding up initial synchronization.
 	Iburst pulumi.BoolPtrInput
@@ -239,7 +257,10 @@ func (o NtpServerOutput) Burst() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NtpServer) pulumi.BoolOutput { return v.Burst }).(pulumi.BoolOutput)
 }
 
-// Bypass validation that checks whether the server is reachable. Write-only: not stored, not read back.
+// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
+//
+// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
+// Bypass validation that checks whether the server is reachable. A per-apply directive: write-only (never stored in state, so an imported server plans no change for it). Sent on every create and update where it is set. Requires Terraform >= 1.11.
 func (o NtpServerOutput) Force() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *NtpServer) pulumi.BoolPtrOutput { return v.Force }).(pulumi.BoolPtrOutput)
 }

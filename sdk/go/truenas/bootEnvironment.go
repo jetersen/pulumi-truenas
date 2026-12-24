@@ -25,7 +25,7 @@ type BootEnvironment struct {
 	Keep pulumi.BoolOutput `pulumi:"keep"`
 	// Name of the new boot environment (clone target).
 	Name pulumi.StringOutput `pulumi:"name"`
-	// Name of the existing boot environment to clone from.
+	// Name of the existing boot environment to clone from. Create-time only: the API never returns it, so it reads back null after import and the configured value is then recorded in place; any later change replaces the boot environment.
 	Source pulumi.StringOutput `pulumi:"source"`
 	// Space used by this boot environment, in bytes.
 	UsedBytes pulumi.IntOutput `pulumi:"usedBytes"`
@@ -77,7 +77,7 @@ type bootEnvironmentState struct {
 	Keep *bool `pulumi:"keep"`
 	// Name of the new boot environment (clone target).
 	Name *string `pulumi:"name"`
-	// Name of the existing boot environment to clone from.
+	// Name of the existing boot environment to clone from. Create-time only: the API never returns it, so it reads back null after import and the configured value is then recorded in place; any later change replaces the boot environment.
 	Source *string `pulumi:"source"`
 	// Space used by this boot environment, in bytes.
 	UsedBytes *int `pulumi:"usedBytes"`
@@ -94,7 +94,7 @@ type BootEnvironmentState struct {
 	Keep pulumi.BoolPtrInput
 	// Name of the new boot environment (clone target).
 	Name pulumi.StringPtrInput
-	// Name of the existing boot environment to clone from.
+	// Name of the existing boot environment to clone from. Create-time only: the API never returns it, so it reads back null after import and the configured value is then recorded in place; any later change replaces the boot environment.
 	Source pulumi.StringPtrInput
 	// Space used by this boot environment, in bytes.
 	UsedBytes pulumi.IntPtrInput
@@ -117,7 +117,7 @@ type bootEnvironmentArgs struct {
 	Keep *bool `pulumi:"keep"`
 	// Name of the new boot environment (clone target).
 	Name string `pulumi:"name"`
-	// Name of the existing boot environment to clone from.
+	// Name of the existing boot environment to clone from. Create-time only: the API never returns it, so it reads back null after import and the configured value is then recorded in place; any later change replaces the boot environment.
 	Source string `pulumi:"source"`
 }
 
@@ -129,7 +129,7 @@ type BootEnvironmentArgs struct {
 	Keep pulumi.BoolPtrInput
 	// Name of the new boot environment (clone target).
 	Name pulumi.StringInput
-	// Name of the existing boot environment to clone from.
+	// Name of the existing boot environment to clone from. Create-time only: the API never returns it, so it reads back null after import and the configured value is then recorded in place; any later change replaces the boot environment.
 	Source pulumi.StringInput
 }
 
@@ -245,7 +245,7 @@ func (o BootEnvironmentOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *BootEnvironment) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
 
-// Name of the existing boot environment to clone from.
+// Name of the existing boot environment to clone from. Create-time only: the API never returns it, so it reads back null after import and the configured value is then recorded in place; any later change replaces the boot environment.
 func (o BootEnvironmentOutput) Source() pulumi.StringOutput {
 	return o.ApplyT(func(v *BootEnvironment) pulumi.StringOutput { return v.Source }).(pulumi.StringOutput)
 }

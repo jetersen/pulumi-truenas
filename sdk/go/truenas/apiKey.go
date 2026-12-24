@@ -17,8 +17,8 @@ type ApiKey struct {
 
 	// RFC3339 UTC timestamp of when the API key was created.
 	CreatedAt pulumi.StringOutput `pulumi:"createdAt"`
-	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires. The provider always reads this back as a UTC, 'Z'-suffixed RFC3339 string, so configure it that way to avoid a permanent diff against a differently-formatted (but equivalent) input.
-	ExpiresAt pulumi.StringOutput `pulumi:"expiresAt"`
+	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires, and removing the attribute from configuration makes an expiring key non-expiring again. Any offset or fractional-second spelling of the same instant (to the second) matches the server's UTC read-back.
+	ExpiresAt pulumi.StringPtrOutput `pulumi:"expiresAt"`
 	// The plaintext API key value. TrueNAS returns this only once, at creation time; it is stored in state from that response and is never re-read from the API afterward (reads and updates always carry the existing state value forward unchanged). Not verifiable on import — see the resource's import documentation.
 	Key pulumi.StringOutput `pulumi:"key"`
 	// Whether this API key is for local system use only.
@@ -73,7 +73,7 @@ func GetApiKey(ctx *pulumi.Context,
 type apiKeyState struct {
 	// RFC3339 UTC timestamp of when the API key was created.
 	CreatedAt *string `pulumi:"createdAt"`
-	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires. The provider always reads this back as a UTC, 'Z'-suffixed RFC3339 string, so configure it that way to avoid a permanent diff against a differently-formatted (but equivalent) input.
+	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires, and removing the attribute from configuration makes an expiring key non-expiring again. Any offset or fractional-second spelling of the same instant (to the second) matches the server's UTC read-back.
 	ExpiresAt *string `pulumi:"expiresAt"`
 	// The plaintext API key value. TrueNAS returns this only once, at creation time; it is stored in state from that response and is never re-read from the API afterward (reads and updates always carry the existing state value forward unchanged). Not verifiable on import — see the resource's import documentation.
 	Key *string `pulumi:"key"`
@@ -90,7 +90,7 @@ type apiKeyState struct {
 type ApiKeyState struct {
 	// RFC3339 UTC timestamp of when the API key was created.
 	CreatedAt pulumi.StringPtrInput
-	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires. The provider always reads this back as a UTC, 'Z'-suffixed RFC3339 string, so configure it that way to avoid a permanent diff against a differently-formatted (but equivalent) input.
+	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires, and removing the attribute from configuration makes an expiring key non-expiring again. Any offset or fractional-second spelling of the same instant (to the second) matches the server's UTC read-back.
 	ExpiresAt pulumi.StringPtrInput
 	// The plaintext API key value. TrueNAS returns this only once, at creation time; it is stored in state from that response and is never re-read from the API afterward (reads and updates always carry the existing state value forward unchanged). Not verifiable on import — see the resource's import documentation.
 	Key pulumi.StringPtrInput
@@ -115,7 +115,7 @@ func ApiKeyExists(ctx *pulumi.Context,
 }
 
 type apiKeyArgs struct {
-	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires. The provider always reads this back as a UTC, 'Z'-suffixed RFC3339 string, so configure it that way to avoid a permanent diff against a differently-formatted (but equivalent) input.
+	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires, and removing the attribute from configuration makes an expiring key non-expiring again. Any offset or fractional-second spelling of the same instant (to the second) matches the server's UTC read-back.
 	ExpiresAt *string `pulumi:"expiresAt"`
 	// Human-readable name for the API key.
 	Name string `pulumi:"name"`
@@ -125,7 +125,7 @@ type apiKeyArgs struct {
 
 // The set of arguments for constructing a ApiKey resource.
 type ApiKeyArgs struct {
-	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires. The provider always reads this back as a UTC, 'Z'-suffixed RFC3339 string, so configure it that way to avoid a permanent diff against a differently-formatted (but equivalent) input.
+	// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires, and removing the attribute from configuration makes an expiring key non-expiring again. Any offset or fractional-second spelling of the same instant (to the second) matches the server's UTC read-back.
 	ExpiresAt pulumi.StringPtrInput
 	// Human-readable name for the API key.
 	Name pulumi.StringInput
@@ -225,9 +225,9 @@ func (o ApiKeyOutput) CreatedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v *ApiKey) pulumi.StringOutput { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
-// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires. The provider always reads this back as a UTC, 'Z'-suffixed RFC3339 string, so configure it that way to avoid a permanent diff against a differently-formatted (but equivalent) input.
-func (o ApiKeyOutput) ExpiresAt() pulumi.StringOutput {
-	return o.ApplyT(func(v *ApiKey) pulumi.StringOutput { return v.ExpiresAt }).(pulumi.StringOutput)
+// RFC3339 timestamp after which the key expires (e.g. "2030-01-01T00:00:00Z"); null/unset means the key never expires, and removing the attribute from configuration makes an expiring key non-expiring again. Any offset or fractional-second spelling of the same instant (to the second) matches the server's UTC read-back.
+func (o ApiKeyOutput) ExpiresAt() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ApiKey) pulumi.StringPtrOutput { return v.ExpiresAt }).(pulumi.StringPtrOutput)
 }
 
 // The plaintext API key value. TrueNAS returns this only once, at creation time; it is stored in state from that response and is never re-read from the API afterward (reads and updates always carry the existing state value forward unchanged). Not verifiable on import — see the resource's import documentation.

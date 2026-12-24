@@ -28,28 +28,29 @@ type LookupCloudsyncTaskArgs struct {
 
 // A collection of values returned by getCloudsyncTask.
 type LookupCloudsyncTaskResult struct {
-	Attributes         string                    `pulumi:"attributes"`
-	Bwlimits           []GetCloudsyncTaskBwlimit `pulumi:"bwlimits"`
-	CreateEmptySrcDirs bool                      `pulumi:"createEmptySrcDirs"`
-	Credentials        int                       `pulumi:"credentials"`
-	Description        string                    `pulumi:"description"`
-	Direction          string                    `pulumi:"direction"`
-	Enabled            bool                      `pulumi:"enabled"`
-	Encryption         bool                      `pulumi:"encryption"`
-	EncryptionPassword string                    `pulumi:"encryptionPassword"`
-	EncryptionSalt     string                    `pulumi:"encryptionSalt"`
-	Excludes           []string                  `pulumi:"excludes"`
-	FilenameEncryption bool                      `pulumi:"filenameEncryption"`
-	FollowSymlinks     bool                      `pulumi:"followSymlinks"`
-	Id                 int                       `pulumi:"id"`
-	Includes           []string                  `pulumi:"includes"`
-	Path               string                    `pulumi:"path"`
-	PostScript         string                    `pulumi:"postScript"`
-	PreScript          string                    `pulumi:"preScript"`
-	Schedule           GetCloudsyncTaskSchedule  `pulumi:"schedule"`
-	Snapshot           bool                      `pulumi:"snapshot"`
-	TransferMode       string                    `pulumi:"transferMode"`
-	Transfers          int                       `pulumi:"transfers"`
+	Attributes          string                    `pulumi:"attributes"`
+	Bwlimits            []GetCloudsyncTaskBwlimit `pulumi:"bwlimits"`
+	CreateEmptySrcDirs  bool                      `pulumi:"createEmptySrcDirs"`
+	Credentials         int                       `pulumi:"credentials"`
+	Description         string                    `pulumi:"description"`
+	Direction           string                    `pulumi:"direction"`
+	Enabled             bool                      `pulumi:"enabled"`
+	Encryption          bool                      `pulumi:"encryption"`
+	EncryptionPassword  string                    `pulumi:"encryptionPassword"`
+	EncryptionSalt      string                    `pulumi:"encryptionSalt"`
+	EncryptionWoVersion int                       `pulumi:"encryptionWoVersion"`
+	Excludes            []string                  `pulumi:"excludes"`
+	FilenameEncryption  bool                      `pulumi:"filenameEncryption"`
+	FollowSymlinks      bool                      `pulumi:"followSymlinks"`
+	Id                  int                       `pulumi:"id"`
+	Includes            []string                  `pulumi:"includes"`
+	Path                string                    `pulumi:"path"`
+	PostScript          string                    `pulumi:"postScript"`
+	PreScript           string                    `pulumi:"preScript"`
+	Schedule            GetCloudsyncTaskSchedule  `pulumi:"schedule"`
+	Snapshot            bool                      `pulumi:"snapshot"`
+	TransferMode        string                    `pulumi:"transferMode"`
+	Transfers           int                       `pulumi:"transfers"`
 }
 
 func LookupCloudsyncTaskOutput(ctx *pulumi.Context, args LookupCloudsyncTaskOutputArgs, opts ...pulumi.InvokeOption) LookupCloudsyncTaskResultOutput {
@@ -119,6 +120,10 @@ func (o LookupCloudsyncTaskResultOutput) EncryptionPassword() pulumi.StringOutpu
 
 func (o LookupCloudsyncTaskResultOutput) EncryptionSalt() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupCloudsyncTaskResult) string { return v.EncryptionSalt }).(pulumi.StringOutput)
+}
+
+func (o LookupCloudsyncTaskResultOutput) EncryptionWoVersion() pulumi.IntOutput {
+	return o.ApplyT(func(v LookupCloudsyncTaskResult) int { return v.EncryptionWoVersion }).(pulumi.IntOutput)
 }
 
 func (o LookupCloudsyncTaskResultOutput) Excludes() pulumi.StringArrayOutput {

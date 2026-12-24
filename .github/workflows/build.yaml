@@ -18,6 +18,8 @@ concurrency:
 jobs:
   build:
     if: inputs.publish-release == ''
+    outputs:
+      patch: ${{ steps.patch.outputs.artifact-id }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,7 +45,31 @@ jobs:
       - name: Generate, build, and test
         run: |
           make provider sdk test VERSION=0.1.0 SDK_LANGUAGES=go
-          git diff --exit-code -- provider/cmd/pulumi-resource-truenas sdk/go
+      - name: Check committed schema and Go SDK (including new files)
+        id: generated
+        run: |
+          git add -A -- provider/cmd/pulumi-resource-truenas/{schema,bridge-metadata}.json sdk/{go,go.mod,go.sum}
+          git diff --cached --binary > "$RUNNER_TEMP/generated.patch"
+          if [[ -s "$RUNNER_TEMP/generated.patch" ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            echo '::error::Regenerate with make sdk SDK_LANGUAGES=go'
+            exit 1
+          fi
+      - name: Save generated changes for Renovate
+        id: patch
+        if: >-
+          failure() && steps.generated.outputs.changed == 'true' &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login == 'renovate[bot]' &&
+          startsWith(github.head_ref, 'renovate/')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: generated-patch
+          path: ${{ runner.temp }}/generated.patch
+          retention-days: 1
+      - name: Generate release SDKs
+        run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             make provider sdk tools-yaml
           fi
@@ -69,6 +95,38 @@ jobs:
           name: cli-tools
           path: cli-tools.tar.gz
           retention-days: 1
+  regenerate:
+    needs: build
+    if: >-
+      failure() && needs.build.outputs.patch != '' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'renovate[bot]' &&
+      startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Never run the generator or PR scripts with a write token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: generated-patch
+          path: ${{ runner.temp }}
+      - name: Commit only generated files to the original branch
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git apply --cached --include='provider/cmd/pulumi-resource-truenas/schema.json' \
+            --include='provider/cmd/pulumi-resource-truenas/bridge-metadata.json' \
+            --include='sdk/go/*' --include='sdk/go.mod' --include='sdk/go.sum' \
+            "$RUNNER_TEMP/generated.patch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: regenerate Pulumi schema and Go SDK'
+          git push origin "HEAD:refs/heads/$BRANCH"
   cli-test:
     name: CLI tests (${{ matrix.scenario }})
     needs: build

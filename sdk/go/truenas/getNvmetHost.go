@@ -28,11 +28,13 @@ type LookupNvmetHostArgs struct {
 
 // A collection of values returned by getNvmetHost.
 type LookupNvmetHostResult struct {
-	Description   string `pulumi:"description"`
-	DhchapDhgroup string `pulumi:"dhchapDhgroup"`
-	DhchapHash    string `pulumi:"dhchapHash"`
-	Hostnqn       string `pulumi:"hostnqn"`
-	Id            int    `pulumi:"id"`
+	Description      string `pulumi:"description"`
+	DhchapCtrlKeySet bool   `pulumi:"dhchapCtrlKeySet"`
+	DhchapDhgroup    string `pulumi:"dhchapDhgroup"`
+	DhchapHash       string `pulumi:"dhchapHash"`
+	DhchapKeySet     bool   `pulumi:"dhchapKeySet"`
+	Hostnqn          string `pulumi:"hostnqn"`
+	Id               int    `pulumi:"id"`
 }
 
 func LookupNvmetHostOutput(ctx *pulumi.Context, args LookupNvmetHostOutputArgs, opts ...pulumi.InvokeOption) LookupNvmetHostResultOutput {
@@ -68,12 +70,20 @@ func (o LookupNvmetHostResultOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupNvmetHostResult) string { return v.Description }).(pulumi.StringOutput)
 }
 
+func (o LookupNvmetHostResultOutput) DhchapCtrlKeySet() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupNvmetHostResult) bool { return v.DhchapCtrlKeySet }).(pulumi.BoolOutput)
+}
+
 func (o LookupNvmetHostResultOutput) DhchapDhgroup() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupNvmetHostResult) string { return v.DhchapDhgroup }).(pulumi.StringOutput)
 }
 
 func (o LookupNvmetHostResultOutput) DhchapHash() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupNvmetHostResult) string { return v.DhchapHash }).(pulumi.StringOutput)
+}
+
+func (o LookupNvmetHostResultOutput) DhchapKeySet() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupNvmetHostResult) bool { return v.DhchapKeySet }).(pulumi.BoolOutput)
 }
 
 func (o LookupNvmetHostResultOutput) Hostnqn() pulumi.StringOutput {

@@ -65,8 +65,8 @@ type SystemAdvanced struct {
 	SyslogAudit pulumi.BoolOutput `pulumi:"syslogAudit"`
 	// Minimum severity of messages sent to syslog: one of F_EMERG, F_ALERT, F_CRIT, F_ERR, F_WARNING, F_NOTICE, F_INFO.
 	Sysloglevel pulumi.StringOutput `pulumi:"sysloglevel"`
-	// Remote syslog servers messages are forwarded to.
-	Syslogservers pulumi.StringArrayOutput `pulumi:"syslogservers"`
+	// Remote syslog servers messages are forwarded to (at most two). Setting it replaces the whole list on TrueNAS; an empty list removes every remote server.
+	Syslogservers SystemAdvancedSyslogserverArrayOutput `pulumi:"syslogservers"`
 	// Whether a Python traceback is displayed on a middleware crash.
 	Traceback pulumi.BoolOutput `pulumi:"traceback"`
 	// Whether crash dumps and telemetry are automatically uploaded to TrueNAS.
@@ -160,8 +160,8 @@ type systemAdvancedState struct {
 	SyslogAudit *bool `pulumi:"syslogAudit"`
 	// Minimum severity of messages sent to syslog: one of F_EMERG, F_ALERT, F_CRIT, F_ERR, F_WARNING, F_NOTICE, F_INFO.
 	Sysloglevel *string `pulumi:"sysloglevel"`
-	// Remote syslog servers messages are forwarded to.
-	Syslogservers []string `pulumi:"syslogservers"`
+	// Remote syslog servers messages are forwarded to (at most two). Setting it replaces the whole list on TrueNAS; an empty list removes every remote server.
+	Syslogservers []SystemAdvancedSyslogserver `pulumi:"syslogservers"`
 	// Whether a Python traceback is displayed on a middleware crash.
 	Traceback *bool `pulumi:"traceback"`
 	// Whether crash dumps and telemetry are automatically uploaded to TrueNAS.
@@ -218,8 +218,8 @@ type SystemAdvancedState struct {
 	SyslogAudit pulumi.BoolPtrInput
 	// Minimum severity of messages sent to syslog: one of F_EMERG, F_ALERT, F_CRIT, F_ERR, F_WARNING, F_NOTICE, F_INFO.
 	Sysloglevel pulumi.StringPtrInput
-	// Remote syslog servers messages are forwarded to.
-	Syslogservers pulumi.StringArrayInput
+	// Remote syslog servers messages are forwarded to (at most two). Setting it replaces the whole list on TrueNAS; an empty list removes every remote server.
+	Syslogservers SystemAdvancedSyslogserverArrayInput
 	// Whether a Python traceback is displayed on a middleware crash.
 	Traceback pulumi.BoolPtrInput
 	// Whether crash dumps and telemetry are automatically uploaded to TrueNAS.
@@ -284,8 +284,8 @@ type systemAdvancedArgs struct {
 	SyslogAudit *bool `pulumi:"syslogAudit"`
 	// Minimum severity of messages sent to syslog: one of F_EMERG, F_ALERT, F_CRIT, F_ERR, F_WARNING, F_NOTICE, F_INFO.
 	Sysloglevel *string `pulumi:"sysloglevel"`
-	// Remote syslog servers messages are forwarded to.
-	Syslogservers []string `pulumi:"syslogservers"`
+	// Remote syslog servers messages are forwarded to (at most two). Setting it replaces the whole list on TrueNAS; an empty list removes every remote server.
+	Syslogservers []SystemAdvancedSyslogserver `pulumi:"syslogservers"`
 	// Whether a Python traceback is displayed on a middleware crash.
 	Traceback *bool `pulumi:"traceback"`
 	// Whether crash dumps and telemetry are automatically uploaded to TrueNAS.
@@ -341,8 +341,8 @@ type SystemAdvancedArgs struct {
 	SyslogAudit pulumi.BoolPtrInput
 	// Minimum severity of messages sent to syslog: one of F_EMERG, F_ALERT, F_CRIT, F_ERR, F_WARNING, F_NOTICE, F_INFO.
 	Sysloglevel pulumi.StringPtrInput
-	// Remote syslog servers messages are forwarded to.
-	Syslogservers pulumi.StringArrayInput
+	// Remote syslog servers messages are forwarded to (at most two). Setting it replaces the whole list on TrueNAS; an empty list removes every remote server.
+	Syslogservers SystemAdvancedSyslogserverArrayInput
 	// Whether a Python traceback is displayed on a middleware crash.
 	Traceback pulumi.BoolPtrInput
 	// Whether crash dumps and telemetry are automatically uploaded to TrueNAS.
@@ -559,9 +559,9 @@ func (o SystemAdvancedOutput) Sysloglevel() pulumi.StringOutput {
 	return o.ApplyT(func(v *SystemAdvanced) pulumi.StringOutput { return v.Sysloglevel }).(pulumi.StringOutput)
 }
 
-// Remote syslog servers messages are forwarded to.
-func (o SystemAdvancedOutput) Syslogservers() pulumi.StringArrayOutput {
-	return o.ApplyT(func(v *SystemAdvanced) pulumi.StringArrayOutput { return v.Syslogservers }).(pulumi.StringArrayOutput)
+// Remote syslog servers messages are forwarded to (at most two). Setting it replaces the whole list on TrueNAS; an empty list removes every remote server.
+func (o SystemAdvancedOutput) Syslogservers() SystemAdvancedSyslogserverArrayOutput {
+	return o.ApplyT(func(v *SystemAdvanced) SystemAdvancedSyslogserverArrayOutput { return v.Syslogservers }).(SystemAdvancedSyslogserverArrayOutput)
 }
 
 // Whether a Python traceback is displayed on a middleware crash.

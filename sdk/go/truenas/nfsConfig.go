@@ -16,7 +16,7 @@ type NfsConfig struct {
 
 	// Whether NFS client mount requests from unprivileged (non-root) ports are allowed.
 	AllowNonroot pulumi.BoolOutput `pulumi:"allowNonroot"`
-	// IP addresses to bind the NFS service to. Empty list binds to all addresses.
+	// IP addresses to bind the NFS service to. Order is not significant. Empty list binds to all addresses.
 	Bindips pulumi.StringArrayOutput `pulumi:"bindips"`
 	// Whether the system keytab currently has an NFS service principal name. Server-computed; never sent to nfs.update.
 	KeytabHasNfsSpn pulumi.BoolOutput `pulumi:"keytabHasNfsSpn"`
@@ -26,7 +26,7 @@ type NfsConfig struct {
 	MountdLog pulumi.BoolOutput `pulumi:"mountdLog"`
 	// TCP/UDP port used by mountd. A value of 0 restores the default (dynamic) port.
 	MountdPort pulumi.IntOutput `pulumi:"mountdPort"`
-	// NFS protocol versions to serve. One or more of NFSV3, NFSV4.
+	// NFS protocol versions to serve. One or more of NFSV3, NFSV4. Order is not significant.
 	Protocols pulumi.StringArrayOutput `pulumi:"protocols"`
 	// Whether NFS over RDMA is enabled.
 	Rdma pulumi.BoolOutput `pulumi:"rdma"`
@@ -34,7 +34,7 @@ type NfsConfig struct {
 	RpclockdPort pulumi.IntOutput `pulumi:"rpclockdPort"`
 	// TCP/UDP port used by rpc.statd. A value of 0 restores the default (dynamic) port.
 	RpcstatdPort pulumi.IntOutput `pulumi:"rpcstatdPort"`
-	// Number of NFS server threads. A value of 0 restores automatic thread management.
+	// Number of NFS server threads. 0 means automatic thread management (TrueNAS picks the count from the CPU count;<span pulumi-lang-nodejs=" managedNfsd " pulumi-lang-dotnet=" ManagedNfsd " pulumi-lang-go=" managedNfsd " pulumi-lang-python=" managed_nfsd " pulumi-lang-yaml=" managedNfsd " pulumi-lang-java=" managedNfsd " pulumi-lang-hcl=" managed_nfsd "> managedNfsd </span>is then true), and reads back as 0. The<span pulumi-lang-nodejs=" truenas.NfsConfig " pulumi-lang-dotnet=" truenas.NfsConfig " pulumi-lang-go=" NfsConfig " pulumi-lang-python=" NfsConfig " pulumi-lang-yaml=" truenas.NfsConfig " pulumi-lang-java=" truenas.NfsConfig " pulumi-lang-hcl=" truenas_nfs_config "> truenas.NfsConfig </span>data source reports the effective count instead.
 	Servers pulumi.IntOutput `pulumi:"servers"`
 	// Whether rpc.statd and rpc.lockd logging is enabled.
 	StatdLockdLog pulumi.BoolOutput `pulumi:"statdLockdLog"`
@@ -80,7 +80,7 @@ func GetNfsConfig(ctx *pulumi.Context,
 type nfsConfigState struct {
 	// Whether NFS client mount requests from unprivileged (non-root) ports are allowed.
 	AllowNonroot *bool `pulumi:"allowNonroot"`
-	// IP addresses to bind the NFS service to. Empty list binds to all addresses.
+	// IP addresses to bind the NFS service to. Order is not significant. Empty list binds to all addresses.
 	Bindips []string `pulumi:"bindips"`
 	// Whether the system keytab currently has an NFS service principal name. Server-computed; never sent to nfs.update.
 	KeytabHasNfsSpn *bool `pulumi:"keytabHasNfsSpn"`
@@ -90,7 +90,7 @@ type nfsConfigState struct {
 	MountdLog *bool `pulumi:"mountdLog"`
 	// TCP/UDP port used by mountd. A value of 0 restores the default (dynamic) port.
 	MountdPort *int `pulumi:"mountdPort"`
-	// NFS protocol versions to serve. One or more of NFSV3, NFSV4.
+	// NFS protocol versions to serve. One or more of NFSV3, NFSV4. Order is not significant.
 	Protocols []string `pulumi:"protocols"`
 	// Whether NFS over RDMA is enabled.
 	Rdma *bool `pulumi:"rdma"`
@@ -98,7 +98,7 @@ type nfsConfigState struct {
 	RpclockdPort *int `pulumi:"rpclockdPort"`
 	// TCP/UDP port used by rpc.statd. A value of 0 restores the default (dynamic) port.
 	RpcstatdPort *int `pulumi:"rpcstatdPort"`
-	// Number of NFS server threads. A value of 0 restores automatic thread management.
+	// Number of NFS server threads. 0 means automatic thread management (TrueNAS picks the count from the CPU count;<span pulumi-lang-nodejs=" managedNfsd " pulumi-lang-dotnet=" ManagedNfsd " pulumi-lang-go=" managedNfsd " pulumi-lang-python=" managed_nfsd " pulumi-lang-yaml=" managedNfsd " pulumi-lang-java=" managedNfsd " pulumi-lang-hcl=" managed_nfsd "> managedNfsd </span>is then true), and reads back as 0. The<span pulumi-lang-nodejs=" truenas.NfsConfig " pulumi-lang-dotnet=" truenas.NfsConfig " pulumi-lang-go=" NfsConfig " pulumi-lang-python=" NfsConfig " pulumi-lang-yaml=" truenas.NfsConfig " pulumi-lang-java=" truenas.NfsConfig " pulumi-lang-hcl=" truenas_nfs_config "> truenas.NfsConfig </span>data source reports the effective count instead.
 	Servers *int `pulumi:"servers"`
 	// Whether rpc.statd and rpc.lockd logging is enabled.
 	StatdLockdLog *bool `pulumi:"statdLockdLog"`
@@ -115,7 +115,7 @@ type nfsConfigState struct {
 type NfsConfigState struct {
 	// Whether NFS client mount requests from unprivileged (non-root) ports are allowed.
 	AllowNonroot pulumi.BoolPtrInput
-	// IP addresses to bind the NFS service to. Empty list binds to all addresses.
+	// IP addresses to bind the NFS service to. Order is not significant. Empty list binds to all addresses.
 	Bindips pulumi.StringArrayInput
 	// Whether the system keytab currently has an NFS service principal name. Server-computed; never sent to nfs.update.
 	KeytabHasNfsSpn pulumi.BoolPtrInput
@@ -125,7 +125,7 @@ type NfsConfigState struct {
 	MountdLog pulumi.BoolPtrInput
 	// TCP/UDP port used by mountd. A value of 0 restores the default (dynamic) port.
 	MountdPort pulumi.IntPtrInput
-	// NFS protocol versions to serve. One or more of NFSV3, NFSV4.
+	// NFS protocol versions to serve. One or more of NFSV3, NFSV4. Order is not significant.
 	Protocols pulumi.StringArrayInput
 	// Whether NFS over RDMA is enabled.
 	Rdma pulumi.BoolPtrInput
@@ -133,7 +133,7 @@ type NfsConfigState struct {
 	RpclockdPort pulumi.IntPtrInput
 	// TCP/UDP port used by rpc.statd. A value of 0 restores the default (dynamic) port.
 	RpcstatdPort pulumi.IntPtrInput
-	// Number of NFS server threads. A value of 0 restores automatic thread management.
+	// Number of NFS server threads. 0 means automatic thread management (TrueNAS picks the count from the CPU count;<span pulumi-lang-nodejs=" managedNfsd " pulumi-lang-dotnet=" ManagedNfsd " pulumi-lang-go=" managedNfsd " pulumi-lang-python=" managed_nfsd " pulumi-lang-yaml=" managedNfsd " pulumi-lang-java=" managedNfsd " pulumi-lang-hcl=" managed_nfsd "> managedNfsd </span>is then true), and reads back as 0. The<span pulumi-lang-nodejs=" truenas.NfsConfig " pulumi-lang-dotnet=" truenas.NfsConfig " pulumi-lang-go=" NfsConfig " pulumi-lang-python=" NfsConfig " pulumi-lang-yaml=" truenas.NfsConfig " pulumi-lang-java=" truenas.NfsConfig " pulumi-lang-hcl=" truenas_nfs_config "> truenas.NfsConfig </span>data source reports the effective count instead.
 	Servers pulumi.IntPtrInput
 	// Whether rpc.statd and rpc.lockd logging is enabled.
 	StatdLockdLog pulumi.BoolPtrInput
@@ -160,13 +160,13 @@ func NfsConfigExists(ctx *pulumi.Context,
 type nfsConfigArgs struct {
 	// Whether NFS client mount requests from unprivileged (non-root) ports are allowed.
 	AllowNonroot *bool `pulumi:"allowNonroot"`
-	// IP addresses to bind the NFS service to. Empty list binds to all addresses.
+	// IP addresses to bind the NFS service to. Order is not significant. Empty list binds to all addresses.
 	Bindips []string `pulumi:"bindips"`
 	// Whether mountd logging is enabled.
 	MountdLog *bool `pulumi:"mountdLog"`
 	// TCP/UDP port used by mountd. A value of 0 restores the default (dynamic) port.
 	MountdPort *int `pulumi:"mountdPort"`
-	// NFS protocol versions to serve. One or more of NFSV3, NFSV4.
+	// NFS protocol versions to serve. One or more of NFSV3, NFSV4. Order is not significant.
 	Protocols []string `pulumi:"protocols"`
 	// Whether NFS over RDMA is enabled.
 	Rdma *bool `pulumi:"rdma"`
@@ -174,7 +174,7 @@ type nfsConfigArgs struct {
 	RpclockdPort *int `pulumi:"rpclockdPort"`
 	// TCP/UDP port used by rpc.statd. A value of 0 restores the default (dynamic) port.
 	RpcstatdPort *int `pulumi:"rpcstatdPort"`
-	// Number of NFS server threads. A value of 0 restores automatic thread management.
+	// Number of NFS server threads. 0 means automatic thread management (TrueNAS picks the count from the CPU count;<span pulumi-lang-nodejs=" managedNfsd " pulumi-lang-dotnet=" ManagedNfsd " pulumi-lang-go=" managedNfsd " pulumi-lang-python=" managed_nfsd " pulumi-lang-yaml=" managedNfsd " pulumi-lang-java=" managedNfsd " pulumi-lang-hcl=" managed_nfsd "> managedNfsd </span>is then true), and reads back as 0. The<span pulumi-lang-nodejs=" truenas.NfsConfig " pulumi-lang-dotnet=" truenas.NfsConfig " pulumi-lang-go=" NfsConfig " pulumi-lang-python=" NfsConfig " pulumi-lang-yaml=" truenas.NfsConfig " pulumi-lang-java=" truenas.NfsConfig " pulumi-lang-hcl=" truenas_nfs_config "> truenas.NfsConfig </span>data source reports the effective count instead.
 	Servers *int `pulumi:"servers"`
 	// Whether rpc.statd and rpc.lockd logging is enabled.
 	StatdLockdLog *bool `pulumi:"statdLockdLog"`
@@ -190,13 +190,13 @@ type nfsConfigArgs struct {
 type NfsConfigArgs struct {
 	// Whether NFS client mount requests from unprivileged (non-root) ports are allowed.
 	AllowNonroot pulumi.BoolPtrInput
-	// IP addresses to bind the NFS service to. Empty list binds to all addresses.
+	// IP addresses to bind the NFS service to. Order is not significant. Empty list binds to all addresses.
 	Bindips pulumi.StringArrayInput
 	// Whether mountd logging is enabled.
 	MountdLog pulumi.BoolPtrInput
 	// TCP/UDP port used by mountd. A value of 0 restores the default (dynamic) port.
 	MountdPort pulumi.IntPtrInput
-	// NFS protocol versions to serve. One or more of NFSV3, NFSV4.
+	// NFS protocol versions to serve. One or more of NFSV3, NFSV4. Order is not significant.
 	Protocols pulumi.StringArrayInput
 	// Whether NFS over RDMA is enabled.
 	Rdma pulumi.BoolPtrInput
@@ -204,7 +204,7 @@ type NfsConfigArgs struct {
 	RpclockdPort pulumi.IntPtrInput
 	// TCP/UDP port used by rpc.statd. A value of 0 restores the default (dynamic) port.
 	RpcstatdPort pulumi.IntPtrInput
-	// Number of NFS server threads. A value of 0 restores automatic thread management.
+	// Number of NFS server threads. 0 means automatic thread management (TrueNAS picks the count from the CPU count;<span pulumi-lang-nodejs=" managedNfsd " pulumi-lang-dotnet=" ManagedNfsd " pulumi-lang-go=" managedNfsd " pulumi-lang-python=" managed_nfsd " pulumi-lang-yaml=" managedNfsd " pulumi-lang-java=" managedNfsd " pulumi-lang-hcl=" managed_nfsd "> managedNfsd </span>is then true), and reads back as 0. The<span pulumi-lang-nodejs=" truenas.NfsConfig " pulumi-lang-dotnet=" truenas.NfsConfig " pulumi-lang-go=" NfsConfig " pulumi-lang-python=" NfsConfig " pulumi-lang-yaml=" truenas.NfsConfig " pulumi-lang-java=" truenas.NfsConfig " pulumi-lang-hcl=" truenas_nfs_config "> truenas.NfsConfig </span>data source reports the effective count instead.
 	Servers pulumi.IntPtrInput
 	// Whether rpc.statd and rpc.lockd logging is enabled.
 	StatdLockdLog pulumi.BoolPtrInput
@@ -308,7 +308,7 @@ func (o NfsConfigOutput) AllowNonroot() pulumi.BoolOutput {
 	return o.ApplyT(func(v *NfsConfig) pulumi.BoolOutput { return v.AllowNonroot }).(pulumi.BoolOutput)
 }
 
-// IP addresses to bind the NFS service to. Empty list binds to all addresses.
+// IP addresses to bind the NFS service to. Order is not significant. Empty list binds to all addresses.
 func (o NfsConfigOutput) Bindips() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NfsConfig) pulumi.StringArrayOutput { return v.Bindips }).(pulumi.StringArrayOutput)
 }
@@ -333,7 +333,7 @@ func (o NfsConfigOutput) MountdPort() pulumi.IntOutput {
 	return o.ApplyT(func(v *NfsConfig) pulumi.IntOutput { return v.MountdPort }).(pulumi.IntOutput)
 }
 
-// NFS protocol versions to serve. One or more of NFSV3, NFSV4.
+// NFS protocol versions to serve. One or more of NFSV3, NFSV4. Order is not significant.
 func (o NfsConfigOutput) Protocols() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NfsConfig) pulumi.StringArrayOutput { return v.Protocols }).(pulumi.StringArrayOutput)
 }
@@ -353,7 +353,7 @@ func (o NfsConfigOutput) RpcstatdPort() pulumi.IntOutput {
 	return o.ApplyT(func(v *NfsConfig) pulumi.IntOutput { return v.RpcstatdPort }).(pulumi.IntOutput)
 }
 
-// Number of NFS server threads. A value of 0 restores automatic thread management.
+// Number of NFS server threads. 0 means automatic thread management (TrueNAS picks the count from the CPU count;<span pulumi-lang-nodejs=" managedNfsd " pulumi-lang-dotnet=" ManagedNfsd " pulumi-lang-go=" managedNfsd " pulumi-lang-python=" managed_nfsd " pulumi-lang-yaml=" managedNfsd " pulumi-lang-java=" managedNfsd " pulumi-lang-hcl=" managed_nfsd "> managedNfsd </span>is then true), and reads back as 0. The<span pulumi-lang-nodejs=" truenas.NfsConfig " pulumi-lang-dotnet=" truenas.NfsConfig " pulumi-lang-go=" NfsConfig " pulumi-lang-python=" NfsConfig " pulumi-lang-yaml=" truenas.NfsConfig " pulumi-lang-java=" truenas.NfsConfig " pulumi-lang-hcl=" truenas_nfs_config "> truenas.NfsConfig </span>data source reports the effective count instead.
 func (o NfsConfigOutput) Servers() pulumi.IntOutput {
 	return o.ApplyT(func(v *NfsConfig) pulumi.IntOutput { return v.Servers }).(pulumi.IntOutput)
 }

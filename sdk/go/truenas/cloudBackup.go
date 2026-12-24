@@ -23,7 +23,7 @@ type CloudBackup struct {
 	CachePath pulumi.StringOutput `pulumi:"cachePath"`
 	// ID of the cloud sync credentials (truenas_cloudsync_credentials) to use for each backup.
 	Credentials pulumi.IntOutput `pulumi:"credentials"`
-	// Name of the task to display in the UI. Defaults to an empty string.
+	// Name of the task to display in the UI. Defaults to an empty string; removing it clears it.
 	Description pulumi.StringOutput `pulumi:"description"`
 	// Whether the task is enabled. Defaults to true.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
@@ -40,7 +40,7 @@ type CloudBackup struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to password: the restic repository password read from configuration and never stored in state, and not read back on refresh. Requires password_wo_version. Exactly one of password or<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>must be set.
 	PasswordWo pulumi.StringPtrOutput `pulumi:"passwordWo"`
-	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
+	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo.<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
 	PasswordWoVersion pulumi.IntPtrOutput `pulumi:"passwordWoVersion"`
 	// The local path to back up, beginning with /mnt or /dev/zvol. Updatable in place.
 	Path pulumi.StringOutput `pulumi:"path"`
@@ -119,7 +119,7 @@ type cloudBackupState struct {
 	CachePath *string `pulumi:"cachePath"`
 	// ID of the cloud sync credentials (truenas_cloudsync_credentials) to use for each backup.
 	Credentials *int `pulumi:"credentials"`
-	// Name of the task to display in the UI. Defaults to an empty string.
+	// Name of the task to display in the UI. Defaults to an empty string; removing it clears it.
 	Description *string `pulumi:"description"`
 	// Whether the task is enabled. Defaults to true.
 	Enabled *bool `pulumi:"enabled"`
@@ -134,7 +134,7 @@ type cloudBackupState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to password: the restic repository password read from configuration and never stored in state, and not read back on refresh. Requires password_wo_version. Exactly one of password or<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>must be set.
 	PasswordWo *string `pulumi:"passwordWo"`
-	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
+	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo.<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
 	PasswordWoVersion *int `pulumi:"passwordWoVersion"`
 	// The local path to back up, beginning with /mnt or /dev/zvol. Updatable in place.
 	Path *string `pulumi:"path"`
@@ -161,7 +161,7 @@ type CloudBackupState struct {
 	CachePath pulumi.StringPtrInput
 	// ID of the cloud sync credentials (truenas_cloudsync_credentials) to use for each backup.
 	Credentials pulumi.IntPtrInput
-	// Name of the task to display in the UI. Defaults to an empty string.
+	// Name of the task to display in the UI. Defaults to an empty string; removing it clears it.
 	Description pulumi.StringPtrInput
 	// Whether the task is enabled. Defaults to true.
 	Enabled pulumi.BoolPtrInput
@@ -176,7 +176,7 @@ type CloudBackupState struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to password: the restic repository password read from configuration and never stored in state, and not read back on refresh. Requires password_wo_version. Exactly one of password or<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>must be set.
 	PasswordWo pulumi.StringPtrInput
-	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
+	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo.<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
 	PasswordWoVersion pulumi.IntPtrInput
 	// The local path to back up, beginning with /mnt or /dev/zvol. Updatable in place.
 	Path pulumi.StringPtrInput
@@ -213,7 +213,7 @@ type cloudBackupArgs struct {
 	CachePath *string `pulumi:"cachePath"`
 	// ID of the cloud sync credentials (truenas_cloudsync_credentials) to use for each backup.
 	Credentials int `pulumi:"credentials"`
-	// Name of the task to display in the UI. Defaults to an empty string.
+	// Name of the task to display in the UI. Defaults to an empty string; removing it clears it.
 	Description *string `pulumi:"description"`
 	// Whether the task is enabled. Defaults to true.
 	Enabled *bool `pulumi:"enabled"`
@@ -230,7 +230,7 @@ type cloudBackupArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to password: the restic repository password read from configuration and never stored in state, and not read back on refresh. Requires password_wo_version. Exactly one of password or<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>must be set.
 	PasswordWo *string `pulumi:"passwordWo"`
-	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
+	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo.<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
 	PasswordWoVersion *int `pulumi:"passwordWoVersion"`
 	// The local path to back up, beginning with /mnt or /dev/zvol. Updatable in place.
 	Path string `pulumi:"path"`
@@ -258,7 +258,7 @@ type CloudBackupArgs struct {
 	CachePath pulumi.StringPtrInput
 	// ID of the cloud sync credentials (truenas_cloudsync_credentials) to use for each backup.
 	Credentials pulumi.IntInput
-	// Name of the task to display in the UI. Defaults to an empty string.
+	// Name of the task to display in the UI. Defaults to an empty string; removing it clears it.
 	Description pulumi.StringPtrInput
 	// Whether the task is enabled. Defaults to true.
 	Enabled pulumi.BoolPtrInput
@@ -275,7 +275,7 @@ type CloudBackupArgs struct {
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
 	// Write-only alternative to password: the restic repository password read from configuration and never stored in state, and not read back on refresh. Requires password_wo_version. Exactly one of password or<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>must be set.
 	PasswordWo pulumi.StringPtrInput
-	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
+	// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo.<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
 	PasswordWoVersion pulumi.IntPtrInput
 	// The local path to back up, beginning with /mnt or /dev/zvol. Updatable in place.
 	Path pulumi.StringInput
@@ -400,7 +400,7 @@ func (o CloudBackupOutput) Credentials() pulumi.IntOutput {
 	return o.ApplyT(func(v *CloudBackup) pulumi.IntOutput { return v.Credentials }).(pulumi.IntOutput)
 }
 
-// Name of the task to display in the UI. Defaults to an empty string.
+// Name of the task to display in the UI. Defaults to an empty string; removing it clears it.
 func (o CloudBackupOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v *CloudBackup) pulumi.StringOutput { return v.Description }).(pulumi.StringOutput)
 }
@@ -438,7 +438,7 @@ func (o CloudBackupOutput) PasswordWo() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *CloudBackup) pulumi.StringPtrOutput { return v.PasswordWo }).(pulumi.StringPtrOutput)
 }
 
-// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
+// Version trigger for password_wo. Because a write-only value is absent from state, its rotation cannot be detected automatically; bump this integer to re-send a changed password_wo.<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is sent on create and, after that, only when this integer changes; other updates leave the stored password alone. Required when<span pulumi-lang-nodejs=" passwordWo " pulumi-lang-dotnet=" PasswordWo " pulumi-lang-go=" passwordWo " pulumi-lang-python=" password_wo " pulumi-lang-yaml=" passwordWo " pulumi-lang-java=" passwordWo " pulumi-lang-hcl=" password_wo "> passwordWo </span>is set.
 func (o CloudBackupOutput) PasswordWoVersion() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *CloudBackup) pulumi.IntPtrOutput { return v.PasswordWoVersion }).(pulumi.IntPtrOutput)
 }

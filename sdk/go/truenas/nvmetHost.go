@@ -20,17 +20,25 @@ type NvmetHost struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP controller key used for bidirectional authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP controller key used for bidirectional authentication. Needs dhchap_key. Removing it from config turns bidirectional authentication off. To rotate it, change the key and bump dhchap_ctrl_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapCtrlKey pulumi.StringPtrOutput `pulumi:"dhchapCtrlKey"`
-	// DH-CHAP Diffie-Hellman group used for bidirectional authentication.
+	// Whether TrueNAS has a DH-CHAP controller key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is set in config.
+	DhchapCtrlKeySet pulumi.BoolOutput `pulumi:"dhchapCtrlKeySet"`
+	// Rotation trigger for the write-only dhchap_ctrl_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapCtrlKeyWoVersion pulumi.IntPtrOutput `pulumi:"dhchapCtrlKeyWoVersion"`
+	// DH-CHAP Diffie-Hellman group used for bidirectional authentication. Set to "" to clear it.
 	DhchapDhgroup pulumi.StringOutput `pulumi:"dhchapDhgroup"`
 	// DH-CHAP hash algorithm. One of: SHA-256, SHA-384, SHA-512.
 	DhchapHash pulumi.StringOutput `pulumi:"dhchapHash"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP key used by this host to authenticate to a subsystem. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP key used by this host to authenticate to a subsystem. Removing it from config turns DH-CHAP off for the host. To rotate it, change the key and bump dhchap_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapKey pulumi.StringPtrOutput `pulumi:"dhchapKey"`
+	// Whether TrueNAS has a DH-CHAP key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is set in config, so adding or removing the key (in config or outside Terraform) shows as a change.
+	DhchapKeySet pulumi.BoolOutput `pulumi:"dhchapKeySet"`
+	// Rotation trigger for the write-only dhchap_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapKeyWoVersion pulumi.IntPtrOutput `pulumi:"dhchapKeyWoVersion"`
 	// NVMe Qualified Name (NQN) of the host (initiator).
 	Hostnqn pulumi.StringOutput `pulumi:"hostnqn"`
 }
@@ -82,15 +90,23 @@ type nvmetHostState struct {
 	// Free-form description of the host.
 	Description *string `pulumi:"description"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP controller key used for bidirectional authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP controller key used for bidirectional authentication. Needs dhchap_key. Removing it from config turns bidirectional authentication off. To rotate it, change the key and bump dhchap_ctrl_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapCtrlKey *string `pulumi:"dhchapCtrlKey"`
-	// DH-CHAP Diffie-Hellman group used for bidirectional authentication.
+	// Whether TrueNAS has a DH-CHAP controller key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is set in config.
+	DhchapCtrlKeySet *bool `pulumi:"dhchapCtrlKeySet"`
+	// Rotation trigger for the write-only dhchap_ctrl_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapCtrlKeyWoVersion *int `pulumi:"dhchapCtrlKeyWoVersion"`
+	// DH-CHAP Diffie-Hellman group used for bidirectional authentication. Set to "" to clear it.
 	DhchapDhgroup *string `pulumi:"dhchapDhgroup"`
 	// DH-CHAP hash algorithm. One of: SHA-256, SHA-384, SHA-512.
 	DhchapHash *string `pulumi:"dhchapHash"`
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP key used by this host to authenticate to a subsystem. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP key used by this host to authenticate to a subsystem. Removing it from config turns DH-CHAP off for the host. To rotate it, change the key and bump dhchap_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapKey *string `pulumi:"dhchapKey"`
+	// Whether TrueNAS has a DH-CHAP key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is set in config, so adding or removing the key (in config or outside Terraform) shows as a change.
+	DhchapKeySet *bool `pulumi:"dhchapKeySet"`
+	// Rotation trigger for the write-only dhchap_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapKeyWoVersion *int `pulumi:"dhchapKeyWoVersion"`
 	// NVMe Qualified Name (NQN) of the host (initiator).
 	Hostnqn *string `pulumi:"hostnqn"`
 }
@@ -99,15 +115,23 @@ type NvmetHostState struct {
 	// Free-form description of the host.
 	Description pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP controller key used for bidirectional authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP controller key used for bidirectional authentication. Needs dhchap_key. Removing it from config turns bidirectional authentication off. To rotate it, change the key and bump dhchap_ctrl_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapCtrlKey pulumi.StringPtrInput
-	// DH-CHAP Diffie-Hellman group used for bidirectional authentication.
+	// Whether TrueNAS has a DH-CHAP controller key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is set in config.
+	DhchapCtrlKeySet pulumi.BoolPtrInput
+	// Rotation trigger for the write-only dhchap_ctrl_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapCtrlKeyWoVersion pulumi.IntPtrInput
+	// DH-CHAP Diffie-Hellman group used for bidirectional authentication. Set to "" to clear it.
 	DhchapDhgroup pulumi.StringPtrInput
 	// DH-CHAP hash algorithm. One of: SHA-256, SHA-384, SHA-512.
 	DhchapHash pulumi.StringPtrInput
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP key used by this host to authenticate to a subsystem. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP key used by this host to authenticate to a subsystem. Removing it from config turns DH-CHAP off for the host. To rotate it, change the key and bump dhchap_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapKey pulumi.StringPtrInput
+	// Whether TrueNAS has a DH-CHAP key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is set in config, so adding or removing the key (in config or outside Terraform) shows as a change.
+	DhchapKeySet pulumi.BoolPtrInput
+	// Rotation trigger for the write-only dhchap_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapKeyWoVersion pulumi.IntPtrInput
 	// NVMe Qualified Name (NQN) of the host (initiator).
 	Hostnqn pulumi.StringPtrInput
 }
@@ -128,17 +152,21 @@ type nvmetHostArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP controller key used for bidirectional authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP controller key used for bidirectional authentication. Needs dhchap_key. Removing it from config turns bidirectional authentication off. To rotate it, change the key and bump dhchap_ctrl_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapCtrlKey *string `pulumi:"dhchapCtrlKey"`
-	// DH-CHAP Diffie-Hellman group used for bidirectional authentication.
+	// Rotation trigger for the write-only dhchap_ctrl_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapCtrlKeyWoVersion *int `pulumi:"dhchapCtrlKeyWoVersion"`
+	// DH-CHAP Diffie-Hellman group used for bidirectional authentication. Set to "" to clear it.
 	DhchapDhgroup *string `pulumi:"dhchapDhgroup"`
 	// DH-CHAP hash algorithm. One of: SHA-256, SHA-384, SHA-512.
 	DhchapHash *string `pulumi:"dhchapHash"`
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP key used by this host to authenticate to a subsystem. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP key used by this host to authenticate to a subsystem. Removing it from config turns DH-CHAP off for the host. To rotate it, change the key and bump dhchap_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapKey *string `pulumi:"dhchapKey"`
+	// Rotation trigger for the write-only dhchap_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapKeyWoVersion *int `pulumi:"dhchapKeyWoVersion"`
 	// NVMe Qualified Name (NQN) of the host (initiator).
 	Hostnqn string `pulumi:"hostnqn"`
 }
@@ -150,17 +178,21 @@ type NvmetHostArgs struct {
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP controller key used for bidirectional authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP controller key used for bidirectional authentication. Needs dhchap_key. Removing it from config turns bidirectional authentication off. To rotate it, change the key and bump dhchap_ctrl_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapCtrlKey pulumi.StringPtrInput
-	// DH-CHAP Diffie-Hellman group used for bidirectional authentication.
+	// Rotation trigger for the write-only dhchap_ctrl_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapCtrlKeyWoVersion pulumi.IntPtrInput
+	// DH-CHAP Diffie-Hellman group used for bidirectional authentication. Set to "" to clear it.
 	DhchapDhgroup pulumi.StringPtrInput
 	// DH-CHAP hash algorithm. One of: SHA-256, SHA-384, SHA-512.
 	DhchapHash pulumi.StringPtrInput
 	// Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 	//
 	// **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-	// DH-CHAP key used by this host to authenticate to a subsystem. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+	// DH-CHAP key used by this host to authenticate to a subsystem. Removing it from config turns DH-CHAP off for the host. To rotate it, change the key and bump dhchap_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 	DhchapKey pulumi.StringPtrInput
+	// Rotation trigger for the write-only dhchap_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+	DhchapKeyWoVersion pulumi.IntPtrInput
 	// NVMe Qualified Name (NQN) of the host (initiator).
 	Hostnqn pulumi.StringInput
 }
@@ -260,12 +292,22 @@ func (o NvmetHostOutput) Description() pulumi.StringOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// DH-CHAP controller key used for bidirectional authentication. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+// DH-CHAP controller key used for bidirectional authentication. Needs dhchap_key. Removing it from config turns bidirectional authentication off. To rotate it, change the key and bump dhchap_ctrl_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 func (o NvmetHostOutput) DhchapCtrlKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *NvmetHost) pulumi.StringPtrOutput { return v.DhchapCtrlKey }).(pulumi.StringPtrOutput)
 }
 
-// DH-CHAP Diffie-Hellman group used for bidirectional authentication.
+// Whether TrueNAS has a DH-CHAP controller key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is set in config.
+func (o NvmetHostOutput) DhchapCtrlKeySet() pulumi.BoolOutput {
+	return o.ApplyT(func(v *NvmetHost) pulumi.BoolOutput { return v.DhchapCtrlKeySet }).(pulumi.BoolOutput)
+}
+
+// Rotation trigger for the write-only dhchap_ctrl_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapCtrlKey " pulumi-lang-dotnet=" DhchapCtrlKey " pulumi-lang-go=" dhchapCtrlKey " pulumi-lang-python=" dhchap_ctrl_key " pulumi-lang-yaml=" dhchapCtrlKey " pulumi-lang-java=" dhchapCtrlKey " pulumi-lang-hcl=" dhchap_ctrl_key "> dhchapCtrlKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+func (o NvmetHostOutput) DhchapCtrlKeyWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *NvmetHost) pulumi.IntPtrOutput { return v.DhchapCtrlKeyWoVersion }).(pulumi.IntPtrOutput)
+}
+
+// DH-CHAP Diffie-Hellman group used for bidirectional authentication. Set to "" to clear it.
 func (o NvmetHostOutput) DhchapDhgroup() pulumi.StringOutput {
 	return o.ApplyT(func(v *NvmetHost) pulumi.StringOutput { return v.DhchapDhgroup }).(pulumi.StringOutput)
 }
@@ -278,9 +320,19 @@ func (o NvmetHostOutput) DhchapHash() pulumi.StringOutput {
 // Pulumi stores this input encrypted in state. Upstream statements below about never storing it apply to Terraform, not Pulumi.
 //
 // **NOTE:** This field is write-only and its value will not be updated in state as part of read operations.
-// DH-CHAP key used by this host to authenticate to a subsystem. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
+// DH-CHAP key used by this host to authenticate to a subsystem. Removing it from config turns DH-CHAP off for the host. To rotate it, change the key and bump dhchap_key_wo_version. Write-only: never stored in Terraform state. Requires Terraform >= 1.11.
 func (o NvmetHostOutput) DhchapKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *NvmetHost) pulumi.StringPtrOutput { return v.DhchapKey }).(pulumi.StringPtrOutput)
+}
+
+// Whether TrueNAS has a DH-CHAP key for this host. Planned from whether<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is set in config, so adding or removing the key (in config or outside Terraform) shows as a change.
+func (o NvmetHostOutput) DhchapKeySet() pulumi.BoolOutput {
+	return o.ApplyT(func(v *NvmetHost) pulumi.BoolOutput { return v.DhchapKeySet }).(pulumi.BoolOutput)
+}
+
+// Rotation trigger for the write-only dhchap_key. A write-only value is absent from state, so Terraform cannot detect that<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changed. Bump this integer whenever<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>changes to make Terraform re-send it.<span pulumi-lang-nodejs=" dhchapKey " pulumi-lang-dotnet=" DhchapKey " pulumi-lang-go=" dhchapKey " pulumi-lang-python=" dhchap_key " pulumi-lang-yaml=" dhchapKey " pulumi-lang-java=" dhchapKey " pulumi-lang-hcl=" dhchap_key "> dhchapKey </span>is sent on create, when it is added or removed, and otherwise only when this integer changes; other updates leave the stored key alone. Optional.
+func (o NvmetHostOutput) DhchapKeyWoVersion() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *NvmetHost) pulumi.IntPtrOutput { return v.DhchapKeyWoVersion }).(pulumi.IntPtrOutput)
 }
 
 // NVMe Qualified Name (NQN) of the host (initiator).
