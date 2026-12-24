@@ -10,7 +10,7 @@
     "sdk/nodejs/**",
     "sdk/python/**"
   ],
-  "automerge": false,
+  "automerge": true,
   "automergeType": "pr",
   "automergeStrategy": "auto",
   "platformAutomerge": true,
@@ -26,22 +26,15 @@
       "groupName": "Build tooling"
     },
     {
-      "matchManagers": ["gomod", "github-actions", "nuget"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
-    },
-    {
       "matchPackageNames": ["github.com/truenas/terraform-provider-truenas"],
-      "groupName": "TrueNAS Terraform provider",
-      "automerge": false
+      "groupName": "TrueNAS Terraform provider"
     },
     {
       "matchPackageNames": [
         "github.com/pulumi/pulumi-terraform-bridge{,/**}",
         "github.com/hashicorp/terraform*{,/**}"
       ],
-      "groupName": "Terraform bridge and framework",
-      "automerge": false
+      "groupName": "Terraform bridge and framework"
     }
   ],
   "ignoreDeps": [
@@ -67,7 +60,7 @@
   ],
   "vulnerabilityAlerts": {
     "enabled": true,
-    "automerge": false,
+    "automerge": true,
     "groupName": "Security updates",
     "groupSlug": "security-updates",
     "separateMajorMinor": false
