@@ -162,6 +162,7 @@ Run `make sdk SDK_LANGUAGES=go` and commit the regenerated schema, bridge
 metadata, Go SDK and module files. On same-repository Renovate PRs, CI saves
 any drift as a one-day patch after provider tests pass. A separate job applies
 only those generated paths to the PR head and pushes a follow-up commit.
+Renovate can replace the generated bot commit on rebase and CI regenerates it.
 The stale revision fails its check. Approve the new workflow run if GitHub
 requests it and review the generated changes before merging.
 
