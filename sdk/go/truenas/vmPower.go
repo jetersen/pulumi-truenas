@@ -92,6 +92,12 @@ func (VmPowerState) ElementType() reflect.Type {
 	return reflect.TypeOf((*vmPowerState)(nil)).Elem()
 }
 
+// VmPowerExists checks whether an existing VmPower resource with the given ID exists.
+func VmPowerExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *VmPowerState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/vmPower:VmPower", id, state, "", opts...)
+}
+
 type vmPowerArgs struct {
 	// Allow vm.start even if it would overcommit host memory. Default false.
 	Overcommit *bool `pulumi:"overcommit"`

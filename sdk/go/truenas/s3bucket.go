@@ -194,6 +194,12 @@ func (S3BucketState) ElementType() reflect.Type {
 	return reflect.TypeOf((*s3bucketState)(nil)).Elem()
 }
 
+// S3BucketExists checks whether an existing S3Bucket resource with the given ID exists.
+func S3BucketExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *S3BucketState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/s3Bucket:S3Bucket", id, state, "", opts...)
+}
+
 type s3bucketArgs struct {
 	// What an audited request gets when no audit record slot is free: DROP sheds the record, BACKPRESSURE delays the request. Unset inherits the service default. Licensed feature (see audit).
 	AuditOverflow *string `pulumi:"auditOverflow"`

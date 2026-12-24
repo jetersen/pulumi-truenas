@@ -109,6 +109,12 @@ func (S3ConfigState) ElementType() reflect.Type {
 	return reflect.TypeOf((*s3configState)(nil)).Elem()
 }
 
+// S3ConfigExists checks whether an existing S3Config resource with the given ID exists.
+func S3ConfigExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *S3ConfigState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/s3Config:S3Config", id, state, "", opts...)
+}
+
 type s3configArgs struct {
 	// ID of the certificate the TLS listeners serve (truenas_certificate.x.id). Unset (null) serves them with the UI certificate; removing it from the configuration clears a certificate set before.
 	Certificate *int `pulumi:"certificate"`

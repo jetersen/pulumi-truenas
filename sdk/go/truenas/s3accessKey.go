@@ -165,6 +165,12 @@ func (S3AccessKeyState) ElementType() reflect.Type {
 	return reflect.TypeOf((*s3accessKeyState)(nil)).Elem()
 }
 
+// S3AccessKeyExists checks whether an existing S3AccessKey resource with the given ID exists.
+func S3AccessKeyExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *S3AccessKeyState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("truenas:index/s3AccessKey:S3AccessKey", id, state, "", opts...)
+}
+
 type s3accessKeyArgs struct {
 	// Access key id clients sign requests with (16-128 upper-case letters and digits). Generated when unset. Create-only: changing it recreates the key.
 	AccessKey *string `pulumi:"accessKey"`
