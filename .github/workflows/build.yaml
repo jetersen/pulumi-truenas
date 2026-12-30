@@ -33,7 +33,7 @@ jobs:
           scope: '@jetersen'
       - uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7
         with:
-          pulumi-version: '3.283.0'
+          pulumi-version: '3.284.0'
       - name: Select release version
         shell: bash
         run: |
@@ -162,7 +162,7 @@ jobs:
           global-json-file: global.json
       - uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7
         with:
-          pulumi-version: '3.283.0'
+          pulumi-version: '3.284.0'
       - name: Build CLI test inputs
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
@@ -228,7 +228,7 @@ jobs:
       - uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         with:
-          pulumi-version: '3.283.0'
+          pulumi-version: '3.284.0'
       - name: Generate SDK for validation
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
