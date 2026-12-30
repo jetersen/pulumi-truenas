@@ -5,8 +5,8 @@ go 1.26.12
 require (
 	github.com/gorilla/websocket v1.5.3
 	github.com/pulumi/pulumi-terraform-bridge/v3 v3.146.0
-	github.com/pulumi/pulumi/pkg/v3 v3.283.0
-	github.com/pulumi/pulumi/sdk/v3 v3.283.0
+	github.com/pulumi/pulumi/pkg/v3 v3.284.0
+	github.com/pulumi/pulumi/sdk/v3 v3.284.0
 	github.com/stretchr/testify v1.12.1
 	github.com/truenas/terraform-provider-truenas/shim v0.0.0
 	go.yaml.in/yaml/v3 v3.0.6
